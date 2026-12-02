@@ -29,7 +29,7 @@ function apiErrorMessage(error: unknown) {
   const message = error instanceof Error ? error.message : ''
   if (message.includes('steam-config-invalid')) return '服务端 Steam 配置尚未完成'
   if (message.includes('steam-already-running') || message.includes('sync_already_running')) return '已经有一次更新正在运行'
-  if (message.includes('sync_too_soon')) return '距上次更新不到 15 分钟，Steam 接口还在冷却，请稍后再试'
+  if (message.includes('sync_too_soon')) return '距上次更新太近，Steam 接口还在冷却，请稍后再试'
   if (message.includes('admin_session') || message.includes('csrf')) return '管理会话已过期，请重新输入密码'
   if (message.includes('invalid_credentials')) return '密码不正确，请再试一次'
   if (message.includes('origin_rejected')) return '请求来源未通过验证'
@@ -81,9 +81,11 @@ function latestStatusLabel(run: SteamLibrarySync | null) {
   if (!run) return '尚无更新记录'
   if (run.status === 'queued') return '更新任务已排队'
   if (run.status === 'running') return '正在更新游戏库'
-  if (run.status === 'partial') return run.errorCode === 'enrichment_throttled'
-    ? `更新完成；Steam 接口限流，${run.partialCount} 项留待下次补齐`
-    : `更新完成，${run.partialCount} 项数据不可用或未能刷新`
+  if (run.status === 'partial') {
+    if (run.errorCode === 'batch_pending') return '本次补了一批数据，剩余项会在后续自动更新中继续'
+    if (run.errorCode === 'enrichment_throttled') return `Steam 接口限流，${run.partialCount} 项留待下次补齐`
+    return `更新完成，${run.partialCount} 项数据不可用或未能刷新`
+  }
   if (run.status === 'failed') return '更新失败；继续显示上次成功的数据'
   return '最近一次更新完成'
 }
@@ -285,7 +287,7 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
     </section>
 
     {latestSync?.status === 'failed' && <div className="steam-library-callout" role="status"><AlertCircle size={15}/>本次同步未完成，当前仍展示上一次完整同步的数据</div>}
-    {latestSync?.status === 'partial' && <div className="steam-library-callout" role="status"><AlertCircle size={15}/>游戏库已更新；部分成就或估值暂时沿用旧资料，或标记为不可用</div>}
+    {latestSync?.status === 'partial' && <div className="steam-library-callout" role="status"><AlertCircle size={15}/>{latestSync.errorCode === 'batch_pending' ? '本次更新了一批数据，剩余项目会在后续自动更新中继续补齐' : '游戏库已更新；部分成就或估值暂时沿用旧资料，或标记为不可用'}</div>}
 
     <section className="steam-library-stats" aria-label="游戏库统计">
       <article><div><Coins size={15}/><span>库存估值</span></div><strong>{data ? stats.pricedCount ? moneyLabel(stats.estimateFen) : '暂不可估' : '—'}</strong><small>{data ? `${stats.pricedCount ? 'Steam 商店标价估算' : `无有效价格 · 请求失败 ${stats.priceFailedCount} 款，未取得标价 ${stats.priceUnknownCount} 款`} · 覆盖 ${stats.pricedCount} / ${stats.gameCount} 款` : '等待游戏库数据'}</small></article>

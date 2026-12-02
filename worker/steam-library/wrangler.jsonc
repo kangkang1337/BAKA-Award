@@ -21,6 +21,9 @@
       "class_name": "SteamLibrarySyncWorkflow"
     }
   ],
+  "triggers": {
+    "crons": ["*/10 * * * *"]
+  },
   "vars": {
     "ENVIRONMENT": "production"
   }

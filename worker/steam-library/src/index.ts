@@ -184,9 +184,7 @@ async function coverResponse(db: D1Database, appId: number) {
   return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
 }
 
-async function startSync(request: Request, env: Env) {
-  requireAllowedOrigin(request, env)
-  await requireAdmin(request, env, true)
+async function beginSyncRun(env: Env) {
   validateSteamSecrets(env)
   if (!env.SYNC_WORKFLOW) throw new HttpError(503, 'sync_workflow_not_configured')
 
@@ -228,7 +226,13 @@ async function startSync(request: Request, env: Env) {
     await env.DB.prepare('DELETE FROM sync_lock WHERE singleton_id=1 AND run_id=?').bind(runId).run()
     throw new HttpError(503, 'sync_start_failed')
   }
-  return json({ id: runId, status: 'queued' }, 202)
+  return runId
+}
+
+async function startSync(request: Request, env: Env) {
+  requireAllowedOrigin(request, env)
+  await requireAdmin(request, env, true)
+  return json({ id: await beginSyncRun(env), status: 'queued' }, 202)
 }
 
 async function readSyncStatus(db: D1Database, id?: string) {
@@ -242,8 +246,8 @@ async function readSyncStatus(db: D1Database, id?: string) {
 
 let lastDiagnoseAt = 0
 
-/** 两次同步之间的最小间隔：Steam 的短时冷却通常要十几分钟才恢复。 */
-const SYNC_COOLDOWN_MS = 15 * 60_000
+/** 两次同步之间的最小间隔：Steam 的短时冷却通常要几分钟才恢复，配合每 10 分钟的定时任务逐个推进批次。 */
+const SYNC_COOLDOWN_MS = 9 * 60_000
 
 /**
  * 诊断端点：用最小的代价分别检验批量价格接口和 storefront 兜底，
@@ -316,5 +320,22 @@ export default {
       const safe = errorCode(error)
       return json({ error: safe.code }, safe.status)
     }
+  },
+
+  /**
+   * 每 10 分钟的定时任务：自动推进一批 enrichment。
+   * 单轮只处理约 30 款价格 + 10 款成就（Steam 的突发限额在 40–50 请求），
+   * 靠多轮把 488 款补齐；冷却中、已有运行或未配置凭据时静默跳过。
+   */
+  async scheduled(_event: unknown, env: Env, ctx: { waitUntil(promise: Promise<unknown>): void }) {
+    ctx.waitUntil((async () => {
+      try {
+        await beginSyncRun(env)
+        console.log('scheduled sync started')
+      } catch (error) {
+        const code = error instanceof HttpError ? error.code : 'scheduled_skipped'
+        console.log('scheduled sync skipped:', code)
+      }
+    })())
   },
 }
