@@ -53,8 +53,7 @@ export function Ceremony({ data, onHome }: { data: YearData; onHome: () => void 
     return () => window.removeEventListener('keydown', key)
   }, [next, previous, onHome])
   useEffect(() => {
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-    if (connection?.saveData || !nextAwardToPreload) return
+    if (!nextAwardToPreload) return
     const winner = nextAwardToPreload.winner
     const imageSources = new Set([
       winner?.cover,

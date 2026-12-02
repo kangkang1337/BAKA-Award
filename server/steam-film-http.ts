@@ -1,4 +1,4 @@
-import { ProxyAgent, type Dispatcher } from 'undici'
+import { fetch as undiciFetch, ProxyAgent, type Dispatcher } from 'undici'
 
 export const STEAM_SERVER_INFO_ENDPOINT = 'https://api.steampowered.com/ISteamWebAPIUtil/GetServerInfo/v1/'
 
@@ -84,7 +84,7 @@ export interface SteamHttpClient {
 
 export function createSteamHttpClient(
   settings: SteamProxySettings,
-  fetchImplementation: typeof fetch = fetch,
+  fetchImplementation?: typeof fetch,
 ): SteamHttpClient {
   let dispatcher: ProxyAgent | undefined
   if (settings.url) {
@@ -94,13 +94,16 @@ export function createSteamHttpClient(
       throw new SteamOperationError('steam-proxy-configuration-error')
     }
   }
+  // A Dispatcher must come from the same Undici instance as fetch. Node's global
+  // fetch may use a different bundled Undici version than this package's ProxyAgent.
+  const requestFetch = fetchImplementation ?? (dispatcher ? undiciFetch as typeof fetch : fetch)
 
   const steamFetch: typeof fetch = async (input, init) => {
     const requestInit = dispatcher
       ? { ...init, dispatcher } as RequestInit & { dispatcher: Dispatcher }
       : init
     try {
-      return await fetchImplementation(input, requestInit)
+      return await requestFetch(input, requestInit)
     } catch (error) {
       throw new SteamOperationError(settings.url ? 'steam-proxy-connection-error' : 'steam-network-error', {
         systemErrorCode: safeSystemErrorCode(error),

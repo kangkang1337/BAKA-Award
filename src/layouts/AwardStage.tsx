@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, Sparkles } from 'lucide-react'
 import type { Award, Guest } from '../types'
 import { GuestCard } from '../components/GuestCard'
@@ -19,13 +19,44 @@ const placeholderMarks: Record<string, string> = {
 
 function WinnerArt({ award, className = '' }: { award: Award; className?: string }) {
   const [failedImages, setFailedImages] = useState<string[]>([])
+  const [loadedHero, setLoadedHero] = useState<string>()
+  const startedImages = useRef(new Set<string>())
+  const loadedImages = useRef(new Set<string>())
+  const imageTimers = useRef(new Map<string, number>())
   const game = award.winner
   const images = [game?.cover, ...(game?.screenshots ?? [])].filter((src): src is string => Boolean(src))
   const visibleImages = images.filter(image => !failedImages.includes(image)).slice(0, 4)
-  const failed = (image: string) => setFailedImages(current => current.includes(image) ? current : [...current, image])
+  const fail = (image: string) => {
+    const timer = imageTimers.current.get(image)
+    if (timer !== undefined) window.clearTimeout(timer)
+    imageTimers.current.delete(image)
+    setFailedImages(current => current.includes(image) ? current : [...current, image])
+  }
+  const startLoading = (image: string) => {
+    if (startedImages.current.has(image) || loadedImages.current.has(image) || failedImages.includes(image)) return
+    startedImages.current.add(image)
+    const timer = window.setTimeout(() => fail(image), 15_000)
+    imageTimers.current.set(image, timer)
+  }
+  const loaded = (image: string, isHero: boolean, element: HTMLImageElement) => {
+    const timer = imageTimers.current.get(image)
+    if (timer !== undefined) window.clearTimeout(timer)
+    imageTimers.current.delete(image)
+    loadedImages.current.add(image)
+    element.classList.add('is-loaded')
+    if (isHero) {
+      setLoadedHero(image)
+    }
+  }
+  const clearImageTimers = () => {
+    for (const imageTimer of imageTimers.current.values()) window.clearTimeout(imageTimer)
+    imageTimers.current.clear()
+  }
+  useEffect(() => () => clearImageTimers(), [])
   const src = visibleImages[0]
   return <div className={`winner-art ${className} ${src ? 'winner-art--image' : ''}`}>
-    {src ? visibleImages.length > 1 ? <div className={`winner-gallery winner-gallery--${award.layout} winner-gallery--${award.id} winner-gallery--count-${Math.min(visibleImages.length, 4)}`}>{visibleImages.map((image, index) => <img className={`gallery-image gallery-image--${index + 1} image-fade`} key={image} src={image} alt={`${game?.name ?? '获奖游戏'} 游戏画面 ${index + 1}`} loading="eager" fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" onLoad={event => event.currentTarget.classList.add('is-loaded')} onError={() => failed(image)}/>)}</div> : <img className="image-fade" src={src} alt={`${game?.name ?? '获奖游戏'} 游戏画面`} loading="eager" fetchPriority="high" decoding="async" onLoad={event => event.currentTarget.classList.add('is-loaded')} onError={() => failed(src)}/> : <div className={`winner-placeholder winner-placeholder--${award.id}`}><span className="placeholder-index">{award.number} / ARCHIVE</span><span className="placeholder-mark" aria-hidden="true">{placeholderMarks[award.id] ?? '✳'}</span><span className="placeholder-label">{game ? 'VISUAL ARCHIVE · IMAGE SLOT' : 'WINNER TO BE REVEALED'}</span></div>}
+    {src ? visibleImages.length > 1 ? <div className={`winner-gallery winner-gallery--${award.layout} winner-gallery--${award.id} winner-gallery--count-${Math.min(visibleImages.length, 4)}`}>{visibleImages.map((image, index) => <img ref={element => { if (element) startLoading(image) }} className={`gallery-image gallery-image--${index + 1} image-fade`} key={image} src={image} alt={`${game?.name ?? '获奖游戏'} 游戏画面 ${index + 1}`} loading="eager" fetchPriority="high" decoding="async" onLoad={event => loaded(image, index === 0, event.currentTarget)} onError={() => fail(image)}/>)}</div> : <img ref={element => { if (element) startLoading(src) }} className="image-fade" src={src} alt={`${game?.name ?? '获奖游戏'} 游戏画面`} loading="eager" fetchPriority="high" decoding="async" onLoad={event => loaded(src, true, event.currentTarget)} onError={() => fail(src)}/> : <div className={`winner-placeholder winner-placeholder--${award.id}`}><span className="placeholder-index">{award.number} / ARCHIVE</span><span className="placeholder-mark" aria-hidden="true">{placeholderMarks[award.id] ?? '✳'}</span><span className="placeholder-label">{game ? 'VISUAL ARCHIVE · IMAGE SLOT' : 'WINNER TO BE REVEALED'}</span></div>}
+    {src && loadedHero !== src && <span className="image-loading-status" role="status" aria-live="polite">画面载入中…</span>}
     {award.id === 'one-more-turn' && <div className="winner-time-mark" aria-hidden="true"><span>5 MINUTES</span><strong>03:00 AM</strong></div>}
     {src && game?.name && <span className="winner-name">{game.name}</span>}
   </div>

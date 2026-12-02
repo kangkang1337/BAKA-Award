@@ -14,8 +14,10 @@
  * 每次重新导出都会重新走一遍 `resolveSteamCoverUrl`，因此不会再退回 Akamai 首选地址。
  */
 
-/** 第 3 类：必须保留完整哈希路径的 8 款。 */
+/** 必须保留完整哈希路径的 Steam 封面映射。 */
 export const STEAM_COVER_OVERRIDES: Readonly<Record<number, string>> = {
+  // STORY OF SEASONS: Grand Bazaar
+  2508780: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2508780/677824c9ff62d7a20678ff5583592c1d89de1b57/header.jpg',
   // Counter-Strike:Global Offensive
   4465480: 'https://shared.steamstatic.com/store_item_assets/steam/apps/4465480/a7ec167096e887d775d775fbb8b7b5efc4186291/header.jpg',
   // DragonSword : Awakening

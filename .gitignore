@@ -29,6 +29,10 @@ pnpm-debug.log*
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+worker/**/.dev.vars
+worker/**/.dev.vars.*
+!worker/**/.dev.vars.example
+worker/**/.wrangler/
 
 # Operating system and editor files
 .DS_Store

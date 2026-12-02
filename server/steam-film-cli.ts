@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs'
+import { mkdir, rename, writeFile } from 'node:fs/promises'
 import { DatabaseSync } from 'node:sqlite'
-import { isAbsolute, relative, resolve, sep } from 'node:path'
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { openStore, SafeHttpError, syncOwnedGames, type SteamFilmConfig } from './index.ts'
+import { getGames, openStore, SafeHttpError, syncOwnedGames, type SteamFilmConfig } from './index.ts'
 import { exportSteamFilmStaticData } from './steam-film-static.ts'
 import { checkSteamNetwork, createSteamHttpClient, resolveSteamProxySettings, SteamOperationError } from './steam-film-http.ts'
 
@@ -57,6 +58,40 @@ async function exportData(databasePath: string) {
   }
 }
 
+async function exportLibraryManifest(databasePath: string) {
+  if (!existsSync(databasePath)) throw new Error('本地 Steam Film 数据库还不存在；先运行 npm run steam:sync。')
+  const db = new DatabaseSync(databasePath, { readOnly: true })
+  let games: Array<{ appId: number; gameName: string }>
+  try {
+    games = getGames(db).map(game => ({
+      appId: Number(game.steamAppId),
+      gameName: String(game.name ?? '').trim(),
+    }))
+  } finally {
+    db.close()
+  }
+
+  if (!games.length || games.some(game => !Number.isSafeInteger(game.appId) || game.appId <= 0 || !game.gameName)) {
+    throw new Error('Steam Film 数据库中的游戏清单为空或包含无效记录；未写出清单。')
+  }
+  if (new Set(games.map(game => game.appId)).size !== games.length) {
+    throw new Error('Steam Film 数据库中的游戏清单存在重复 AppID；未写出清单。')
+  }
+
+  const outputPath = resolve('var/exports/steam-library-manifest.json')
+  const temporaryPath = `${outputPath}.${process.pid}.tmp`
+  const contents = `${JSON.stringify({
+    version: 1,
+    source: 'baka-award-local-steam-database',
+    generatedAt: new Date().toISOString(),
+    games,
+  }, null, 2)}\n`
+  await mkdir(dirname(outputPath), { recursive: true })
+  await writeFile(temporaryPath, contents, 'utf8')
+  await rename(temporaryPath, outputPath)
+  return { outputPath, gameCount: games.length }
+}
+
 export interface SteamFilmCliDependencies {
   fetcher?: typeof fetch
   log?: (line: string) => void
@@ -67,8 +102,8 @@ export async function runSteamFilmCommand(
   env: Record<string, string | undefined> = process.env,
   dependencies: SteamFilmCliDependencies = {},
 ) {
-  if (!['sync', 'export', 'update', 'network-check'].includes(command)) {
-    throw new Error('用法：npm run steam:sync | steam:export | steam:update | steam:network-check')
+  if (!['sync', 'export', 'update', 'manifest', 'network-check'].includes(command)) {
+    throw new Error('用法：npm run steam:sync | steam:export | steam:update | steam:manifest | steam:network-check')
   }
 
   if (command === 'network-check') {
@@ -76,7 +111,7 @@ export async function runSteamFilmCommand(
     let client
     try {
       const proxySettings = resolveSteamProxySettings(env)
-      client = createSteamHttpClient(proxySettings, dependencies.fetcher ?? fetch)
+      client = createSteamHttpClient(proxySettings, dependencies.fetcher)
       await checkSteamNetwork(client.fetch)
       const route = client.mode === 'direct' ? '直连' : `代理（${client.proxySource}）`
       log(`Steam 网络诊断成功；连接方式：${route}。未访问游戏库或本地数据库。`)
@@ -104,8 +139,16 @@ export async function runSteamFilmCommand(
     return
   }
 
+  if (command === 'manifest') {
+    const result = await exportLibraryManifest(databasePathFromEnvironment(env))
+    console.log(`私有 Steam 游戏库清单已更新：${result.gameCount} 款。`)
+    console.log(`文件：${result.outputPath}`)
+    console.log('该命令只读本地数据库，不会请求 Steam，也不会写入公开目录。')
+    return
+  }
+
   const config = readLocalSteamFilmConfig(env)
-  const client = createSteamHttpClient(resolveSteamProxySettings(env), dependencies.fetcher ?? fetch)
+  const client = createSteamHttpClient(resolveSteamProxySettings(env), dependencies.fetcher)
   let result: Awaited<ReturnType<typeof sync>>
   try {
     result = await sync(config, client.fetch)
@@ -137,7 +180,7 @@ if (isDirectRun()) {
       console.error(`Steam Film 操作失败；类别：${error.category}${detail}。`)
     } else if (error instanceof SafeHttpError) {
       console.error(`${error.message} 类别：${error.failureCode}。`)
-    } else if (error instanceof Error && /STEAM_OWNER_ID|STEAM_WEB_API_KEY|数据库必须位于|用法：/.test(error.message)) {
+    } else if (error instanceof Error && /STEAM_OWNER_ID|STEAM_WEB_API_KEY|数据库必须位于|数据库还不存在|游戏清单|用法：/.test(error.message)) {
       console.error(error.message)
     } else {
       console.error('Steam Film 本地操作失败；底层详情已隐藏。')

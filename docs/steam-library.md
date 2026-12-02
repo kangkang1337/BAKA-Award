@@ -1,0 +1,83 @@
+# Steam 收藏页
+
+`/steam-film/me` 展示 Steam API 当前可读取的完整游戏库。`/steam-film` 仍是独立的首次游玩时间轴，继续使用原有本地数据库和手动记录工具。
+
+页面调用同域 `/v1/*` API。生产 API 由单独的 Cloudflare Worker 提供，游戏库版本、同步进度与历史快照写入 D1；Steam 密钥、玩家 SteamID64、管理密码哈希和会话密钥只配置为 Worker Secret。Pages 构建产物、浏览器代码和公开静态 JSON 不包含这些值。
+
+## 数据与失败处理
+
+- 每次同步先建立一个独立版本，完整验证 `GetOwnedGames` 后暂存游戏、游玩时长快照和库成员快照。
+- `library_state` 只在完整游戏库和必要快照写入后切换。库请求、校验或数据库写入失败时，公开页面仍读取上一次完整版本。
+- 未来月报从快照取数时，只使用 `sync_runs.status` 为 `succeeded` 或 `partial` 的完整版本，排除 `queued`、`running` 和 `failed` 批次。局部暂存行不会被当作有效的新版本。
+- 成就与价格逐游戏标记 `ready`、`unsupported`、`unavailable`、`unknown`、`failed` 或缓存状态；成就快照只记录成功验证的进度。
+- 完整库版本中部分成就或价格请求失败时，同步状态为 `partial`；明确状态后仍可展示完整游戏列表。失败字段不会伪装成 `0 / 0`。
+- 商店价格先取中国区，缺少有效标价时再取美国区。估值使用原价；美元按同步时汇率换算，无法刷新时可保留已有估价并标成旧值。
+- `playtime_2weeks` 只作为页面近两周字段，不用于月报。每次完整同步分别保存累计时长、已验证成就和游戏库成员快照，未来月报按 `Asia/Singapore` 月份边界计算。
+- `/v1/library` 是公开读取接口。游戏名、AppID、封面、游玩时长、成就和估值会提供给访客；管理密码只保护同步操作，不让游戏库变成私有。
+
+## Cloudflare 初次设置
+
+在仓库根目录运行以下命令。先在 Cloudflare 中创建 D1，再把命令输出的数据库 ID 填入 `worker/steam-library/wrangler.jsonc` 的 `database_id`，替换本地开发用的全零 ID；不要把本地私密配置或游戏数据复制进仓库。
+
+```powershell
+cd "C:\Users\18500\Desktop\program\personal\2_baka_award"
+npx wrangler d1 create baka-award-steam-library
+cd .\worker\steam-library
+npx wrangler d1 migrations apply DB --remote --config wrangler.jsonc
+```
+
+为 Worker 配置 Secrets。`ADMIN_PASSWORD_HASH` 在本地交互式生成，输入密码时不会显示。`SESSION_SECRET` 可以用辅助脚本生成。将这些值直接输入 Wrangler 提示，不要放进命令参数、聊天记录或 Git。
+
+```powershell
+node .\tools\create-admin-password-hash.mjs
+node .\tools\generate-session-secret.mjs
+npx wrangler secret put STEAM_API_KEY --config wrangler.jsonc
+npx wrangler secret put STEAM_ID64 --config wrangler.jsonc
+npx wrangler secret put ADMIN_PASSWORD_HASH --config wrangler.jsonc
+npx wrangler secret put SESSION_SECRET --config wrangler.jsonc
+```
+
+每条 `secret put` 命令会等待输入对应值。`STEAM_API_KEY` 与 `STEAM_ID64` 只填 Cloudflare Secret；本地配置无需提交。更换管理员密码时重新生成哈希并更新 `ADMIN_PASSWORD_HASH`。
+
+## 部署关系
+
+Cloudflare Pages 继续发布主站静态文件。新增 Worker 使用 `bakaaward.com/v1/*` 路由，并通过 Workflow 分阶段运行整库同步。配置 `wrangler.jsonc` 中的 D1 ID 和 Worker Secrets 后，在 Worker 目录执行：
+
+```powershell
+npm run deploy
+```
+
+Worker 部署并确认 `/v1/library` 可访问后，再从项目根目录构建和发布 Pages。现有年度页面和首次游玩时间轴路由不变。部署 Worker 不会触发 Steam 同步。
+
+## 本地开发
+
+需要在 Worker 本地配置文件中放置自己的开发凭据。复制 `.dev.vars.example` 为 `.dev.vars` 并填写本地值；该文件已被 Git 忽略。不要复用生产管理密码，也不要把 `.dev.vars` 发到聊天或仓库。
+
+```powershell
+cd "C:\Users\18500\Desktop\program\personal\2_baka_award\worker\steam-library"
+Copy-Item .dev.vars.example .dev.vars
+npx wrangler d1 migrations apply DB --local --config wrangler.jsonc
+npx wrangler dev --config wrangler.jsonc --port 8787 --var "ENVIRONMENT:development" --var "DEV_ORIGIN:http://localhost:5173"
+```
+
+另开终端启动前端：
+
+```powershell
+cd "C:\Users\18500\Desktop\program\personal\2_baka_award"
+npm run dev
+```
+
+Vite 将 `/v1/*` 转发到本地 Worker。首次本地同步会真实请求 Steam，因此只有准备好使用本地凭据时再点击页面的「更新」。本地 Wrangler D1 与原有 `var/steam-film.sqlite`、`var/steam-film-static.sqlite` 完全分开。
+
+## API
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| GET | `/v1/library` | 公开读取最近一个完整游戏库版本 |
+| GET | `/v1/sync/status` | 查看最近同步状态 |
+| GET | `/v1/sync/:id` | 查看同步任务进度 |
+| POST | `/v1/auth/login` | 验证管理员密码并签发短期会话 |
+| POST | `/v1/auth/logout` | 注销管理会话 |
+| POST | `/v1/sync` | 使用会话与 CSRF Token 创建同步任务 |
+
+写接口要求 `Origin: https://bakaaward.com`、HttpOnly/Secure/SameSite=Lax 会话 Cookie 与 CSRF Token。开发环境仅允许显式设置的 `DEV_ORIGIN`。响应和错误日志不包含 Steam Key、SteamID64、密码、会话 Token 或未经清理的外部响应。

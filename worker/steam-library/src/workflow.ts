@@ -1,0 +1,284 @@
+import { WorkflowEntrypoint } from 'cloudflare:workers'
+import type { AchievementResult, D1PreparedStatement, Env, OwnedGame, PriceResult, StagedGame, WorkflowEvent, WorkflowStep } from './types'
+import { getAchievementProgress, getExchangeRate, getOwnedGames, getStoreEstimate, SteamFailure } from './steam'
+
+interface PreviousGameRow {
+  steam_app_id: number
+  achievement_unlocked: number | null
+  achievement_total: number | null
+  achievement_updated_at: string | null
+  price_status: PriceResult['status']
+  price_region: PriceResult['region']
+  price_currency: PriceResult['currency']
+  price_initial: number | null
+  price_final: number | null
+  price_exchange_rate: number | null
+  price_exchange_rate_at: string | null
+  price_checked_at: string | null
+}
+
+interface SchemaCacheRow {
+  steam_app_id: number
+  achievement_total: number | null
+  status: 'ready' | 'unsupported' | 'failed'
+  last_checked_at: string
+}
+
+function prepared(env: Env, sql: string, values: unknown[]) {
+  return env.DB.prepare(sql).bind(...values)
+}
+
+async function updateProgress(env: Env, runId: string, stage: string, current: number, total: number) {
+  const now = new Date().toISOString()
+  const results = await env.DB.batch([
+    env.DB.prepare(`UPDATE sync_runs SET status='running', current_stage=?, progress_current=?, progress_total=? WHERE id=?
+      AND EXISTS (SELECT 1 FROM sync_lock WHERE singleton_id=1 AND run_id=?)`)
+      .bind(stage, current, total, runId, runId),
+    env.DB.prepare(`UPDATE sync_lock SET locked_at=? WHERE singleton_id=1 AND run_id=?`).bind(now, runId),
+  ])
+  if (!results[1]?.meta?.changes) throw new SteamFailure('sync-lock-lost')
+}
+
+function normalizeOwned(games: OwnedGame[]): StagedGame[] {
+  return games.map(game => ({
+    appId: game.appid,
+    name: game.name,
+    headerImage: `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${game.appid}/header.jpg`,
+    lastPlayedAt: game.rtime_last_played > 0 ? new Date(game.rtime_last_played * 1000).toISOString() : null,
+    playtimeMinutes: game.playtime_forever,
+    recentMinutes: game.playtime_2weeks,
+  }))
+}
+
+function chunk<T>(items: T[], size: number) {
+  const result: T[][] = []
+  for (let index = 0; index < items.length; index += size) result.push(items.slice(index, index + size))
+  return result
+}
+
+async function mapLimit<T, R>(items: T[], limit: number, callback: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length)
+  let cursor = 0
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (cursor < items.length) {
+      const index = cursor++
+      results[index] = await callback(items[index], index)
+    }
+  })
+  await Promise.all(workers)
+  return results
+}
+
+function cacheFor(cache: SchemaCacheRow[], appId: number) {
+  const item = cache.find(row => Number(row.steam_app_id) === appId)
+  return item ? { total: item.achievement_total, status: item.status, checkedAt: item.last_checked_at } : null
+}
+
+async function loadSchemaCache(env: Env, appIds: number[]) {
+  if (!appIds.length) return [] as SchemaCacheRow[]
+  const marks = appIds.map(() => '?').join(',')
+  const result = await env.DB.prepare(`SELECT steam_app_id, achievement_total, status, last_checked_at FROM game_achievement_schema_cache WHERE steam_app_id IN (${marks})`)
+    .bind(...appIds).all<SchemaCacheRow>()
+  return result.results ?? []
+}
+
+async function loadPreviousGames(env: Env, runId: string, appIds: number[]) {
+  if (!appIds.length) return [] as PreviousGameRow[]
+  const pointer = await env.DB.prepare('SELECT last_successful_run_id FROM library_state WHERE singleton_id=1')
+    .first<{ last_successful_run_id: string | null }>()
+  if (!pointer?.last_successful_run_id || pointer.last_successful_run_id === runId) return [] as PreviousGameRow[]
+  const marks = appIds.map(() => '?').join(',')
+  const result = await env.DB.prepare(`SELECT steam_app_id, achievement_unlocked, achievement_total, achievement_updated_at,
+      price_status, price_region, price_currency, price_initial, price_final, price_exchange_rate,
+      price_exchange_rate_at, price_checked_at
+    FROM steam_games WHERE sync_id=? AND steam_app_id IN (${marks})`)
+    .bind(pointer.last_successful_run_id, ...appIds).all<PreviousGameRow>()
+  return result.results ?? []
+}
+
+function previousFor(rows: PreviousGameRow[], appId: number) {
+  return rows.find(row => Number(row.steam_app_id) === appId)
+}
+
+function priceFromPrevious(row: PreviousGameRow, status: PriceResult['status'] = row.price_status): PriceResult {
+  return {
+    status,
+    region: row.price_region,
+    currency: row.price_currency,
+    initial: row.price_initial,
+    final: row.price_final,
+    exchangeRate: row.price_exchange_rate,
+    exchangeRateAt: row.price_exchange_rate_at,
+    checkedAt: row.price_checked_at,
+  }
+}
+
+function hasOldPrice(row: PreviousGameRow | undefined): row is PreviousGameRow {
+  return Boolean(row && ['ready', 'free', 'stale'].includes(row.price_status) && row.price_initial !== null)
+}
+
+function dateIsFresh(value: string | null, days: number) {
+  if (!value) return false
+  const timestamp = Date.parse(value)
+  return Number.isFinite(timestamp) && Date.now() - timestamp < days * 86_400_000
+}
+
+async function readLatestExchangeRate(env: Env) {
+  return env.DB.prepare(`SELECT rate, fetched_at FROM exchange_rates WHERE base_currency='USD' AND quote_currency='CNY' ORDER BY fetched_at DESC LIMIT 1`)
+    .first<{ rate: number; fetched_at: string }>()
+}
+
+async function resolveExchangeRate(env: Env) {
+  const current = await getExchangeRate()
+  if (current) {
+    await env.DB.prepare(`INSERT INTO exchange_rates (base_currency, quote_currency, rate, fetched_at, source) VALUES ('USD','CNY',?,?,?)`)
+      .bind(current.rate, current.fetchedAt, current.source).run()
+    return { rate: current.rate, fetchedAt: current.fetchedAt }
+  }
+  const previous = await readLatestExchangeRate(env)
+  return previous ? { rate: Number(previous.rate), fetchedAt: previous.fetched_at } : null
+}
+
+async function writeOwnedGroup(env: Env, runId: string, group: StagedGame[], capturedAt: string, completed: number, total: number) {
+  const statements: D1PreparedStatement[] = []
+  for (const game of group) {
+    statements.push(prepared(env, `INSERT OR IGNORE INTO steam_games
+      (sync_id, steam_app_id, name, header_image, last_played_at, playtime_minutes, playtime_recent_minutes, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    , [runId, game.appId, game.name, game.headerImage, game.lastPlayedAt, game.playtimeMinutes, game.recentMinutes, capturedAt, capturedAt]))
+    statements.push(prepared(env, `INSERT OR IGNORE INTO game_playtime_snapshots (sync_id, steam_app_id, captured_at, playtime_minutes) VALUES (?, ?, ?, ?)`
+    , [runId, game.appId, capturedAt, game.playtimeMinutes]))
+    statements.push(prepared(env, 'INSERT OR IGNORE INTO library_snapshot_games (sync_id, steam_app_id) VALUES (?, ?)', [runId, game.appId]))
+  }
+  if (statements.length) await env.DB.batch(statements)
+  await updateProgress(env, runId, 'playtime', completed, total)
+}
+
+function achievementStatements(env: Env, runId: string, game: StagedGame, result: AchievementResult, previous: PreviousGameRow | undefined, capturedAt: string) {
+  const unlocked = result.status === 'ready' ? result.unlocked : result.status === 'failed' ? previous?.achievement_unlocked ?? null : null
+  const total = result.status === 'failed' ? previous?.achievement_total ?? null : result.total
+  const updatedAt = result.updatedAt ?? (result.status === 'failed' ? previous?.achievement_updated_at ?? null : null)
+  const statements: D1PreparedStatement[] = [prepared(env, `UPDATE steam_games SET
+    achievement_unlocked=?, achievement_total=?, achievement_status=?, achievement_updated_at=?, updated_at=?
+    WHERE sync_id=? AND steam_app_id=?`, [unlocked, total, result.status, updatedAt, capturedAt, runId, game.appId])]
+  if (result.schemaStatus && result.schemaCheckedAt) {
+    const cacheStatus = result.schemaStatus === 'unsupported' ? 'unsupported' : result.schemaStatus
+    statements.push(prepared(env, `INSERT INTO game_achievement_schema_cache (steam_app_id, achievement_total, status, last_checked_at)
+      VALUES (?, ?, ?, ?) ON CONFLICT(steam_app_id) DO UPDATE SET
+      achievement_total=excluded.achievement_total, status=excluded.status, last_checked_at=excluded.last_checked_at`,
+    [game.appId, result.total, cacheStatus, result.schemaCheckedAt]))
+  }
+  if (result.status === 'ready' && result.unlocked !== null && result.total !== null) {
+    statements.push(prepared(env, `INSERT OR REPLACE INTO game_achievement_snapshots
+      (sync_id, steam_app_id, captured_at, achievement_unlocked, achievement_total) VALUES (?, ?, ?, ?, ?)`,
+    [runId, game.appId, capturedAt, result.unlocked, result.total]))
+  }
+  return statements
+}
+
+async function updateAchievementGroup(env: Env, runId: string, group: StagedGame[], capturedAt: string, completed: number, total: number) {
+  const [cache, previous] = await Promise.all([
+    loadSchemaCache(env, group.map(game => game.appId)),
+    loadPreviousGames(env, runId, group.map(game => game.appId)),
+  ])
+  const results = await mapLimit(group, 3, game => getAchievementProgress(env, game.appId, cacheFor(cache, game.appId)))
+  const statements = group.flatMap((game, index) => achievementStatements(env, runId, game, results[index], previousFor(previous, game.appId), capturedAt))
+  for (const statementGroup of chunk(statements, 90)) await env.DB.batch(statementGroup)
+  await updateProgress(env, runId, 'achievements', completed, total)
+  return results.filter(result => result.status === 'failed').length
+}
+
+function priceStatements(env: Env, runId: string, game: StagedGame, price: PriceResult, capturedAt: string) {
+  return prepared(env, `UPDATE steam_games SET price_status=?, price_region=?, price_currency=?, price_initial=?, price_final=?,
+    price_exchange_rate=?, price_exchange_rate_at=?, price_checked_at=?, updated_at=? WHERE sync_id=? AND steam_app_id=?`,
+  [price.status, price.region, price.currency, price.initial, price.final, price.exchangeRate, price.exchangeRateAt, price.checkedAt, capturedAt, runId, game.appId])
+}
+
+async function updatePriceGroup(env: Env, runId: string, group: StagedGame[], capturedAt: string, exchange: { rate: number; fetchedAt: string } | null, completed: number, total: number) {
+  const previous = await loadPreviousGames(env, runId, group.map(game => game.appId))
+  const prices = await mapLimit(group, 2, async game => {
+    const old = previousFor(previous, game.appId)
+    if (old && ['ready', 'free'].includes(old.price_status) && dateIsFresh(old.price_checked_at, 30)) return priceFromPrevious(old)
+    try {
+      const fresh = await getStoreEstimate(game.appId, exchange)
+      if (fresh.status === 'unknown' && hasOldPrice(old)) return priceFromPrevious(old, 'stale')
+      return fresh
+    } catch {
+      if (hasOldPrice(old)) return priceFromPrevious(old, 'stale')
+      return { status: 'failed', region: null, currency: null, initial: null, final: null, exchangeRate: null, exchangeRateAt: null, checkedAt: null } satisfies PriceResult
+    }
+  })
+  await env.DB.batch(group.map((game, index) => priceStatements(env, runId, game, prices[index], capturedAt)))
+  await updateProgress(env, runId, 'prices', completed, total)
+  return prices.filter(price => price.status === 'failed' || price.status === 'stale').length
+}
+
+async function failRun(env: Env, runId: string, error: unknown) {
+  const code = error instanceof SteamFailure ? error.category : 'sync-internal-error'
+  await env.DB.prepare(`UPDATE sync_runs SET status='failed', error_code=?, completed_at=?, current_stage='failed' WHERE id=?`)
+    .bind(code, new Date().toISOString(), runId).run()
+  await env.DB.prepare('DELETE FROM sync_lock WHERE singleton_id=1 AND run_id=?').bind(runId).run()
+}
+
+export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: string }> {
+  async run(event: WorkflowEvent<{ runId: string }>, step: WorkflowStep) {
+    const runId = event.payload.runId
+    try {
+      const lock = await this.env.DB.prepare('SELECT run_id FROM sync_lock WHERE singleton_id=1').first<{ run_id: string }>()
+      if (lock?.run_id !== runId) throw new SteamFailure('sync-lock-lost')
+      await this.env.DB.prepare(`UPDATE sync_runs SET status='running', current_stage='library' WHERE id=?`).bind(runId).run()
+      const owned = await step.do('fetch-owned-games', () => getOwnedGames(this.env))
+      const games = normalizeOwned(owned)
+      const capturedAt = await step.do('capture-snapshot-time', async () => new Date().toISOString())
+      await updateProgress(this.env, runId, 'playtime', 0, games.length)
+      await step.do('create-library-snapshot', async () => {
+        await this.env.DB.prepare('INSERT OR IGNORE INTO library_snapshots (sync_id, captured_at, game_count) VALUES (?, ?, ?)')
+          .bind(runId, capturedAt, games.length).run()
+      })
+      let completed = 0
+      for (const [index, group] of chunk(games, 25).entries()) {
+        completed += group.length
+        await step.do(`stage-library-${index + 1}`, () => writeOwnedGroup(this.env, runId, group, capturedAt, completed, games.length))
+      }
+      await updateProgress(this.env, runId, 'achievements', 0, games.length)
+      let achievementFailures = 0
+      completed = 0
+      for (const [index, group] of chunk(games, 15).entries()) {
+        completed += group.length
+        achievementFailures += await step.do(`refresh-achievements-${index + 1}`,
+          () => updateAchievementGroup(this.env, runId, group, capturedAt, completed, games.length))
+      }
+
+      await updateProgress(this.env, runId, 'prices', 0, games.length)
+      const exchange = await step.do('resolve-usd-cny-rate', () => resolveExchangeRate(this.env))
+      let priceFailures = 0
+      completed = 0
+      for (const [index, group] of chunk(games, 15).entries()) {
+        completed += group.length
+        priceFailures += await step.do(`refresh-prices-${index + 1}`,
+          () => updatePriceGroup(this.env, runId, group, capturedAt, exchange, completed, games.length))
+      }
+
+      const failures = achievementFailures + priceFailures
+      const completedAt = new Date().toISOString()
+      const status = failures > 0 ? 'partial' : 'succeeded'
+      await step.do('publish-complete-snapshot', async () => {
+        await this.env.DB.batch([
+          this.env.DB.prepare(`UPDATE sync_runs SET status=?, current_stage='complete', progress_current=?, progress_total=?,
+            game_count=?, enrichment_failures=?, error_code=?, completed_at=? WHERE id=?
+            AND EXISTS (SELECT 1 FROM sync_lock WHERE singleton_id=1 AND run_id=?)`)
+            .bind(status, games.length, games.length, games.length, failures, failures ? 'enrichment_partial' : null, completedAt, runId, runId),
+          this.env.DB.prepare(`UPDATE library_state SET last_successful_run_id=?, updated_at=? WHERE singleton_id=1
+            AND EXISTS (SELECT 1 FROM sync_lock WHERE singleton_id=1 AND run_id=?)`).bind(runId, completedAt, runId),
+          this.env.DB.prepare('DELETE FROM sync_lock WHERE singleton_id=1 AND run_id=?').bind(runId),
+        ])
+        const published = await this.env.DB.prepare('SELECT status FROM sync_runs WHERE id=?').bind(runId).first<{ status: string }>()
+        if (!published || !['partial', 'succeeded'].includes(published.status)) throw new SteamFailure('sync-lock-lost')
+      })
+      return { status, gameCount: games.length, enrichmentFailures: failures }
+    } catch (error) {
+      await failRun(this.env, runId, error)
+      throw error
+    }
+  }
+}

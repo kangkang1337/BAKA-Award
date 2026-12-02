@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarDays, Film, Gamepad2, RotateCw } from 'lucide-react'
 import type { FirstPlayTimelineData, FirstPlayTimelineEntry } from '../types/steam-film'
 import { isFirstPlayTimeline, resolveFirstPlayTimelineUrl } from '../data/steam-film-static'
 import { coverCandidates } from '../data/steam-cover'
+import { SteamFilmNav } from '../components/SteamFilmNav'
 import '../styles/first-play-timeline.css'
 
 const TIMELINE_URL = resolveFirstPlayTimelineUrl(import.meta.env.BASE_URL, window.location.href)
@@ -84,7 +85,7 @@ function dateTimeLabel(value: string | null) {
   return new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(date)
 }
 
-export function SteamFilmArchive({ onHome }: { onHome: () => void }) {
+export function SteamFilmArchive({ onHome, onNavigate }: { onHome: () => void; onNavigate: (path: string) => void }) {
   const [timeline, setTimeline] = useState<FirstPlayTimelineData | null>(null)
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState('')
@@ -148,10 +149,7 @@ export function SteamFilmArchive({ onHome }: { onHome: () => void }) {
 
   const unknownOnly = yearFilter === 'unknown'
   return <main className="first-play-page">
-    <header className="first-play-header">
-      <a className="first-play-brand" href="/" onClick={event => { event.preventDefault(); onHome() }} aria-label="返回 BAKA AWARD 首页"><span>B.</span><b>BAKA AWARD</b><i>/</i><small>FIRST PLAY TIMELINE</small></a>
-      <span className="first-play-header__folio">PERSONAL GAME HISTORY / 01</span>
-    </header>
+    <SteamFilmNav active="timeline" onHome={onHome} onNavigate={onNavigate}/>
 
     <section className="first-play-intro">
       <div>

@@ -15,6 +15,7 @@
     "steam:sync": "node --env-file-if-exists=.env.steam-film.local --experimental-strip-types server/steam-film-cli.ts sync",
     "steam:export": "node --env-file-if-exists=.env.steam-film.local --experimental-strip-types server/steam-film-cli.ts export",
     "steam:update": "node --env-file-if-exists=.env.steam-film.local --experimental-strip-types server/steam-film-cli.ts update",
+    "steam:manifest": "node --env-file-if-exists=.env.steam-film.local --experimental-strip-types server/steam-film-cli.ts manifest",
     "steam:network-check": "node --env-file-if-exists=.env.steam-film.local --experimental-strip-types server/steam-film-cli.ts network-check",
     "timeline:manage": "node --env-file-if-exists=.env.steam-film.local --experimental-strip-types server/first-play-manager.ts"
   },
@@ -29,6 +30,11 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.1",
     "typescript": "7.0.2",
-    "vite": "8.3.1"
+    "vite": "^8.3.8",
+    "wrangler": "^4.165.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261118.1": true
   }
 }

@@ -12,6 +12,7 @@ import './styles/mobile-ex-archive-link.css'
 import './styles/responsive-ceremony.css'
 import './styles/award-compositions-2026.css'
 import './styles/steam-film-home-link.css'
+import './styles/steam-section-nav.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode><App /></React.StrictMode>,

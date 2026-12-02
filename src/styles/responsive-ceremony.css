@@ -216,3 +216,40 @@
 @media (prefers-reduced-motion: reduce) {
   .image-fade { transition: none; }
 }
+.ceremony-page .winner-art {
+  position: relative;
+}
+
+.ceremony-page .image-fade:not(.is-loaded) {
+  opacity: .24;
+  filter: blur(8px) saturate(.72);
+  background-color: #17202a;
+  transition: opacity .45s ease, filter .55s ease;
+}
+
+.ceremony-page .image-fade.is-loaded {
+  opacity: 1;
+  filter: none;
+  transition: opacity .45s ease, filter .55s ease;
+}
+
+.ceremony-page .image-loading-status {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  padding: 6px 9px;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+  font-size: 10px;
+  letter-spacing: .08em;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ceremony-page .image-fade,
+  .ceremony-page .image-loading-status {
+    transition: none;
+  }
+}

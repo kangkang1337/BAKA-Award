@@ -1,12 +1,120 @@
 {
   "format": "baka-first-play-timeline",
   "schemaVersion": 1,
-  "generatedAt": "2026-11-01T05:50:52.538Z",
-  "lastSuccessfulSyncAt": "2026-10-19T07:50:12.495Z",
+  "generatedAt": "2026-12-02T07:20:27.140Z",
+  "lastSuccessfulSyncAt": "2026-11-30T05:56:41.207Z",
   "timezone": "Asia/Shanghai",
-  "entryCount": 148,
+  "entryCount": 157,
   "dataStatus": "ready",
   "entries": [
+    {
+      "id": "4a9ee6dd-86e2-43a8-96d6-dda5a2be1189",
+      "steamAppId": 2508780,
+      "customGameId": null,
+      "gameName": "STORY OF SEASONS: Grand Bazaar",
+      "headerImage": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2508780/677824c9ff62d7a20678ff5583592c1d89de1b57/header.jpg",
+      "firstPlayedOn": "2026-11-28",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 56
+    },
+    {
+      "id": "b82038f3-aca0-4acd-9334-239c8137cd50",
+      "steamAppId": 579180,
+      "customGameId": null,
+      "gameName": "Ys VIII: Lacrimosa of Dana",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/579180/header.jpg",
+      "firstPlayedOn": "2026-11-28",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 623
+    },
+    {
+      "id": "2543ccde-c8a7-4629-9470-7d0015146d4b",
+      "steamAppId": 2008410,
+      "customGameId": null,
+      "gameName": "Garfield Lasagna Party",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/2008410/header.jpg",
+      "firstPlayedOn": "2026-11-21",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 28
+    },
+    {
+      "id": "a828cc1c-4e2a-43c6-818d-f1cd3be4285c",
+      "steamAppId": 105600,
+      "customGameId": null,
+      "gameName": "Terraria",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/105600/header.jpg",
+      "firstPlayedOn": "2026-11-21",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 38
+    },
+    {
+      "id": "ff9512e0-b17f-43b0-bb1e-bd53aa57ee82",
+      "steamAppId": 2240620,
+      "customGameId": null,
+      "gameName": "UNBEATABLE",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/2240620/header.jpg",
+      "firstPlayedOn": "2026-11-21",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 1655
+    },
+    {
+      "id": "6d8a95ab-2dd3-4fea-9f67-e0718b1b34e9",
+      "steamAppId": 3151270,
+      "customGameId": null,
+      "gameName": "One Turn Kill",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/3151270/header.jpg",
+      "firstPlayedOn": "2026-11-14",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 280
+    },
+    {
+      "id": "45fdaba1-2e80-4713-9f56-1ef99babba65",
+      "steamAppId": 1295510,
+      "customGameId": null,
+      "gameName": "DRAGON QUEST XI S: Echoes of an Elusive Age – Definitive Edition",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/1295510/header.jpg",
+      "firstPlayedOn": "2026-11-07",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 3428
+    },
+    {
+      "id": "14d914cb-6a2a-4cb4-a423-954e13999519",
+      "steamAppId": 307960,
+      "customGameId": null,
+      "gameName": "IL-2 Sturmovik: Battle of Stalingrad",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/307960/header.jpg",
+      "firstPlayedOn": "2026-11-06",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 241
+    },
+    {
+      "id": "2f577f65-a503-46b7-a2e2-01746111bb29",
+      "steamAppId": 1504500,
+      "customGameId": null,
+      "gameName": "OPUS: Echo of Starsong - Full Bloom Edition",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/1504500/header.jpg",
+      "firstPlayedOn": "2026-10-23",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 1237
+    },
     {
       "id": "63185bac-c612-4e20-8253-5f1d2aff4f7a",
       "steamAppId": 731040,
@@ -29,7 +137,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 503
+      "playtimeMinutes": 892
     },
     {
       "id": "997e38fe-4223-4139-9faa-a95d75182bbc",
@@ -89,7 +197,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 2061
+      "playtimeMinutes": 3828
     },
     {
       "id": "d4f82935-949d-4920-9830-25ed335b32fe",
@@ -389,7 +497,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 4534
+      "playtimeMinutes": 4798
     },
     {
       "id": "5b3057c9-b6e8-4ea5-975d-773b449fa446",
@@ -485,7 +593,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 1146
+      "playtimeMinutes": 1250
     },
     {
       "id": "e5c44345-b783-4854-a210-1f8cb8aca490",
@@ -1769,7 +1877,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 3626
+      "playtimeMinutes": 4248
     },
     {
       "id": "6b59c920-62ae-45f5-bc5a-818ffbffe554",

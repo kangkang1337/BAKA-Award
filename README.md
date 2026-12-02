@@ -34,15 +34,16 @@ npm run timeline:manage
 
 ## Steam Film Archive
 
-Steam 同步和历史快照仍在本机运行，不需要网站后端常驻，也不会由网页直接连接 Steam。时间轴游戏可以匹配 Steam 档案封面与当前时长；未加入时间轴的游戏不会输出到公开档案。配置与同步方法见[Steam Film Archive 指南](docs/steam-film-archive.md)。
+Steam Film Archive 分为两个独立页面：`/steam-film` 是个人首次游玩时间轴，`/steam-film/me` 是当前 Steam 游戏库。时间轴继续使用本机 SQLite、手动记录和静态导出；「我的」通过 Cloudflare Worker 与 D1 获取全库、成就、估值和历史快照。页面不会直接连接 Steam。
 
-生成的数据文件面向访客公开。时间轴中的评语也会公开；本地 SQLite、原始导入文件、SteamID64 和 API Key 不应上传。
+游戏库页面会向访客公开 Steam API 可读取的游戏名、AppID、封面、时长、成就和估值。Worker 的 Steam API Key、SteamID64、管理密码哈希与会话密钥必须只存为 Cloudflare Secrets。部署和开发步骤见[Steam 收藏页说明](docs/steam-library.md)。本机时间轴同步配置与导出方法见[Steam Film Archive 指南](docs/steam-film-archive.md)。
 
 ## 项目结构
 
 ```text
 src/                 React 页面、组件、年度内容与样式
 server/              Steam 本地同步、SQLite 快照、首次游玩管理与导出工具
+worker/              Cloudflare Worker、D1 迁移与 Steam 收藏同步流程
 public/data/          静态网站读取的数据文件
 public/images/       本地图片资源（由 .gitignore 排除）
 docs/                开发、Steam Film 与部署说明
@@ -52,7 +53,7 @@ docs/                开发、Steam Film 与部署说明
 
 ## 部署
 
-构建 `dist/` 并将其内容发布到静态网站托管服务。Nginx 部署步骤见[部署指南](docs/deployment.md)。Steam Film 的 JSON 应与网站构建内容一起发布。
+构建 `dist/` 并发布到 Cloudflare Pages。Steam 收藏 API 需单独部署 Worker 并绑定 D1 与 Workflow；配置说明见[Steam 收藏页说明](docs/steam-library.md)。其他静态托管方式见[部署指南](docs/deployment.md)。
 
 ## 许可
 

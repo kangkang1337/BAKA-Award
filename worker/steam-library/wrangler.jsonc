@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "baka-award-steam-library",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-02",
+  "routes": [
+    { "pattern": "bakaaward.com/v1/*", "zone_name": "bakaaward.com" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "baka-award-steam-library",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "baka-award-steam-library-sync",
+      "binding": "SYNC_WORKFLOW",
+      "class_name": "SteamLibrarySyncWorkflow"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production"
+  }
+}
