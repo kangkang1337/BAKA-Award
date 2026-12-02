@@ -10,7 +10,7 @@
     {
       "binding": "DB",
       "database_name": "baka-award-steam-library",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "d161cc4b-8921-438b-9992-7908e65d5676",
       "migrations_dir": "migrations"
     }
   ],

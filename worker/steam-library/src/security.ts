@@ -9,6 +9,23 @@ export class HttpError extends Error {
   }
 }
 
+async function authStage<T>(code: string, action: () => Promise<T>): Promise<T> {
+  try {
+    return await action()
+  } catch (error) {
+    if (error instanceof HttpError) throw error
+    // The code identifies the failed phase without exposing SQL, credentials,
+    // tokens, or raw runtime errors in the public response or logs.
+    const message = error instanceof Error ? error.message.toLowerCase() : ''
+    const reason = message.includes('cpu') && message.includes('limit') ? 'cpu_limit'
+      : message.includes('iteration') ? 'iteration_limit'
+        : error instanceof DOMException && ['OperationError', 'NotSupportedError', 'DataError'].includes(error.name) ? error.name
+          : 'runtime_error'
+    console.error('steam-library-auth-stage-failed', code, reason)
+    throw new HttpError(500, code)
+  }
+}
+
 function bytesToBase64Url(bytes: Uint8Array) {
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
@@ -39,7 +56,8 @@ function constantTimeEqual(left: string, right: string) {
 export async function verifyPassword(password: string, encoded: string) {
   const [scheme, iterationsText, saltText, expectedText, extra] = encoded.split('$')
   const iterations = Number(iterationsText)
-  if (scheme !== 'pbkdf2_sha256' || extra !== undefined || !Number.isInteger(iterations) || iterations < 100_000 || iterations > 600_000) return false
+  // Cloudflare Workers currently caps WebCrypto PBKDF2 at 100,000 iterations.
+  if (scheme !== 'pbkdf2_sha256' || extra !== undefined || !Number.isInteger(iterations) || iterations !== 100_000) return false
   let salt: Uint8Array
   let expected: Uint8Array
   try {
@@ -105,25 +123,28 @@ export async function login(request: Request, env: Env) {
   requireAllowedOrigin(request, env)
   if (!env.ADMIN_PASSWORD_HASH || !env.SESSION_SECRET || env.SESSION_SECRET.length < 32) throw new HttpError(503, 'auth_not_configured')
   const now = new Date()
-  const ipHash = await rateLimitKey(request, env.SESSION_SECRET)
-  if (await checkLoginLock(env.DB, ipHash, now.toISOString())) throw new HttpError(429, 'login_temporarily_locked')
+  const ipHash = await authStage('login_rate_limit_crypto_failed', () => rateLimitKey(request, env.SESSION_SECRET!))
+  const isLocked = await authStage('login_rate_limit_read_failed', () => checkLoginLock(env.DB, ipHash, now.toISOString()))
+  if (isLocked) throw new HttpError(429, 'login_temporarily_locked')
   const body = await request.json().catch(() => null) as { password?: unknown } | null
   const password = typeof body?.password === 'string' && body.password.length <= 1024 ? body.password : ''
-  const valid = password.length > 0 && await verifyPassword(password, env.ADMIN_PASSWORD_HASH)
+  const valid = password.length > 0 && await authStage('login_password_verify_failed', () => verifyPassword(password, env.ADMIN_PASSWORD_HASH!))
   if (!valid) {
-    await recordLoginFailure(env.DB, ipHash, now)
+    await authStage('login_rate_limit_write_failed', () => recordLoginFailure(env.DB, ipHash, now))
     throw new HttpError(401, 'invalid_credentials')
   }
 
-  await env.DB.prepare('DELETE FROM login_attempts WHERE ip_hash = ?').bind(ipHash).run()
-  const sessionToken = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)))
-  const csrfToken = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(24)))
+  const sessionToken = await authStage('login_session_crypto_failed', async () => bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32))))
+  const csrfToken = await authStage('login_session_crypto_failed', async () => bytesToBase64Url(crypto.getRandomValues(new Uint8Array(24))))
   const expiresAt = new Date(now.getTime() + SESSION_TTL_SECONDS * 1000).toISOString()
-  const tokenHash = await hmacHex(env.SESSION_SECRET, `session:${sessionToken}`)
-  const csrfHash = await hmacHex(env.SESSION_SECRET, `csrf:${csrfToken}`)
-  await env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at <= ?').bind(now.toISOString()).run()
-  await env.DB.prepare('INSERT INTO admin_sessions (token_hash, csrf_hash, created_at, expires_at) VALUES (?, ?, ?, ?)')
-    .bind(tokenHash, csrfHash, now.toISOString(), expiresAt).run()
+  const tokenHash = await authStage('login_session_crypto_failed', () => hmacHex(env.SESSION_SECRET!, `session:${sessionToken}`))
+  const csrfHash = await authStage('login_session_crypto_failed', () => hmacHex(env.SESSION_SECRET!, `csrf:${csrfToken}`))
+  await authStage('login_session_store_failed', async () => {
+    await env.DB.prepare('DELETE FROM login_attempts WHERE ip_hash = ?').bind(ipHash).run()
+    await env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at <= ?').bind(now.toISOString()).run()
+    await env.DB.prepare('INSERT INTO admin_sessions (token_hash, csrf_hash, created_at, expires_at) VALUES (?, ?, ?, ?)')
+      .bind(tokenHash, csrfHash, now.toISOString(), expiresAt).run()
+  })
   return {
     csrfToken,
     expiresAt,

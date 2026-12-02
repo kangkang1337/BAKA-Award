@@ -11,7 +11,12 @@
 - 未来月报从快照取数时，只使用 `sync_runs.status` 为 `succeeded` 或 `partial` 的完整版本，排除 `queued`、`running` 和 `failed` 批次。局部暂存行不会被当作有效的新版本。
 - 成就与价格逐游戏标记 `ready`、`unsupported`、`unavailable`、`unknown`、`failed` 或缓存状态；成就快照只记录成功验证的进度。
 - 完整库版本中部分成就或价格请求失败时，同步状态为 `partial`；明确状态后仍可展示完整游戏列表。失败字段不会伪装成 `0 / 0`。
-- 商店价格先取中国区，缺少有效标价时再取美国区。估值使用原价；美元按同步时汇率换算，无法刷新时可保留已有估价并标成旧值。
+- 商店价格走 `store.steampowered.com/api/appdetails`，逐款获取：先中国区，没有有效标价时再取美国区。估值使用原价；美元按同步时汇率换算，无法刷新时保留已有估价并标成旧值。30 天内成功取过价的记录直接沿用，不再请求。
+- 曾经尝试用 `IStoreBrowseService/GetItems` 批量取价，但该接口返回的条目里 appid 与请求对不上，会把整库判成 `failed`，现已从主流程移除（解析器保留，`/v1/diagnose` 仍会探测它）。
+- 所有 Steam 请求间隔 700 ms 且串行执行。488 款全量刷新约需 15–20 分钟；30 天 / 7 天的增量窗口让后续同步只需 1–2 分钟。
+- 所有 Steam 请求共用一个 150 ms 节流闸门；429 与 5xx 最多重试 3 次并指数退避。连续 20 次失败后熔断，本阶段剩余游戏直接沿用上一轮数据，避免把整库刷成 `failed`（此前一次全库同步在约 40 款之后整段被限流，剩余 448 款全部落成 `failed`）。
+- 成就进度按 7 天增量刷新：上一轮成功取过且未过期的记录不再请求 Steam，只有新记录或过期记录才会访问 API。`unsupported` / `unavailable` 同样计入 7 天窗口，避免对无成就游戏反复重试。
+- 封面地址优先写旧路径 `cdn.cloudflare.steamstatic.com/steam/apps/{appid}/header.jpg`（对大多数游戏有效）；较新应用只有带 40 位内容哈希的 `store_item_assets` 地址，由商店接口回写，`worker/steam-library/src/steam-cover-overrides.ts` 另存一份实测哈希表兜底（与 `server/steam-cover-overrides.ts` 同步维护）。
 - `playtime_2weeks` 只作为页面近两周字段，不用于月报。每次完整同步分别保存累计时长、已验证成就和游戏库成员快照，未来月报按 `Asia/Singapore` 月份边界计算。
 - `/v1/library` 是公开读取接口。游戏名、AppID、封面、游玩时长、成就和估值会提供给访客；管理密码只保护同步操作，不让游戏库变成私有。
 
@@ -26,7 +31,7 @@ cd .\worker\steam-library
 npx wrangler d1 migrations apply DB --remote --config wrangler.jsonc
 ```
 
-为 Worker 配置 Secrets。`ADMIN_PASSWORD_HASH` 在本地交互式生成，输入密码时不会显示。`SESSION_SECRET` 可以用辅助脚本生成。将这些值直接输入 Wrangler 提示，不要放进命令参数、聊天记录或 Git。
+为 Worker 配置 Secrets。`ADMIN_PASSWORD_HASH` 在本地交互式生成，输入密码时不会显示；请选择至少 16 位且专用于此网站的密码。Cloudflare Workers 的 WebCrypto PBKDF2 上限为 100,000 次，辅助脚本会生成兼容此限制的哈希。`SESSION_SECRET` 可以用辅助脚本生成。将这些值直接输入 Wrangler 提示，不要放进命令参数、聊天记录或 Git。
 
 ```powershell
 node .\tools\create-admin-password-hash.mjs
@@ -74,6 +79,8 @@ Vite 将 `/v1/*` 转发到本地 Worker。首次本地同步会真实请求 Stea
 | 方法 | 路径 | 用途 |
 | --- | --- | --- |
 | GET | `/v1/library` | 公开读取最近一个完整游戏库版本 |
+| GET | `/v1/diagnose` | 诊断批量价格接口与 storefront 兜底是否可用（60 秒最多一次，不返回密钥或游戏数据） |
+| GET | `/v1/cover/:appid` | 通过同域 Worker 读取并缓存 Steam 游戏头图 |
 | GET | `/v1/sync/status` | 查看最近同步状态 |
 | GET | `/v1/sync/:id` | 查看同步任务进度 |
 | POST | `/v1/auth/login` | 验证管理员密码并签发短期会话 |

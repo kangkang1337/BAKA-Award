@@ -8,7 +8,7 @@ import { createStore, syncOwnedGames, type SteamFilmConfig } from './index.ts'
 import { readLocalSteamFilmConfig } from './steam-film-cli.ts'
 import { buildSteamFilmStaticData, exportSteamFilmStaticData } from './steam-film-static.ts'
 import { createFirstPlayEntry } from './first-play-timeline.ts'
-import { isFirstPlayTimeline, isSteamFilmArchive, resolveFirstPlayTimelineUrl, resolveSteamFilmArchiveUrl } from '../src/data/steam-film-static.ts'
+import { isFirstPlayTimeline, resolveFirstPlayTimelineUrl } from '../src/data/steam-film-static.ts'
 import { appHref, appPathFromLocation } from '../src/data/app-path.ts'
 import { ProxyAgent } from 'undici'
 import { checkSteamNetwork, createSteamHttpClient, resolveSteamProxySettings, STEAM_SERVER_INFO_ENDPOINT, SteamOperationError } from './steam-film-http.ts'
@@ -412,12 +412,7 @@ test('read-only export from a legacy database without timeline tables publishes 
   assert.deepEqual(monthly.reports, [])
 })
 
-test('static archive validation handles empty data, rejects incompatible records, and resolves base paths', () => {
-  const empty = { format: 'baka-steam-film-archive', schemaVersion: 1, generatedAt: null, lastSuccessfulSyncAt: null, gameCount: 0, dataStatus: 'empty', games: [] }
-  assert.equal(isSteamFilmArchive(empty), true)
-  assert.equal(isSteamFilmArchive({ ...empty, schemaVersion: 2 }), false)
-  assert.equal(isSteamFilmArchive({ ...empty, gameCount: 1 }), false)
-  assert.equal(resolveSteamFilmArchiveUrl('/BAKA-Award/', 'https://example.test/BAKA-Award/steam-film'), 'https://example.test/BAKA-Award/data/steam-film/archive.v1.json')
+test('first play timeline validation rejects incompatible records and resolves base paths', () => {
   const emptyTimeline = { format: 'baka-first-play-timeline', schemaVersion: 1, generatedAt: '2026-10-01T00:00:00.000Z', lastSuccessfulSyncAt: null, timezone: 'Asia/Shanghai', entryCount: 0, dataStatus: 'empty', entries: [] }
   assert.equal(isFirstPlayTimeline(emptyTimeline), true)
   assert.equal(isFirstPlayTimeline({ ...emptyTimeline, entryCount: 1 }), false)

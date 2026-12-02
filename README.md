@@ -6,7 +6,7 @@ BAKA AWARD 是个人游戏年度颁奖与回顾网站，不代表任何媒体、
 
 ## 本地开发
 
-需要 Node.js `20.19+` 或 `22.12+`。
+需要 Node.js `22.13+`。Vite 本身只要求 `22.12+`，但 `server/` 下的本地工具链使用 `node:sqlite`，测试与 `steam:*` 脚本依赖类型剥离，Node 20 无法运行这些命令。
 
 ```bash
 npm ci
@@ -53,7 +53,7 @@ docs/                开发、Steam Film 与部署说明
 
 ## 部署
 
-构建 `dist/` 并发布到 Cloudflare Pages。Steam 收藏 API 需单独部署 Worker 并绑定 D1 与 Workflow；配置说明见[Steam 收藏页说明](docs/steam-library.md)。其他静态托管方式见[部署指南](docs/deployment.md)。
+构建 `dist/` 并发布到 Cloudflare Pages。前端是手写路由的单页应用，`public/_redirects` 已写入 `/* /index.html 200`，直接打开 `/2025`、`/steam-film` 等路径不会 404；换成 Nginx 等其他静态托管时需要配上同样的回退规则，见[部署指南](docs/deployment.md)。Steam 收藏 API 需单独部署 Worker 并绑定 D1 与 Workflow；配置说明见[Steam 收藏页说明](docs/steam-library.md)。
 
 ## 许可
 

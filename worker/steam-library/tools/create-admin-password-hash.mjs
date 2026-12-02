@@ -43,10 +43,11 @@ function readHidden(prompt) {
 
 try {
   const password = await readHidden('管理密码（输入内容不会显示）：')
-  if (typeof password !== 'string' || password.length < 12) throw new Error('Use a password with at least 12 characters.')
+  if (typeof password !== 'string' || password.length < 16) throw new Error('Use a unique password with at least 16 characters.')
   const salt = randomBytes(16)
-  const digest = pbkdf2Sync(password, salt, 210_000, 32, 'sha256')
-  process.stdout.write(`ADMIN_PASSWORD_HASH=pbkdf2_sha256$210000$${salt.toString('base64url')}$${digest.toString('base64url')}\n`)
+  const iterations = 100_000
+  const digest = pbkdf2Sync(password, salt, iterations, 32, 'sha256')
+  process.stdout.write(`ADMIN_PASSWORD_HASH=pbkdf2_sha256$${iterations}$${salt.toString('base64url')}$${digest.toString('base64url')}\n`)
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.message : 'Password hash generation failed.'}\n`)
   process.exitCode = 1

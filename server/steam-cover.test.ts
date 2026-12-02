@@ -27,15 +27,18 @@ function seedGame(db: DatabaseSync, appId: number, name: string, headerImage: st
 
 test('every timeline cover resolves to a verified shared.steamstatic.com address', () => {
   const ids = Object.keys(STEAM_COVER_OVERRIDES).map(Number)
-  assert.equal(ids.length, 8)
+  assert.equal(ids.length, 9)
   assert.equal(SHARED_PRIMARY_APP_IDS.size, 140)
-  // 两组不重叠：8 款哈希封面 + 140 款普通封面 = 148
+  // 两组不重叠：9 款哈希封面 + 140 款普通封面 = 149
   for (const appId of ids) assert.equal(SHARED_PRIMARY_APP_IDS.has(appId), false)
-  assert.equal(ids.length + SHARED_PRIMARY_APP_IDS.size, 148)
+  assert.equal(ids.length + SHARED_PRIMARY_APP_IDS.size, 149)
 
+  // Steam 的 shared 主机有 fastly / cloudflare / akamai 等别名；
+  // 2508780 实测只在 shared.fastly.steamstatic.com 上取得到，不能用 hostname 精确相等来判定
+  const allowedHosts = new Set(['shared.steamstatic.com', 'shared.fastly.steamstatic.com'])
   for (const url of Object.values(STEAM_COVER_OVERRIDES)) {
     const parsed = new URL(url)
-    assert.equal(parsed.hostname, 'shared.steamstatic.com')
+    assert.ok(allowedHosts.has(parsed.hostname), `unexpected cover host: ${parsed.hostname}`)
     // 新路径必须带内容哈希目录，否则就是旧的 404 路径
     assert.match(parsed.pathname, /^\/store_item_assets\/steam\/apps\/\d+\/[0-9a-f]{40}\/header(_alt_assets_4)?\.jpg$/)
     assert.ok(isHashedCoverUrl(url))
@@ -68,7 +71,7 @@ test('static export promotes verified covers and keeps hashed overrides intact',
   // 140 类：旧路径 → shared 首选地址
   assert.equal(cs2.headerImage, 'https://shared.steamstatic.com/store_item_assets/steam/apps/730/header.jpg')
   assert.equal(cs2.firstPlayedOn, '2023-06-22')
-  // 8 类：完整哈希路径原样保留
+  // 9 类：完整哈希路径原样保留
   assert.equal(peak.headerImage, STEAM_COVER_OVERRIDES[3527290])
   assert.equal(peak.firstPlayedOn, '2025-07-30')
   assert.equal(peak.source, 'manual')

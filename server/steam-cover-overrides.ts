@@ -7,7 +7,7 @@
  *    旧的 `https://cdn.akamai.steamstatic.com/steam/apps/{appid}/header.jpg` 会先请求失败。
  * 2. 其中 140 款的同一张图在 `https://shared.steamstatic.com/store_item_assets/steam/apps/{appid}/header.jpg`
  *    可以直接取到（GET 实测 200 + image/jpeg + JPEG 魔数 + 460x215），现已提升为首选。
- * 3. 另外 8 款是较新的应用，旧路径根本没有这个文件（404）。它们的真实封面在带内容哈希的新路径上，
+ * 3. 另外 9 款是较新的应用，旧路径根本没有这个文件（404）。它们的真实封面在带内容哈希的新路径上，
  *    只能从 Steam 商店 AppDetails 的 `header_image` 拿到，必须整条保留哈希路径。
  *
  * 这里的映射只在静态导出层生效：不会改动首次游玩日期、来源、原始时间戳、审计记录或数据库里的游戏资料。

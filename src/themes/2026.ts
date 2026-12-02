@@ -8,5 +8,4 @@ export const theme2026: YearTheme = {
   secondary: '#9998a5',
   typography: 'Inter, "Yu Gothic UI", "Microsoft YaHei", sans-serif',
   grid: 'rgba(174, 174, 215, .035)',
-  effects: 'quiet-starfield, lantern-glow, travel-paper',
 }

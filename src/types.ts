@@ -13,7 +13,6 @@ export interface Guest {
   image?: string
   theme: string
   introduction: string
-  comments: Record<string, string>
 }
 
 export interface Award {
@@ -36,7 +35,6 @@ export interface YearTheme {
   secondary: string
   typography: string
   grid: string
-  effects: string
 }
 
 export interface YearData {

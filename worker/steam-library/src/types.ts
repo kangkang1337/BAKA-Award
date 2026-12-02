@@ -63,6 +63,7 @@ export interface PriceResult {
   currency: 'CNY' | 'USD' | null
   initial: number | null
   final: number | null
+  headerImage: string | null
   exchangeRate: number | null
   exchangeRateAt: string | null
   checkedAt: string | null

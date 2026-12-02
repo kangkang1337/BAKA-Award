@@ -1,0 +1,5 @@
+# Cloudflare Pages 单页应用回退。
+# 前端路由是手写的（见 src/App.tsx），直接打开 /2025、/2026、/2026/ex/mobile、
+# /steam-film、/steam-film/me 时必须返回 index.html，否则会 404。
+# /v1/* 由 bakaaward.com/v1/* 的 Worker 路由先接管，不会走到这里。
+/*    /index.html   200

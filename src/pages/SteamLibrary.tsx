@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { AlertCircle, ArrowLeft, Check, ChevronLeft, ChevronRight, Clock3, Coins, Gamepad2, LockKeyhole, RotateCw, Search, Trophy } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { AlertCircle, ArrowLeft, Check, Clock3, Coins, Gamepad2, LockKeyhole, RotateCw, Search, Trophy } from 'lucide-react'
 import { SteamFilmNav } from '../components/SteamFilmNav'
 import { coverCandidates } from '../data/steam-cover'
 import type { SteamLibraryData, SteamLibraryGame, SteamLibrarySync } from '../types/steam-library'
@@ -27,13 +27,14 @@ async function apiRequest(path: string, init: RequestInit = {}) {
 
 function apiErrorMessage(error: unknown) {
   const message = error instanceof Error ? error.message : ''
-  if (message.includes('steam-config-invalid')) return '服务端 Steam 配置尚未完成。'
-  if (message.includes('steam-already-running') || message.includes('sync_already_running')) return '已经有一次更新正在运行。'
-  if (message.includes('admin_session') || message.includes('csrf')) return '管理会话已过期，请重新输入密码。'
-  if (message.includes('invalid_credentials')) return '密码不正确，请再试一次。'
-  if (message.includes('origin_rejected')) return '请求来源未通过验证。'
-  if (message.includes('login_temporarily_locked')) return '尝试次数过多，请稍后再试。'
-  return '暂时无法完成请求，请稍后重试。'
+  if (message.includes('steam-config-invalid')) return '服务端 Steam 配置尚未完成'
+  if (message.includes('steam-already-running') || message.includes('sync_already_running')) return '已经有一次更新正在运行'
+  if (message.includes('sync_too_soon')) return '距上次更新不到 15 分钟，Steam 接口还在冷却，请稍后再试'
+  if (message.includes('admin_session') || message.includes('csrf')) return '管理会话已过期，请重新输入密码'
+  if (message.includes('invalid_credentials')) return '密码不正确，请再试一次'
+  if (message.includes('origin_rejected')) return '请求来源未通过验证'
+  if (message.includes('login_temporarily_locked')) return '尝试次数过多，请稍后再试'
+  return '暂时无法完成请求，请稍后重试'
 }
 
 function safeDate(value: string | null) {
@@ -80,7 +81,9 @@ function latestStatusLabel(run: SteamLibrarySync | null) {
   if (!run) return '尚无更新记录'
   if (run.status === 'queued') return '更新任务已排队'
   if (run.status === 'running') return '正在更新游戏库'
-  if (run.status === 'partial') return `更新完成，${run.partialCount} 项数据未能刷新`
+  if (run.status === 'partial') return run.errorCode === 'enrichment_throttled'
+    ? `更新完成；Steam 接口限流，${run.partialCount} 项留待下次补齐`
+    : `更新完成，${run.partialCount} 项数据不可用或未能刷新`
   if (run.status === 'failed') return '更新失败；继续显示上次成功的数据'
   return '最近一次更新完成'
 }
@@ -88,8 +91,8 @@ function latestStatusLabel(run: SteamLibrarySync | null) {
 function stageLabel(run: SteamLibrarySync) {
   if (run.stage === 'library') return '[1/4] 获取 Steam 游戏库'
   if (run.stage === 'playtime') return '[2/4] 保存游玩时长快照'
-  if (run.stage === 'achievements') return '[3/4] 获取成就数据'
-  if (run.stage === 'prices') return '[4/4] 更新库存估值'
+  if (run.stage === 'prices') return '[3/4] 更新库存估值'
+  if (run.stage === 'achievements') return '[4/4] 获取成就数据'
   if (run.stage === 'complete') return '更新完成'
   if (run.stage === 'failed') return '更新失败'
   return '等待开始'
@@ -111,7 +114,10 @@ function achievementLabel(game: SteamLibraryGame) {
 }
 
 function LibraryCover({ game }: { game: SteamLibraryGame }) {
-  const sources = useMemo(() => coverCandidates(game.steamAppId, game.headerImage), [game.steamAppId, game.headerImage])
+  const sources = useMemo(() => [
+    new URL(`cover/${game.steamAppId}`, API_ROOT).toString(),
+    ...coverCandidates(game.steamAppId, game.headerImage),
+  ], [game.steamAppId, game.headerImage])
   const [attempt, setAttempt] = useState(0)
   const source = sources[attempt]
   return <div className={`steam-library-game__cover${source ? '' : ' is-missing'}`}>
@@ -143,7 +149,8 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [loadError, setLoadError] = useState('')
   const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const loadMoreRef = useRef<HTMLDivElement | null>(null)
   const [syncId, setSyncId] = useState<string | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [password, setPassword] = useState('')
@@ -162,7 +169,7 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
       else setSyncId(null)
     } catch (error) {
       setLoadState('error')
-      setLoadError(error instanceof Error && error.message === 'invalid_library_data' ? '服务端返回的数据格式暂不兼容。' : '无法连接 Steam 收藏服务，请稍后重试。')
+      setLoadError(error instanceof Error && error.message === 'invalid_library_data' ? '服务端返回的数据格式暂不兼容' : '无法连接 Steam 收藏服务，请稍后重试')
     }
   }, [])
 
@@ -191,21 +198,33 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
     return () => { cancelled = true; window.clearTimeout(timer) }
   }, [syncId, loadLibrary])
 
-  useEffect(() => { setPage(1) }, [search])
+  useEffect(() => { setVisibleCount(PAGE_SIZE) }, [search, data?.games])
 
   const allSorted = useMemo(() => [...(data?.games ?? [])].sort(gameCompare), [data?.games])
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('zh-CN')
     return term ? allSorted.filter(game => game.name.toLocaleLowerCase('zh-CN').includes(term)) : allSorted
   }, [allSorted, search])
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-  const visibleGames = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const visibleGames = filtered.slice(0, visibleCount)
+  useEffect(() => {
+    const sentinel = loadMoreRef.current
+    if (!sentinel || visibleCount >= filtered.length || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setVisibleCount(current => Math.min(current + PAGE_SIZE, filtered.length))
+      }
+    }, { rootMargin: '480px 0px' })
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [filtered.length, visibleCount])
   const stats = useMemo(() => {
     const games = data?.games ?? []
     const minutes = games.reduce((sum, game) => sum + game.playtimeMinutes, 0)
     const priced = games.filter(game => ['ready', 'free', 'stale'].includes(game.priceStatus) && game.priceInitial !== null)
     const estimateFen = priced.reduce((sum, game) => sum + (game.priceInitial ?? 0), 0)
-    return { minutes, estimateFen, pricedCount: priced.length, gameCount: games.length }
+    const priceFailedCount = games.filter(game => game.priceStatus === 'failed').length
+    const priceUnknownCount = games.filter(game => game.priceStatus === 'unknown').length
+    return { minutes, estimateFen, pricedCount: priced.length, priceFailedCount, priceUnknownCount, gameCount: games.length }
   }, [data?.games])
 
   async function submitSync(event: FormEvent<HTMLFormElement>) {
@@ -246,7 +265,7 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
       <div className="steam-library-intro__copy">
         <div className="steam-library-kicker"><Gamepad2 size={14}/> BAKA AWARD — STEAM LIBRARY</div>
         <h1>我的 Steam 收藏</h1>
-        <p>一路玩过与仍留在库里的游戏，都在这里。</p>
+        <p>一路玩过与仍留在库里的游戏，都在这里</p>
       </div>
       <div className="steam-library-intro__stamp"><span>MY LIBRARY</span><b>STEAM</b><small>PERSONAL COLLECTION</small></div>
     </section>
@@ -265,16 +284,16 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
       </button>
     </section>
 
-    {latestSync?.status === 'failed' && <div className="steam-library-callout" role="status"><AlertCircle size={15}/>本次同步未完成，当前仍展示上一次完整同步的数据。</div>}
-    {latestSync?.status === 'partial' && <div className="steam-library-callout" role="status"><AlertCircle size={15}/>游戏库已更新；部分成就或估值暂时沿用旧资料，或标记为不可用。</div>}
+    {latestSync?.status === 'failed' && <div className="steam-library-callout" role="status"><AlertCircle size={15}/>本次同步未完成，当前仍展示上一次完整同步的数据</div>}
+    {latestSync?.status === 'partial' && <div className="steam-library-callout" role="status"><AlertCircle size={15}/>游戏库已更新；部分成就或估值暂时沿用旧资料，或标记为不可用</div>}
 
     <section className="steam-library-stats" aria-label="游戏库统计">
-      <article><div><Coins size={15}/><span>库存估值</span></div><strong>{data ? moneyLabel(stats.estimateFen) : '—'}</strong><small>{data ? `Steam 商店标价估算 · 覆盖 ${stats.pricedCount} / ${stats.gameCount} 款` : '等待游戏库数据'}</small></article>
+      <article><div><Coins size={15}/><span>库存估值</span></div><strong>{data ? stats.pricedCount ? moneyLabel(stats.estimateFen) : '暂不可估' : '—'}</strong><small>{data ? `${stats.pricedCount ? 'Steam 商店标价估算' : `无有效价格 · 请求失败 ${stats.priceFailedCount} 款，未取得标价 ${stats.priceUnknownCount} 款`} · 覆盖 ${stats.pricedCount} / ${stats.gameCount} 款` : '等待游戏库数据'}</small></article>
       <article><div><Clock3 size={15}/><span>总时长</span></div><strong>{data ? hoursLabel(stats.minutes) : '—'}</strong><small>按全库累计游玩分钟数合计</small></article>
       <article><div><Gamepad2 size={15}/><span>游戏数量</span></div><strong>{data ? <>{stats.gameCount.toLocaleString('zh-CN')} <i>款</i></> : '—'}</strong><small>Steam API 当前可读取的游戏</small></article>
     </section>
 
-    <div className="steam-library-estimate-note"><span>ESTIMATE / METHOD</span><p>库存估值按 Steam 商店原价估算，不代表实际购买花费或 Steam 市场转售价。没有可用价格的游戏不计入估值；美区价格按同步时记录的汇率换算为人民币。</p></div>
+    <div className="steam-library-estimate-note"><span>ESTIMATE / METHOD</span><p>库存估值按 Steam 商店原价估算，不代表实际购买花费或 Steam 市场转售价。没有可用价格的游戏不计入估值；美区价格按同步时记录的汇率换算为人民币</p></div>
 
     <section className="steam-library-list" aria-label="Steam 游戏列表">
       <div className="steam-library-list__heading"><div><span>THE COLLECTION / {String(stats.gameCount).padStart(3, '0')}</span><h2>游戏库</h2></div>
@@ -284,17 +303,17 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
 
       {loadState === 'loading' ? <div className="steam-library-message" role="status"><RotateCw size={21} className="is-spinning"/><p>正在读取 Steam 收藏…</p></div>
         : loadState === 'error' ? <div className="steam-library-message" role="alert"><AlertCircle size={23}/><p>Steam 收藏暂时无法读取</p><small>{loadError}</small><button type="button" onClick={() => void loadLibrary()}><RotateCw size={13}/>重新读取</button></div>
-          : visibleGames.length === 0 ? <div className="steam-library-message"><Gamepad2 size={24}/><p>{stats.gameCount ? '没有找到匹配的游戏。' : '还没有同步到游戏库。'}</p><small>{stats.gameCount ? '试试其他游戏名称。' : '点击右上角“更新”，输入管理密码后开始首次同步。'}</small></div>
-            : <div className="steam-library-games">{visibleGames.map(game => <LibraryGameCard key={game.steamAppId} game={game}/>)}</div>}
-
-      {loadState === 'ready' && filtered.length > PAGE_SIZE && <nav className="steam-library-pagination" aria-label="游戏列表分页">
-        <button type="button" disabled={page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))} aria-label="上一页"><ChevronLeft size={16}/></button>
-        <span>{page} <i>/</i> {pageCount}</span>
-        <button type="button" disabled={page >= pageCount} onClick={() => setPage(value => Math.min(pageCount, value + 1))} aria-label="下一页"><ChevronRight size={16}/></button>
-      </nav>}
+          : visibleGames.length === 0 ? <div className="steam-library-message"><Gamepad2 size={24}/><p>{stats.gameCount ? '没有找到匹配的游戏' : '还没有同步到游戏库'}</p><small>{stats.gameCount ? '试试其他游戏名称' : '点击右上角“更新”，输入管理密码后开始首次同步'}</small></div>
+            : <>
+              <div className="steam-library-games">{visibleGames.map(game => <LibraryGameCard key={game.steamAppId} game={game}/>)}</div>
+              {visibleCount < filtered.length && (typeof IntersectionObserver === 'undefined'
+                ? <button className="steam-library-load-more" type="button" onClick={() => setVisibleCount(current => Math.min(current + PAGE_SIZE, filtered.length))}>加载更多游戏</button>
+                : <div className="steam-library-load-more" ref={loadMoreRef} role="status">继续向下滚动以加载更多 · {visibleCount} / {filtered.length}</div>)}
+              {visibleCount >= filtered.length && filtered.length > PAGE_SIZE && <div className="steam-library-load-more is-complete" role="status">已显示全部 {filtered.length} 款游戏</div>}
+            </>}
     </section>
 
-    <section className="steam-library-source-note"><span>DATA / SOURCE NOTES</span><p>游戏列表、游玩时长、成就和商店标价由服务端从 Steam 获取。Steam API 返回范围受游戏库可见性及免费游戏返回规则影响，数量可能与 Steam 客户端中的所有类别不同。页面不展示首次游玩时间或私人评语；这两项继续由独立的个人时间轴维护。</p></section>
+    <section className="steam-library-source-note"><span>DATA / SOURCE NOTES</span><p>游戏列表、游玩时长、成就和商店标价由服务端从 Steam 获取。Steam API 返回范围受游戏库可见性及免费游戏返回规则影响，数量可能与 Steam 客户端中的所有类别不同。页面不展示首次游玩时间或私人评语；这两项继续由独立的个人时间轴维护</p></section>
     <footer className="steam-library-footer"><button type="button" onClick={onHome}><ArrowLeft size={13}/>回到 BAKA AWARD 年度档案</button><span>THE GAMES I KEEP CLOSE</span></footer>
 
     {dialogOpen && <div className="steam-library-dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && formState === 'idle') setDialogOpen(false) }}>
@@ -302,7 +321,7 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
         <div className="steam-library-dialog__icon"><LockKeyhole size={18}/></div>
         <span>ADMIN / AUTHORIZATION</span>
         <h2 id="steam-library-dialog-title">更新 Steam 游戏库</h2>
-        <p>输入管理密码以启动一次服务端同步。密码不会发送到 Steam，也不会保存到浏览器。</p>
+        <p>输入管理密码以启动一次服务端同步。密码不会发送到 Steam，也不会保存到浏览器</p>
         <label htmlFor="steam-library-password">管理密码</label>
         <input id="steam-library-password" type="password" value={password} onChange={event => setPassword(event.currentTarget.value)} autoComplete="current-password" autoFocus required disabled={formState === 'submitting'}/>
         {formError && <small className="steam-library-dialog__error" role="alert">{formError}</small>}

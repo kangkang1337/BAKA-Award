@@ -39,7 +39,7 @@
 .steam-library-stats article { min-width: 0; min-height: 130px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 9px; padding: 18px 20px; border: 1px solid var(--library-line); background: linear-gradient(145deg,#1c1e25,#14151a); }
 .steam-library-stats article>div { display: flex; align-items: center; gap: 8px; color: #a99a7e; }
 .steam-library-stats article>div span { color: #aaa7a3; font-size: 9px; letter-spacing: .08em; }
-.steam-library-stats strong { color: #f0e7d8; font: 400 clamp(22px,3vw,32px)/1.15 Georgia,"Noto Serif SC",serif; letter-spacing: -.03em; }
+.steam-library-stats strong { color: #f0e7d8; font: 400 clamp(22px,3vw,32px)/1.15 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; letter-spacing: 0; }
 .steam-library-stats strong i { color: #aaa7a3; font: normal 11px system-ui,sans-serif; }
 .steam-library-stats article>small { color: #7e7f86; font-size: 8px; line-height: 1.55; }
 .steam-library-estimate-note,.steam-library-source-note { display: grid; grid-template-columns: 175px minmax(0,1fr); gap: 18px; padding: 17px 0; border-bottom: 1px solid var(--library-line); }
@@ -56,6 +56,9 @@
 .steam-library-search input::placeholder { color: #747680; }
 .steam-library-list__meta { display: flex; justify-content: space-between; gap: 12px; margin: 13px 0; color: #85828a; font-size: 8px; letter-spacing: .07em; }
 .steam-library-games { display: grid; gap: 9px; }
+.steam-library-load-more { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; margin-top: 9px; padding: 10px; border: 1px solid #eee7d611; background: #ffffff04; color: #a39b8d; font: inherit; font-size: 9px; line-height: 1.5; letter-spacing: .06em; cursor: pointer; }
+.steam-library-load-more:hover { border-color: #c5aa7a45; color: #d8c7a8; }
+.steam-library-load-more.is-complete { border-color: transparent; background: transparent; color: #777883; cursor: default; }
 .steam-library-game { min-width: 0; display: grid; grid-template-columns: minmax(118px, 16%) minmax(0,1fr); gap: 16px; padding: 10px; border: 1px solid #eee7d616; background: linear-gradient(105deg,#1b1d23,#15161b); transition: border-color .18s, background .18s; }
 .steam-library-game:hover { border-color: #c5aa7a56; background: linear-gradient(105deg,#202126,#17181d); }
 .steam-library-game__cover { position: relative; align-self: center; display: grid; width: 100%; aspect-ratio: 460 / 215; place-items: center; overflow: hidden; border: 1px solid #e2d3b826; background: linear-gradient(135deg,#272930,#14161a); }

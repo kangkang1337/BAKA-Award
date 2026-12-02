@@ -1,5 +1,6 @@
 import type { D1Database, Env } from './types'
-import { SteamFailure, validateSteamSecrets } from './steam'
+import { getAchievementProgress, getExchangeRate, getStoreEstimate, probeAchievements, probeStoreBrowse, resetSteamRequestState, steamRequestsBlocked, STEAM_CDN_HOSTS, SteamFailure, validateSteamSecrets } from './steam'
+import { STEAM_COVER_OVERRIDES } from './steam-cover-overrides'
 import { HttpError, login, logout, requireAdmin, requireAllowedOrigin } from './security'
 export { SteamLibrarySyncWorkflow } from './workflow'
 
@@ -103,6 +104,86 @@ async function libraryResponse(db: D1Database) {
   }
 }
 
+const STEAM_COVER_HOSTS: readonly string[] = STEAM_CDN_HOSTS
+const SHARED_COVER_HOSTS = [
+  'shared.steamstatic.com', 'shared.fastly.steamstatic.com', 'shared.cloudflare.steamstatic.com', 'shared.akamai.steamstatic.com',
+]
+const LEGACY_COVER_HOSTS = ['cdn.cloudflare.steamstatic.com', 'cdn.akamai.steamstatic.com']
+
+function isSteamCoverUrl(value: string, appId: number) {
+  try {
+    const url = new URL(value)
+    const hostAllowed = STEAM_COVER_HOSTS.includes(url.hostname)
+    const itemPath = url.pathname.startsWith(`/store_item_assets/steam/apps/${appId}/`)
+      && /\.(?:jpe?g|png|webp)$/i.test(url.pathname)
+    const legacyPath = url.pathname === `/steam/apps/${appId}/header.jpg`
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port && hostAllowed && (itemPath || legacyPath)
+  } catch {
+    return false
+  }
+}
+
+function steamCoverCandidates(appId: number, primary: string | null) {
+  const candidates: string[] = []
+  const add = (value: string | null | undefined) => {
+    if (value && isSteamCoverUrl(value, appId) && !candidates.includes(value)) candidates.push(value)
+  }
+  // 已实测的哈希地址优先：新应用只有这种地址存在（旧路径和无哈希新路径都返回 404）
+  add(STEAM_COVER_OVERRIDES[appId])
+  if (primary) {
+    add(primary)
+    try {
+      const url = new URL(primary)
+      if (url.pathname.startsWith(`/store_item_assets/steam/apps/${appId}/`)) {
+        for (const host of SHARED_COVER_HOSTS) add(`https://${host}${url.pathname}${url.search}`)
+      } else if (url.pathname === `/steam/apps/${appId}/header.jpg`) {
+        for (const host of SHARED_COVER_HOSTS) add(`https://${host}/store_item_assets/steam/apps/${appId}/header.jpg`)
+      }
+    } catch { /* 忽略非法地址，继续用 AppID 兜底 */ }
+  }
+  for (const host of LEGACY_COVER_HOSTS) add(`https://${host}/steam/apps/${appId}/header.jpg`)
+  return candidates.slice(0, 4)
+}
+
+async function coverResponse(db: D1Database, appId: number) {
+  const state = await db.prepare('SELECT last_successful_run_id FROM library_state WHERE singleton_id=1')
+    .first<{ last_successful_run_id: string | null }>()
+  const runId = state?.last_successful_run_id
+  if (!runId) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
+  const game = await db.prepare('SELECT header_image FROM steam_games WHERE sync_id=? AND steam_app_id=?')
+    .bind(runId, appId).first<{ header_image: string | null }>()
+  if (!game) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
+
+  for (const source of steamCoverCandidates(appId, game.header_image)) {
+    try {
+      const upstream = await fetch(source, {
+        headers: { Accept: 'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8' },
+        signal: AbortSignal.timeout(3_500),
+        cf: { cacheTtl: 86_400, cacheEverything: true },
+      } as RequestInit)
+      const finalUrl = upstream.url || source
+      const contentType = upstream.headers.get('Content-Type') ?? ''
+      const length = upstream.headers.get('Content-Length')
+      if (!upstream.ok || !contentType.toLowerCase().startsWith('image/') || !isSteamCoverUrl(finalUrl, appId)
+        || length && Number(length) > 5_000_000) {
+        await upstream.body?.cancel()
+        continue
+      }
+      const headers = new Headers({
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+        'X-Content-Type-Options': 'nosniff',
+        'Cross-Origin-Resource-Policy': 'same-site',
+      })
+      if (length && Number(length) <= 5_000_000) headers.set('Content-Length', length)
+      return new Response(upstream.body, { status: 200, headers })
+    } catch {
+      // Try the next Steam CDN host without exposing upstream details to the page.
+    }
+  }
+  return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
+}
+
 async function startSync(request: Request, env: Env) {
   requireAllowedOrigin(request, env)
   await requireAdmin(request, env, true)
@@ -110,6 +191,13 @@ async function startSync(request: Request, env: Env) {
   if (!env.SYNC_WORKFLOW) throw new HttpError(503, 'sync_workflow_not_configured')
 
   const now = new Date()
+  // Steam 对同一出口 IP 有短时冷却：上一次同步刚跑完就再点，会整段被拒并触发熔断。
+  const lastRun = await env.DB.prepare('SELECT started_at FROM sync_runs ORDER BY started_at DESC LIMIT 1')
+    .first<{ started_at: string }>()
+  const lastStartedAt = lastRun ? Date.parse(lastRun.started_at) : Number.NaN
+  if (Number.isFinite(lastStartedAt) && now.getTime() - lastStartedAt < SYNC_COOLDOWN_MS) {
+    throw new HttpError(429, 'sync_too_soon')
+  }
   const staleBefore = new Date(now.getTime() - 6 * 60 * 60_000).toISOString()
   const lock = await env.DB.prepare('SELECT run_id, locked_at FROM sync_lock WHERE singleton_id=1')
     .first<{ run_id: string; locked_at: string }>()
@@ -152,10 +240,59 @@ async function readSyncStatus(db: D1Database, id?: string) {
   return { sync: presentRun(row) }
 }
 
+let lastDiagnoseAt = 0
+
+/** 两次同步之间的最小间隔：Steam 的短时冷却通常要十几分钟才恢复。 */
+const SYNC_COOLDOWN_MS = 15 * 60_000
+
+/**
+ * 诊断端点：用最小的代价分别检验批量价格接口和 storefront 兜底，
+ * 只返回状态与字段名，不返回密钥、不返回整库数据。用于定位「价格全灭」这类
+ * 只能从 Worker 出去、本地又连不上 Cloudflare 的问题。
+ */
+async function diagnose(env: Env) {
+  const now = Date.now()
+  if (now - lastDiagnoseAt < 60_000) return json({ error: 'diagnose_throttled' }, 429)
+  lastDiagnoseAt = now
+  resetSteamRequestState()
+  const exchange = await getExchangeRate()
+  const browse = await probeStoreBrowse(env, [730, 400, 3527290])
+  // 用付费游戏探针：免费游戏走 is_free 分支，验证不到 price_overview
+  const sample = await getStoreEstimate(620, exchange)
+  const achievements: Array<{ appid: number; status: string; total: number | null; unlocked: number | null }> = []
+  for (const appid of [730, 440, 570]) {
+    const result = await getAchievementProgress(env, appid, null)
+    achievements.push({ appid, status: result.status, total: result.total, unlocked: result.unlocked })
+  }
+  const achievementProbe = await probeAchievements(env, [730, 440, 570])
+  return json({
+    browse,
+    exchangeRate: exchange ? exchange.rate : null,
+    appdetails: {
+      appId: 620,
+      status: sample.status,
+      region: sample.region,
+      currency: sample.currency,
+      initial: sample.initial,
+      hasHeader: Boolean(sample.headerImage),
+    },
+    achievements,
+    achievementProbe,
+    steamBlocked: steamRequestsBlocked(),
+  })
+}
+
 async function route(request: Request, env: Env) {
   const url = new URL(request.url)
   const path = url.pathname.replace(/\/+$/, '') || '/'
+  const coverMatch = request.method === 'GET' ? path.match(/^\/v1\/cover\/(\d+)$/) : null
+  if (coverMatch) {
+    const appId = Number(coverMatch[1])
+    if (!Number.isSafeInteger(appId) || appId <= 0) return new Response(null, { status: 404 })
+    return coverResponse(env.DB, appId)
+  }
   if (request.method === 'GET' && path === '/v1/library') return json(await libraryResponse(env.DB))
+  if (request.method === 'GET' && path === '/v1/diagnose') return diagnose(env)
   if (request.method === 'GET' && path === '/v1/sync/status') return json(await readSyncStatus(env.DB))
   if (request.method === 'GET' && /^\/v1\/sync\/[0-9a-f-]{36}$/i.test(path)) return json(await readSyncStatus(env.DB, path.split('/').at(-1)))
   if (request.method === 'POST' && path === '/v1/auth/login') {

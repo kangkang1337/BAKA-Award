@@ -1,5 +1,7 @@
 # 部署到 Ubuntu + Nginx
 
+> 当前线上部署在 Cloudflare Pages：单页应用回退靠 `public/_redirects`，`/v1/*` 由独立 Worker 路由接管。本文是自建服务器的备选方案，两套方案发布的是同一份 `dist/`，只是回退规则由 Nginx 的 `try_files` 承担（Nginx 不读 `_redirects`，该文件留在产物里没有副作用）。
+
 本项目是静态网站：在本机运行 Vite 构建，再将 `dist/` 上传到服务器。以下命令中的服务器用户名和 IP 都是占位符。
 
 ## 首次部署
