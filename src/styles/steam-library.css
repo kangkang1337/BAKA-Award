@@ -66,6 +66,27 @@
 .steam-library-game__cover.is-missing { border-style: dashed; color: #c5aa7a9c; }
 .steam-library-game__cover.is-missing>span { display: grid; justify-items: center; gap: 5px; }
 .steam-library-game__cover small { font: 6px var(--mono); letter-spacing: .12em; }
+/* 全成就徽章：Steam「完美游戏」那种深蓝底 + 金边金星，压在封面右下角 */
+.steam-perfect-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: clamp(15px, 20%, 24px);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  color: #f7d06d;
+  background: radial-gradient(circle at 32% 24%, #3579b0 0%, #183049 56%, #0e1b28 100%);
+  border: 1px solid #e9bc5c;
+  box-shadow:
+    0 2px 9px #0000008c,
+    0 0 0 2px #e9bc5c1f,
+    inset 0 1px 0 #ffffff4d,
+    inset 0 -2px 5px #00000073;
+  pointer-events: none;
+}
+.steam-perfect-badge__star { width: 62%; height: 62%; filter: drop-shadow(0 1px 1px #00000073); }
 .steam-library-game__main { min-width: 0; display: grid; align-content: center; gap: 12px; }
 .steam-library-game__heading { min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
 .steam-library-game__heading h3 { min-width: 0; margin: 0; overflow: hidden; color: #e9e2d5; font: 400 16px/1.4 Georgia,"Noto Serif SC",serif; text-overflow: ellipsis; white-space: nowrap; }
@@ -116,6 +137,7 @@
 }
 @media (max-width: 680px) {
   .steam-library-page { padding: 0 16px 30px; }
+  .steam-perfect-badge { right: 4px; bottom: 4px; width: clamp(13px, 18%, 20px); }
   .steam-library-intro { padding: 44px 0 25px; }
   .steam-library-intro h1 { font-size: clamp(36px,9vw,56px); }
   .steam-library-intro__copy>p { max-width: 38ch; font-size: 12px; }

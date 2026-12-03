@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { AlertCircle, ArrowLeft, Check, Clock3, Coins, Gamepad2, LockKeyhole, RotateCw, Search, Trophy } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Check, Clock3, Coins, Gamepad2, LockKeyhole, RotateCw, Search, Star, Trophy } from 'lucide-react'
 import { SteamFilmNav } from '../components/SteamFilmNav'
 import { coverCandidates } from '../data/steam-cover'
 import type { SteamLibraryData, SteamLibraryGame, SteamLibrarySync } from '../types/steam-library'
@@ -115,6 +115,13 @@ function achievementLabel(game: SteamLibraryGame) {
   return { text: `${game.achievementUnlocked} / ${game.achievementTotal}`, progress: percentage }
 }
 
+/** 全成就：Steam 那边叫「完美游戏」。必须有成就且一个不落。 */
+function isPerfectGame(game: SteamLibraryGame) {
+  return game.achievementStatus === 'ready'
+    && game.achievementTotal !== null && game.achievementTotal > 0
+    && game.achievementUnlocked !== null && game.achievementUnlocked >= game.achievementTotal
+}
+
 function LibraryCover({ game }: { game: SteamLibraryGame }) {
   const sources = useMemo(() => [
     new URL(`cover/${game.steamAppId}`, API_ROOT).toString(),
@@ -125,6 +132,9 @@ function LibraryCover({ game }: { game: SteamLibraryGame }) {
   return <div className={`steam-library-game__cover${source ? '' : ' is-missing'}`}>
     {source ? <img src={source} alt={`${game.name} 游戏封面`} loading="lazy" decoding="async" onError={() => setAttempt(value => value < sources.length ? value + 1 : value)}/>
       : <span><Gamepad2 size={25}/><small>NO COVER</small></span>}
+    {isPerfectGame(game) && <span className="steam-perfect-badge" title="全部成就达成" aria-label="全部成就达成">
+      <Star className="steam-perfect-badge__star" strokeWidth={1.5} fill="currentColor"/>
+    </span>}
   </div>
 }
 
