@@ -6,7 +6,7 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm }: { openCeremo
     <nav className="topbar"><Brand/><span className="topbar-note"><span className="live-dot"/> INDEPENDENT · PERSONAL · ANNUAL</span><a className="topbar-link" href="#archive">ABOUT THE ARCHIVE <ArrowUpRight size={14}/></a></nav>
     <section className="home-hero">
       <div className="hero-grid" aria-hidden="true"/><div className="hero-vertical">PERSONAL GAME AWARDS / EST. 2025</div>
-      <div className="hero-copy"><div className="eyebrow"><span className="live-dot"/> AN ANNUAL ARCHIVE OF PLAY</div><h1>BAKA<br/><span>AWARD</span><sup>®</sup></h1><div className="hero-bottom"><p>一个人玩了一整年游戏之后，<br/>认真给自己办的一场颁奖典礼。</p><span className="hero-index">01 — ∞</span></div><a className="steam-film-home-link" href="/steam-film" onClick={event => { event.preventDefault(); openSteamFilm() }}><span className="steam-film-home-link__icon"><Film size={15}/></span><span><b>FIRST PLAY TIMELINE</b><small>每段旅程，都有一个开始。</small></span><MoveRight size={16}/></a></div>
+      <div className="hero-copy"><div className="eyebrow"><span className="live-dot"/> AN ANNUAL ARCHIVE OF PLAY</div><h1>BAKA<br/><span>AWARD</span><sup>®</sup></h1><div className="hero-bottom"><p>一个人玩了一整年游戏之后，<br/>认真给自己办的一场颁奖典礼</p><span className="hero-index">01 — ∞</span></div><a className="steam-film-home-link" href="/steam-film" onClick={event => { event.preventDefault(); openSteamFilm() }}><span className="steam-film-home-link__icon"><Film size={15}/></span><span><b>FIRST PLAY TIMELINE</b><small>每段旅程，都有一个开始</small></span><MoveRight size={16}/></a></div>
       <figure className="hero-character" aria-label="琪露诺插画主视觉">
         <div className="hero-character__art"><img src="/images/branding/home-character.png" alt="琪露诺站在冰晶之间" fetchPriority="high"/></div>
         <figcaption><span>BAKA AWARD / 2026</span><span>YEAR IN PLAY</span></figcaption>
@@ -17,7 +17,7 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm }: { openCeremo
     </section>
     <section className="archive-section" id="archive">
       <div className="section-kicker"><span>01 / THE ARCHIVE</span><span>AN OPEN FILE ON PLAY</span></div>
-      <div className="archive-intro"><div><div className="eyebrow">CEREMONY ARCHIVE</div><h2>每一年，<br/>都值得一场典礼。</h2></div><p>不代表任何媒体、组织或行业机构。<br/>只是认真记录这一年玩过、记得、喜欢的游戏。</p></div>
+      <div className="archive-intro"><div><div className="eyebrow">CEREMONY ARCHIVE</div><h2>每一年，<br/>都值得一场典礼</h2></div><p>不代表任何媒体、组织或行业机构<br/>只是认真记录这一年玩过、记得、喜欢的游戏</p></div>
       <button className="year-card year-card--ready" onClick={() => openCeremony(2025)}>
         <span className="year-card__number">2025</span><span className="year-card__meta"><span className="year-pill"><span className="live-dot"/> FIRST CEREMONY</span><strong>第一届 · 年度颁奖典礼</strong><small>10 AWARDS + BONUS · 2025</small></span><span className="year-card__open"><MoveRight/></span><span className="year-card__ghost">25</span>
       </button>
