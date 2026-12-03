@@ -133,11 +133,11 @@ function LibraryCover({ game }: { game: SteamLibraryGame }) {
     {source ? <img src={source} alt={`${game.name} 游戏封面`} loading="lazy" decoding="async" onError={() => setAttempt(value => value < sources.length ? value + 1 : value)}/>
       : <span><Gamepad2 size={25}/><small>NO COVER</small></span>}
     {isPerfectGame(game) && <span className="steam-perfect-badge" title="全部成就达成" aria-label="全部成就达成">
-      <svg viewBox="0 0 100 112" aria-hidden="true">
-        {/* 绶带：从花边下方垂下，尾端斜切 */}
+      <svg viewBox="18 5 64 81" aria-hidden="true">
+        {/* 绶带：按参考图的花边直径:露出长度 = 144:40 换算，尾端斜切 */}
         <g fill="#8ec8f2" stroke="#2e5c8f" strokeWidth="4" strokeLinejoin="round">
-          <path d="M41 52 L49 52 L40 101 L28 106 Z"/>
-          <path d="M51 52 L59 52 L72 106 L60 101 Z"/>
+          <path d="M37 48 L51 48 L44 78 L28 84 Z"/>
+          <path d="M49 48 L63 48 L72 84 L56 78 Z"/>
           {/* 16 齿花边 */}
           <polygon points="50,7 54.9,12.3 61.5,9.3 64,16 71.2,15.8 71,23 77.7,25.5 74.7,32.1 80,37 74.7,41.9 77.7,48.5 71,51 71.2,58.2 64,58 61.5,64.7 54.9,61.7 50,67 45.1,61.7 38.5,64.7 36,58 28.8,58.2 29,51 22.3,48.5 25.3,41.9 20,37 25.3,32.1 22.3,25.5 29,23 28.8,15.8 36,16 38.5,9.3 45.1,12.3"/>
         </g>

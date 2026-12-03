@@ -72,7 +72,7 @@
   right: 6px;
   bottom: 6px;
   width: clamp(16px, 21%, 26px);
-  aspect-ratio: 100 / 112;
+  aspect-ratio: 64 / 81;
   pointer-events: none;
   filter: drop-shadow(0 2px 4px #00000080);
 }
