@@ -17,7 +17,7 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm }: { openCeremo
     </section>
     <section className="archive-section" id="archive">
       <div className="section-kicker"><span>01 / THE ARCHIVE</span><span>AN OPEN FILE ON PLAY</span></div>
-      <div className="archive-intro"><div><div className="eyebrow">CEREMONY ARCHIVE</div><h2>每一年，<br/>都值得一场典礼</h2></div><p>不代表任何媒体、组织或行业机构<br/>只是认真记录这一年玩过、记得、喜欢的游戏</p></div>
+      <div className="archive-intro"><div><div className="eyebrow">CEREMONY ARCHIVE</div><h2>每一年<br/>都值得一场典礼</h2></div><p>不代表任何媒体、组织或行业机构<br/>只是认真记录这一年玩过、记得、喜欢的游戏</p></div>
       <button className="year-card year-card--ready" onClick={() => openCeremony(2025)}>
         <span className="year-card__number">2025</span><span className="year-card__meta"><span className="year-pill"><span className="live-dot"/> FIRST CEREMONY</span><strong>第一届 · 年度颁奖典礼</strong><small>10 AWARDS + BONUS · 2025</small></span><span className="year-card__open"><MoveRight/></span><span className="year-card__ghost">25</span>
       </button>

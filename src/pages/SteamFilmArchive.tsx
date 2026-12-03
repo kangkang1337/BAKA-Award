@@ -154,7 +154,7 @@ export function SteamFilmArchive({ onHome, onNavigate }: { onHome: () => void; o
     <section className="first-play-intro">
       <div>
         <div className="first-play-kicker"><CalendarDays size={14}/> BAKA AWARD — FIRST PLAY TIMELINE</div>
-        <h1>每段旅程，<br/><em>都有一个开始。</em></h1>
+        <h1>每段旅程<br/><em>都有一个开始</em></h1>
         <p>记录真正开始体验一款游戏的那一天。未知的日期，就先留在待确认里。</p>
       </div>
       <div className="first-play-sync"><span>最近一次 Steam 同步</span><b>{dateTimeLabel(timeline?.lastSuccessfulSyncAt ?? null)}</b><small>游戏资料只作辅助，不用于推断首次游玩日</small></div>
