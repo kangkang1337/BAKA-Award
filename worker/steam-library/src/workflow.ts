@@ -86,11 +86,11 @@ async function loadSchemaCache(env: Env, appIds: number[]) {
   return result.results ?? []
 }
 
-async function loadPreviousGames(env: Env, runId: string, appIds: number[]) {
+async function loadPreviousGames(env: Env, appIds: number[]) {
   if (!appIds.length) return [] as PreviousGameRow[]
   const pointer = await env.DB.prepare('SELECT last_successful_run_id FROM library_state WHERE singleton_id=1')
     .first<{ last_successful_run_id: string | null }>()
-  if (!pointer?.last_successful_run_id || pointer.last_successful_run_id === runId) return [] as PreviousGameRow[]
+  if (!pointer?.last_successful_run_id) return [] as PreviousGameRow[]
   const marks = appIds.map(() => '?').join(',')
   const result = await env.DB.prepare(`SELECT steam_app_id, header_image, achievement_unlocked, achievement_total, achievement_status, achievement_updated_at,
       price_status, price_region, price_currency, price_initial, price_final, price_exchange_rate,
@@ -172,7 +172,7 @@ async function writeOwnedGroup(env: Env, runId: string, group: StagedGame[], cap
   await updateProgress(env, runId, 'playtime', completed, total)
 }
 
-function achievementStatements(env: Env, runId: string, game: StagedGame, result: AchievementResult, previous: PreviousGameRow | undefined, capturedAt: string) {
+function achievementStatements(env: Env, runId: string, game: StagedGame, result: AchievementResult, previous: PreviousGameRow | undefined, capturedAt: string, writeSnapshot: boolean) {
   const unlocked = result.status === 'ready' ? result.unlocked : ['failed', 'unavailable'].includes(result.status) ? previous?.achievement_unlocked ?? null : null
   const total = ['failed', 'unavailable'].includes(result.status) ? result.total ?? previous?.achievement_total ?? null : result.total
   const updatedAt = ['failed', 'unavailable'].includes(result.status) ? previous?.achievement_updated_at ?? null : result.updatedAt
@@ -186,7 +186,7 @@ function achievementStatements(env: Env, runId: string, game: StagedGame, result
       achievement_total=excluded.achievement_total, status=excluded.status, last_checked_at=excluded.last_checked_at`,
     [game.appId, result.total, cacheStatus, result.schemaCheckedAt]))
   }
-  if (result.status === 'ready' && result.unlocked !== null && result.total !== null) {
+  if (writeSnapshot && result.status === 'ready' && result.unlocked !== null && result.total !== null) {
     statements.push(prepared(env, `INSERT OR REPLACE INTO game_achievement_snapshots
       (sync_id, steam_app_id, captured_at, achievement_unlocked, achievement_total) VALUES (?, ?, ?, ?, ?)`,
     [runId, game.appId, capturedAt, result.unlocked, result.total]))
@@ -224,13 +224,13 @@ function achievementNeedsRefresh(row: PreviousGameRow | undefined) {
   return !achievementIsFresh(row)
 }
 
-/** 一次读出上一版全部记录，用来决定本轮处理哪些、以及未入选的那些怎么沿用旧值。 */
-async function loadAllPreviousGames(env: Env, runId: string) {
+/** 一次读出上一版全部记录，用来决定本轮处理哪些、以及库内容是否发生变化。 */
+async function loadAllPreviousGames(env: Env) {
   const pointer = await env.DB.prepare('SELECT last_successful_run_id FROM library_state WHERE singleton_id=1')
     .first<{ last_successful_run_id: string | null }>()
   const previousRun = pointer?.last_successful_run_id ?? null
   const map = new Map<number, PreviousGameRow>()
-  if (!previousRun || previousRun === runId) return map
+  if (!previousRun) return map
   const result = await env.DB.prepare(`SELECT steam_app_id, header_image, achievement_unlocked, achievement_total,
       achievement_status, achievement_updated_at, price_status, price_region, price_currency, price_initial,
       price_final, price_exchange_rate, price_exchange_rate_at, price_checked_at
@@ -273,10 +273,10 @@ function copyAchievementStatement(env: Env, runId: string, game: StagedGame, row
   [row.achievement_unlocked, row.achievement_total, row.achievement_status, row.achievement_updated_at, capturedAt, runId, game.appId])
 }
 
-async function updateAchievementGroup(env: Env, runId: string, group: StagedGame[], capturedAt: string, completed: number, total: number) {
+async function updateAchievementGroup(env: Env, runId: string, group: StagedGame[], capturedAt: string, completed: number, total: number, writeSnapshot: boolean) {
   const [cache, previous] = await Promise.all([
     loadSchemaCache(env, group.map(game => game.appId)),
-    loadPreviousGames(env, runId, group.map(game => game.appId)),
+    loadPreviousGames(env, group.map(game => game.appId)),
   ])
   const outcomes = await mapLimit(group, 1, async game => {
     const old = previousFor(previous, game.appId)
@@ -287,7 +287,7 @@ async function updateAchievementGroup(env: Env, runId: string, group: StagedGame
   const statements = group.flatMap((game, index) => {
     const outcome = outcomes[index]
     if (outcome.skipped) return outcome.row ? [copyAchievementStatement(env, runId, game, outcome.row, capturedAt)] : []
-    return achievementStatements(env, runId, game, outcome.result, previousFor(previous, game.appId), capturedAt)
+    return achievementStatements(env, runId, game, outcome.result, previousFor(previous, game.appId), capturedAt, writeSnapshot)
   })
   for (const statementGroup of chunk(statements, 90)) await env.DB.batch(statementGroup)
   await updateProgress(env, runId, 'achievements', completed, total)
@@ -305,7 +305,7 @@ function failedPrice(): PriceResult {
 }
 
 async function updatePriceGroup(env: Env, runId: string, group: StagedGame[], capturedAt: string, exchange: { rate: number; fetchedAt: string } | null, completed: number, total: number) {
-  const previous = await loadPreviousGames(env, runId, group.map(game => game.appId))
+  const previous = await loadPreviousGames(env, group.map(game => game.appId))
   // 已经熔断：整组直接沿用旧数据，不要发请求，也不要标成 failed——那会把「没试过」说成「试过但失败」
   if (steamRequestsBlocked()) {
     const kept = group.map(game => {
@@ -354,37 +354,54 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
         // 按累计时长降序：万一中途被限流熔断，先保住的也是玩得最多、最想看的那些
         .sort((left, right) => right.playtimeMinutes - left.playtimeMinutes)
       const capturedAt = await step.do('capture-snapshot-time', async () => new Date().toISOString())
-      await updateProgress(this.env, runId, 'playtime', 0, games.length)
-      await step.do('create-library-snapshot', async () => {
-        await this.env.DB.prepare('INSERT OR IGNORE INTO library_snapshots (sync_id, captured_at, game_count) VALUES (?, ?, ?)')
-          .bind(runId, capturedAt, games.length).run()
-      })
-      let completed = 0
-      for (const [index, group] of chunk(games, 25).entries()) {
-        completed += group.length
-        await step.do(`stage-library-${index + 1}`, () => writeOwnedGroup(this.env, runId, group, capturedAt, completed, games.length))
+      const publishedState = await this.env.DB.prepare('SELECT last_successful_run_id FROM library_state WHERE singleton_id=1')
+        .first<{ last_successful_run_id: string | null }>()
+      const publishedSyncId = publishedState?.last_successful_run_id ?? null
+      const previousAll = await loadAllPreviousGames(this.env)
+      // 库里游戏没变时不复制新的全库快照：免费版 D1 每天只有 10 万行写入，
+      // 每轮复制 488×3 行在一天内就会耗尽额度。这一轮只做原地更新。
+      const libraryUnchanged = Boolean(publishedSyncId) && previousAll.size === games.length
+        && games.every(game => previousAll.has(game.appId))
+      const syncId = libraryUnchanged ? publishedSyncId! : runId
+      const writeSnapshot = !libraryUnchanged
+
+      if (writeSnapshot) {
+        await updateProgress(this.env, runId, 'playtime', 0, games.length)
+        await step.do('create-library-snapshot', async () => {
+          await this.env.DB.prepare('INSERT OR IGNORE INTO library_snapshots (sync_id, captured_at, game_count) VALUES (?, ?, ?)')
+            .bind(runId, capturedAt, games.length).run()
+        })
+        let written = 0
+        for (const [index, group] of chunk(games, 25).entries()) {
+          written += group.length
+          await step.do(`stage-library-${index + 1}`, () => writeOwnedGroup(this.env, runId, group, capturedAt, written, games.length))
+        }
       }
+
       // 价格先跑：估值是页面上最显眼的数字，不能因为后面成就阶段被限流而整段作废
-      const previousAll = await loadAllPreviousGames(this.env, runId)
       const pricePending = games.filter(game => priceNeedsRefresh(previousAll.get(game.appId)))
       const achievementPending = games.filter(game => achievementNeedsRefresh(previousAll.get(game.appId)))
       const priceQueue = pricePending.slice(0, PRICE_BATCH_SIZE)
       const achievementQueue = achievementPending.slice(0, ACHIEVEMENT_BATCH_SIZE)
-      await step.do('carry-over-untouched', async () => {
-        const statements = carryOverStatements(this.env, runId, games, previousAll,
-          new Set(priceQueue.map(game => game.appId)), new Set(achievementQueue.map(game => game.appId)), capturedAt)
-        for (const group of chunk(statements, 90)) await this.env.DB.batch(group)
-      })
+
+      // 只有新建版本时才需要把未入选的行抄过去；原地更新时旧值本来就在那一行里
+      if (writeSnapshot) {
+        await step.do('carry-over-untouched', async () => {
+          const statements = carryOverStatements(this.env, runId, games, previousAll,
+            new Set(priceQueue.map(game => game.appId)), new Set(achievementQueue.map(game => game.appId)), capturedAt)
+          for (const group of chunk(statements, 90)) await this.env.DB.batch(group)
+        })
+      }
 
       await updateProgress(this.env, runId, 'prices', 0, priceQueue.length)
       const exchange = await step.do('resolve-usd-cny-rate', () => resolveExchangeRate(this.env))
       let priceFailures = 0
       let throttled = false
-      completed = 0
+      let completed = 0
       for (const [index, group] of chunk(priceQueue, 10).entries()) {
         completed += group.length
         priceFailures += await step.do(`refresh-prices-${index + 1}`,
-          () => updatePriceGroup(this.env, runId, group, capturedAt, exchange, completed, priceQueue.length))
+          () => updatePriceGroup(this.env, syncId, group, capturedAt, exchange, completed, priceQueue.length))
         if (steamRequestsBlocked()) throttled = true
       }
 
@@ -394,7 +411,7 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
       for (const [index, group] of chunk(achievementQueue, 5).entries()) {
         completed += group.length
         achievementFailures += await step.do(`refresh-achievements-${index + 1}`,
-          () => updateAchievementGroup(this.env, runId, group, capturedAt, completed, achievementQueue.length))
+          () => updateAchievementGroup(this.env, syncId, group, capturedAt, completed, achievementQueue.length, writeSnapshot))
         if (steamRequestsBlocked()) throttled = true
       }
 
@@ -406,19 +423,23 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
         ? (throttled ? 'enrichment_throttled' : 'enrichment_partial')
         : (backlog > 0 ? 'batch_pending' : null)
       await step.do('publish-complete-snapshot', async () => {
-        await this.env.DB.batch([
+        const statements: D1PreparedStatement[] = [
           this.env.DB.prepare(`UPDATE sync_runs SET status=?, current_stage='complete', progress_current=?, progress_total=?,
             game_count=?, enrichment_failures=?, error_code=?, completed_at=? WHERE id=?
             AND EXISTS (SELECT 1 FROM sync_lock WHERE singleton_id=1 AND run_id=?)`)
             .bind(status, games.length, games.length, games.length, failures, errorCode, completedAt, runId, runId),
-          this.env.DB.prepare(`UPDATE library_state SET last_successful_run_id=?, updated_at=? WHERE singleton_id=1
-            AND EXISTS (SELECT 1 FROM sync_lock WHERE singleton_id=1 AND run_id=?)`).bind(runId, completedAt, runId),
-          this.env.DB.prepare('DELETE FROM sync_lock WHERE singleton_id=1 AND run_id=?').bind(runId),
-        ])
+        ]
+        // 原地更新的那一轮没有自己的快照行，不能把 public 指针指过去
+        if (writeSnapshot) {
+          statements.push(this.env.DB.prepare(`UPDATE library_state SET last_successful_run_id=?, updated_at=? WHERE singleton_id=1
+            AND EXISTS (SELECT 1 FROM sync_lock WHERE singleton_id=1 AND run_id=?)`).bind(runId, completedAt, runId))
+        }
+        statements.push(this.env.DB.prepare('DELETE FROM sync_lock WHERE singleton_id=1 AND run_id=?').bind(runId))
+        await this.env.DB.batch(statements)
         const published = await this.env.DB.prepare('SELECT status FROM sync_runs WHERE id=?').bind(runId).first<{ status: string }>()
         if (!published || !['partial', 'succeeded'].includes(published.status)) throw new SteamFailure('sync-lock-lost')
       })
-      return { status, gameCount: games.length, enrichmentFailures: failures }
+      return { status, gameCount: games.length, enrichmentFailures: failures, libraryUnchanged }
     } catch (error) {
       await failRun(this.env, runId, error)
       throw error

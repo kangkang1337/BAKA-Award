@@ -93,10 +93,14 @@ async function libraryResponse(db: D1Database) {
     priceExchangeRateAt: typeof game.price_exchange_rate_at === 'string' ? game.price_exchange_rate_at : null,
     priceCheckedAt: typeof game.price_checked_at === 'string' ? game.price_checked_at : null,
   }))
+  // 原地补齐批次不会切换 public 指针，所以「最近一次成功同步」要取最近一次完成的 run
+  const lastCompleted = await db.prepare(`SELECT completed_at FROM sync_runs
+    WHERE completed_at IS NOT NULL AND status IN ('succeeded','partial') ORDER BY completed_at DESC LIMIT 1`)
+    .first<{ completed_at: string }>()
   return {
     format: 'baka-steam-library', schemaVersion: 1,
     generatedAt: sync?.completed_at ?? null,
-    lastSuccessfulSyncAt: sync?.completed_at ?? null,
+    lastSuccessfulSyncAt: lastCompleted?.completed_at ?? sync?.completed_at ?? null,
     gameCount: Number(sync?.game_count ?? games.length),
     dataStatus: games.length ? 'ready' : 'empty',
     latestSync: presentRun(latestSync),
@@ -196,7 +200,7 @@ async function beginSyncRun(env: Env) {
   if (Number.isFinite(lastStartedAt) && now.getTime() - lastStartedAt < SYNC_COOLDOWN_MS) {
     throw new HttpError(429, 'sync_too_soon')
   }
-  const staleBefore = new Date(now.getTime() - 6 * 60 * 60_000).toISOString()
+  const staleBefore = new Date(now.getTime() - 30 * 60_000).toISOString()
   const lock = await env.DB.prepare('SELECT run_id, locked_at FROM sync_lock WHERE singleton_id=1')
     .first<{ run_id: string; locked_at: string }>()
   if (lock && lock.locked_at > staleBefore) throw new HttpError(409, 'sync_already_running')
