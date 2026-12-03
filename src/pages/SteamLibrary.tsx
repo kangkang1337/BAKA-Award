@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { AlertCircle, ArrowLeft, Check, Clock3, Coins, Gamepad2, LockKeyhole, RotateCw, Search, Star, Trophy } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Check, Clock3, Coins, Gamepad2, LockKeyhole, RotateCw, Search, Trophy } from 'lucide-react'
 import { SteamFilmNav } from '../components/SteamFilmNav'
 import { coverCandidates } from '../data/steam-cover'
 import type { SteamLibraryData, SteamLibraryGame, SteamLibrarySync } from '../types/steam-library'
@@ -133,7 +133,17 @@ function LibraryCover({ game }: { game: SteamLibraryGame }) {
     {source ? <img src={source} alt={`${game.name} 游戏封面`} loading="lazy" decoding="async" onError={() => setAttempt(value => value < sources.length ? value + 1 : value)}/>
       : <span><Gamepad2 size={25}/><small>NO COVER</small></span>}
     {isPerfectGame(game) && <span className="steam-perfect-badge" title="全部成就达成" aria-label="全部成就达成">
-      <Star className="steam-perfect-badge__star" strokeWidth={1.5} fill="currentColor"/>
+      <svg viewBox="0 0 100 112" aria-hidden="true">
+        {/* 绶带：从花边下方垂下，尾端斜切 */}
+        <g fill="#8ec8f2" stroke="#2e5c8f" strokeWidth="4" strokeLinejoin="round">
+          <path d="M41 52 L49 52 L40 101 L28 106 Z"/>
+          <path d="M51 52 L59 52 L72 106 L60 101 Z"/>
+          {/* 16 齿花边 */}
+          <polygon points="50,7 54.9,12.3 61.5,9.3 64,16 71.2,15.8 71,23 77.7,25.5 74.7,32.1 80,37 74.7,41.9 77.7,48.5 71,51 71.2,58.2 64,58 61.5,64.7 54.9,61.7 50,67 45.1,61.7 38.5,64.7 36,58 28.8,58.2 29,51 22.3,48.5 25.3,41.9 20,37 25.3,32.1 22.3,25.5 29,23 28.8,15.8 36,16 38.5,9.3 45.1,12.3"/>
+        </g>
+        <circle cx="50" cy="37" r="15.5" fill="#ff9d1b"/>
+        <circle cx="50" cy="37" r="12.5" fill="#ffd83a"/>
+      </svg>
     </span>}
   </div>
 }
