@@ -406,7 +406,10 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
 
       // 价格先跑：估值是页面上最显眼的数字，不能因为后面成就阶段被限流而整段作废
       const pricePending = games.filter(game => priceNeedsRefresh(previousAll.get(game.appId)))
-      const achievementPending = games.filter(game => achievementNeedsRefresh(previousAll.get(game.appId)))
+      // 没有任何游玩记录的条目在 Steam 上本来就没有玩家成就数据，不去占名额
+      const playable = (game: StagedGame) => game.playtimeMinutes > 0 || game.recentMinutes > 0
+      const achievementPending = games.filter(game =>
+        achievementNeedsRefresh(previousAll.get(game.appId), undefined, playable(game)))
       const priceQueue = pricePending.slice(0, PRICE_BATCH_SIZE)
       const achievementQueue = achievementPending.slice(0, ACHIEVEMENT_BATCH_SIZE)
 
@@ -431,6 +434,16 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
         if (steamRequestsBlocked()) throttled = true
       }
 
+      // 没玩过的游戏一次性标成「玩家数据不可用」，不再让它们停在 failed 上误导页面
+      await step.do('mark-unplayed-achievements', async () => {
+        await this.env.DB.prepare(`UPDATE steam_games SET achievement_status='unavailable',
+            achievement_updated_at=?, updated_at=?
+          WHERE sync_id=? AND playtime_minutes=0 AND playtime_recent_minutes=0
+            AND achievement_status NOT IN ('ready','unavailable','unsupported')
+            AND EXISTS (SELECT 1 FROM sync_lock WHERE singleton_id=1 AND run_id=?)`)
+          .bind(capturedAt, capturedAt, syncId, runId).run()
+      })
+
       await updateProgress(this.env, runId, 'achievements', 0, achievementQueue.length)
       let achievementFailures = 0
       completed = 0
@@ -445,9 +458,9 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
       const backlog = (pricePending.length - priceQueue.length) + (achievementPending.length - achievementQueue.length)
       const completedAt = new Date().toISOString()
       const status = failures > 0 || backlog > 0 ? 'partial' : 'succeeded'
-      const errorCode = failures > 0
-        ? (throttled ? 'enrichment_throttled' : 'enrichment_partial')
-        : (backlog > 0 ? 'batch_pending' : null)
+      const errorCode = throttled
+        ? 'enrichment_throttled'
+        : (failures > 0 ? 'enrichment_partial' : (backlog > 0 ? 'batch_pending' : null))
       await step.do('publish-complete-snapshot', async () => {
         const statements: D1PreparedStatement[] = [
           this.env.DB.prepare(`UPDATE sync_runs SET status=?, current_stage='complete', progress_current=?, progress_total=?,

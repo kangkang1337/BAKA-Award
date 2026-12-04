@@ -21,6 +21,9 @@
 - 库里游戏没有变化时（数量与 AppID 集合都一致）只做原地更新，不再复制整库快照行。免费版 D1 每天只有 10 万行写入，而每轮复制 488×3 行约 2500 行，一天就会耗尽额度并让后续 run 卡在 `queued`。原地更新时 `library_state` 指针不切换，所以 `/v1/library` 的「最近一次成功同步」改取最近一次完成的 run。
 - 原地更新同样要跟着 Steam 刷新 `name`、`last_played_at`、`playtime_minutes`、`playtime_recent_minutes`：只写真正变化的行（通常个位数），否则页面的累计时长、近两周时长和排序会一直停在上一次增删游戏时的数字。
 - 失败项按 4 小时退避重新排队，并在失败时把 `price_checked_at` / `achievement_updated_at` 记成本次尝试时间。没有退避时，一批高时长的失败记录会每轮重新占满按游玩时长排序的队列名额，低时长游戏永远排不上。判断逻辑在 `worker/steam-library/src/queue-policy.ts`，有独立回归测试。
+- `unknown` 价格不等于「请求失败」：下架、合集包、未发售的游戏在 Steam 商店本来就没有标价（实测 23 款，含 Command & Conquer 合集、GTA V Legacy、Deadlock、Outer Worlds）。这类记录按 30 天复查，不按 4 小时退避来回空转，因此估值覆盖数会稳定在 465 / 488 左右，而不是 488。
+- 没有任何游玩记录的游戏（`playtime_minutes = 0` 且 `playtime_recent_minutes = 0`）不参与成就队列：Steam 不会给出玩家成就数据，请求它只是白占名额（488 款里有 331 款属于这种情况）。这些记录在一轮里被统一标成 `unavailable`（玩家数据不可用），页面不再把它们显示成「本次获取失败」。
+- `sync_runs.error_code` 里 `enrichment_throttled` 优先于其他取值：熔断发生后剩余批次会被跳过，失败计数为 0，若不优先判断就会被误报成 `batch_pending`，把限流问题藏起来。
 - 所有对 `steam_games` 的写入都带 `EXISTS (SELECT 1 FROM sync_lock ...)` 条件：锁被新任务接管后，旧任务即使还在跑也写不进公开数据。
 - 原地更新不是原子发布：一轮中途失败时，页面可能是新旧数据混合状态，前端提示按这个事实措辞，不声称「仍展示上一次完整数据」。
 - `/v1/diagnose` 只在 `ENVIRONMENT=development` 下可用，生产环境返回 404：一次调用会用自己的 Steam 凭据打十几个外部请求，不能给访客当免费外呼入口。
