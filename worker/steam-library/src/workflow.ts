@@ -408,8 +408,13 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
       const pricePending = games.filter(game => priceNeedsRefresh(previousAll.get(game.appId)))
       // 没有任何游玩记录的条目在 Steam 上本来就没有玩家成就数据，不去占名额
       const playable = (game: StagedGame) => game.playtimeMinutes > 0 || game.recentMinutes > 0
-      const achievementPending = games.filter(game =>
-        achievementNeedsRefresh(previousAll.get(game.appId), undefined, playable(game)))
+      const achievementPending = games.filter(game => {
+        const row = previousAll.get(game.appId)
+        // 时长变了＝刚玩过：立刻抓一次成就，不等 7 天窗口
+        const activeChanged = row !== undefined
+          && (row.playtime_minutes !== game.playtimeMinutes || row.playtime_recent_minutes !== game.recentMinutes)
+        return achievementNeedsRefresh(row, undefined, playable(game), activeChanged)
+      })
       const priceQueue = pricePending.slice(0, PRICE_BATCH_SIZE)
       const achievementQueue = achievementPending.slice(0, ACHIEVEMENT_BATCH_SIZE)
 

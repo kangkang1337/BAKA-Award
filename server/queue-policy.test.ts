@@ -53,6 +53,12 @@ test('a game Steam has no price for is not retried every few hours', () => {
   assert.equal(priceNeedsRefresh({ ...unknown, price_checked_at: ago(PRICE_REFRESH_MS + 1000) }, now), true)
 })
 
+test('starting to play a game queues its achievements immediately', () => {
+  const marked = row({ achievement_status: 'unavailable', achievement_updated_at: ago(60_000) })
+  assert.equal(achievementNeedsRefresh(marked, now, true, false), false, '刚标记过的仍按 7 天窗口')
+  assert.equal(achievementNeedsRefresh(marked, now, true, true), true, '时长变了＝刚玩过，应立即补一次成就')
+})
+
 test('a game with no playtime is never queued for achievements', () => {
   const unplayed = row({ achievement_status: 'failed', achievement_updated_at: null })
   assert.equal(achievementNeedsRefresh(unplayed, now, false), false, '没玩过的游戏没有玩家成就数据，请求它只会白占名额')
