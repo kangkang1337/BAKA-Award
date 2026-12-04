@@ -86,7 +86,7 @@ function latestStatusLabel(run: SteamLibrarySync | null) {
     if (run.errorCode === 'enrichment_throttled') return `Steam 接口限流，${run.partialCount} 项留待下次补齐`
     return `更新完成，${run.partialCount} 项数据不可用或未能刷新`
   }
-  if (run.status === 'failed') return '更新失败；继续显示上次成功的数据'
+  if (run.status === 'failed') return '更新失败；页面可能停留在新旧混合的数据上，下次成功同步会收敛'
   return '最近一次更新完成'
 }
 
@@ -306,7 +306,7 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
       </button>
     </section>
 
-    {latestSync?.status === 'failed' && <div className="steam-library-callout" role="status"><AlertCircle size={15}/>本次同步未完成，当前仍展示上一次完整同步的数据</div>}
+    {latestSync?.status === 'failed' && <div className="steam-library-callout" role="status"><AlertCircle size={15}/>本次同步未完成；数据可能是新旧混合状态，下次成功同步会收敛</div>}
     {latestSync?.status === 'partial' && <div className="steam-library-callout" role="status"><AlertCircle size={15}/>{latestSync.errorCode === 'batch_pending' ? '本次更新了一批数据，剩余项目会在后续自动更新中继续补齐' : '游戏库已更新；部分成就或估值暂时沿用旧资料，或标记为不可用'}</div>}
 
     <section className="steam-library-stats" aria-label="游戏库统计">

@@ -255,8 +255,10 @@ const SYNC_COOLDOWN_MS = 9 * 60_000
 
 /**
  * 诊断端点：用最小的代价分别检验批量价格接口和 storefront 兜底，
- * 只返回状态与字段名，不返回密钥、不返回整库数据。用于定位「价格全灭」这类
- * 只能从 Worker 出去、本地又连不上 Cloudflare 的问题。
+ * 只返回状态与字段名，不返回密钥、不返回整库数据。
+ *
+ * **只在本地开发启用**：一次调用会用自己的 Steam 凭据打十几个外部请求，
+ * 而且需要重置请求节流状态，放在生产环境等于给访客一个免费的外呼入口。
  */
 async function diagnose(env: Env) {
   const now = Date.now()
@@ -300,7 +302,11 @@ async function route(request: Request, env: Env) {
     return coverResponse(env.DB, appId)
   }
   if (request.method === 'GET' && path === '/v1/library') return json(await libraryResponse(env.DB))
-  if (request.method === 'GET' && path === '/v1/diagnose') return diagnose(env)
+  if (request.method === 'GET' && path === '/v1/diagnose') {
+    // 生产环境不暴露：需要时用 wrangler dev（ENVIRONMENT=development）在本地跑
+    if (env.ENVIRONMENT !== 'development') throw new HttpError(404, 'not_found')
+    return diagnose(env)
+  }
   if (request.method === 'GET' && path === '/v1/sync/status') return json(await readSyncStatus(env.DB))
   if (request.method === 'GET' && /^\/v1\/sync\/[0-9a-f-]{36}$/i.test(path)) return json(await readSyncStatus(env.DB, path.split('/').at(-1)))
   if (request.method === 'POST' && path === '/v1/auth/login') {

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
     "dev": "wrangler dev --config wrangler.jsonc",
     "deploy": "wrangler deploy --config wrangler.jsonc",
     "migrate:local": "wrangler d1 migrations apply DB --local --config wrangler.jsonc",
