@@ -413,7 +413,7 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
         // 时长变了＝刚玩过：立刻抓一次成就，不等 7 天窗口
         const activeChanged = row !== undefined
           && (row.playtime_minutes !== game.playtimeMinutes || row.playtime_recent_minutes !== game.recentMinutes)
-        return achievementNeedsRefresh(row, undefined, playable(game), activeChanged)
+        return achievementNeedsRefresh(row, undefined, playable(game), activeChanged, game.recentMinutes > 0)
       })
       const priceQueue = pricePending.slice(0, PRICE_BATCH_SIZE)
       const achievementQueue = achievementPending.slice(0, ACHIEVEMENT_BATCH_SIZE)

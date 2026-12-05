@@ -59,6 +59,12 @@ test('starting to play a game queues its achievements immediately', () => {
   assert.equal(achievementNeedsRefresh(marked, now, true, true), true, '时长变了＝刚玩过，应立即补一次成就')
 })
 
+test('a game played in the last two weeks is revisited sooner than every 7 days', () => {
+  const marked = row({ achievement_status: 'unavailable', achievement_updated_at: ago(RETRY_BACKOFF_MS + 1000) })
+  assert.equal(achievementNeedsRefresh(marked, now, true, false, false), false, '不活跃的游戏仍按 7 天窗口')
+  assert.equal(achievementNeedsRefresh(marked, now, true, false, true), true, '近两周在玩的 4 小时后复查')
+})
+
 test('a game with no playtime is never queued for achievements', () => {
   const unplayed = row({ achievement_status: 'failed', achievement_updated_at: null })
   assert.equal(achievementNeedsRefresh(unplayed, now, false), false, '没玩过的游戏没有玩家成就数据，请求它只会白占名额')

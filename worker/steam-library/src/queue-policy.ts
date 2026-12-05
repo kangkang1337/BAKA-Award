@@ -54,13 +54,15 @@ export function achievementNeedsRefresh(
   now = Date.now(),
   playable = true,
   activeChanged = false,
+  active = false,
 ) {
   if (!playable) return false
   if (activeChanged) return true
   if (!row) return true
   const settled = ['ready', 'unsupported', 'unavailable'].includes(row.achievement_status)
-  const window = settled ? ACHIEVEMENT_REFRESH_MS : RETRY_BACKOFF_MS
-  return age(row.achievement_updated_at, now) >= window
+  if (!settled) return age(row.achievement_updated_at, now) >= RETRY_BACKOFF_MS
+  // 近两周在玩的游戏最可能解锁新成就，按 4 小时复查；其余保持 7 天
+  return age(row.achievement_updated_at, now) >= (active ? RETRY_BACKOFF_MS : ACHIEVEMENT_REFRESH_MS)
 }
 
 /**

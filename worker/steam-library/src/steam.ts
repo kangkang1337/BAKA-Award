@@ -193,7 +193,9 @@ export async function getAchievementProgress(env: Env, appId: number, cachedSche
         return { status: 'unsupported', unlocked: null, total: 0, updatedAt: new Date().toISOString(), schemaStatus: 'unsupported', schemaCheckedAt: new Date().toISOString() }
       }
       if (error instanceof SteamFailure && error.category === 'steam-api-rejected') {
-        return { status: 'unavailable', unlocked: null, total: null, updatedAt: null }
+        // 403 大多是限流或权限抖动，不等于「这台机器上没有玩家数据」。
+        // 按可重试处理，否则一次偶发 403 会让这款游戏在 7 天窗口里一直显示「玩家数据不可用」。
+        return { status: 'failed', unlocked: null, total: null, updatedAt: null, schemaStatus: 'failed', schemaCheckedAt: new Date().toISOString() }
       }
       return { status: 'failed', unlocked: null, total: null, updatedAt: null, schemaStatus: 'failed', schemaCheckedAt: new Date().toISOString() }
     }
