@@ -1,7 +1,9 @@
 import { appHref } from '../data/app-path'
 import type { MouseEvent } from 'react'
 
-type ActiveSection = 'timeline' | 'library'
+type ActiveSection = 'timeline' | 'library' | 'monthly'
+
+const FOLIO: Record<ActiveSection, string> = { timeline: '01', library: '02', monthly: '03' }
 
 export function SteamFilmNav({ active, onHome, onNavigate }: {
   active: ActiveSection
@@ -20,7 +22,8 @@ export function SteamFilmNav({ active, onHome, onNavigate }: {
     <nav className="steam-section-tabs" aria-label="Steam 个人档案">
       <a href={appHref('/steam-film', baseUrl)} aria-current={active === 'timeline' ? 'page' : undefined} onClick={event => navigate(event, '/steam-film')}>时间轴</a>
       <a href={appHref('/steam-film/me', baseUrl)} aria-current={active === 'library' ? 'page' : undefined} onClick={event => navigate(event, '/steam-film/me')}>我的</a>
+      <a href={appHref('/steam-film/monthly', baseUrl)} aria-current={active === 'monthly' ? 'page' : undefined} onClick={event => navigate(event, '/steam-film/monthly')}>月报</a>
     </nav>
-    <span className="steam-section-folio">PERSONAL GAME ARCHIVE / 0{active === 'timeline' ? '1' : '2'}</span>
+    <span className="steam-section-folio">PERSONAL GAME ARCHIVE / {FOLIO[active]}</span>
   </header>
 }
