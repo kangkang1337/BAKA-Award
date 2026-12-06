@@ -347,6 +347,45 @@ async function updatePriceGroup(env: Env, runId: string, syncId: string, group: 
   return prices.filter(price => ['failed', 'stale', 'unknown'].includes(price.status)).length
 }
 
+/** Asia/Shanghai 的日历日期，作为每日采样的唯一键（UTC+8，与时间轴口径一致）。 */
+function shanghaiDate(iso: string) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date(iso))
+}
+
+/**
+ * 每个自然日保存一份完整库采样，月报的时长增量只认这两张表。
+ *
+ * - 只在当天第一次合格同步时写入（日期主键 + INSERT OR IGNORE 保证幂等）
+ * - 明细用 INSERT ... SELECT 从已经落库的版本行复制，避免把 488 行读进 Worker 内存
+ * - 采样时间用实际完成时间，不伪装成午夜
+ */
+async function recordDailySnapshot(env: Env, runId: string, syncId: string, capturedAt: string) {
+  const snapshotDate = shanghaiDate(capturedAt)
+  const existing = await env.DB.prepare('SELECT snapshot_date FROM library_daily_snapshots WHERE snapshot_date=?')
+    .bind(snapshotDate).first<{ snapshot_date: string }>()
+  if (existing) return { recorded: false, snapshotDate }
+
+  const summary = await env.DB.prepare(`SELECT COUNT(*) AS games, COALESCE(SUM(playtime_minutes), 0) AS minutes
+    FROM steam_games WHERE sync_id=?`).bind(syncId).first<{ games: number; minutes: number }>()
+  const gameCount = Number(summary?.games ?? 0)
+  if (!gameCount) return { recorded: false, snapshotDate }
+
+  await env.DB.prepare(`INSERT OR IGNORE INTO library_daily_snapshots
+    (snapshot_date, captured_at, sync_id, game_count, total_playtime_minutes) VALUES (?, ?, ?, ?, ?)`)
+    .bind(snapshotDate, capturedAt, runId, gameCount, Number(summary?.minutes ?? 0)).run()
+
+  await env.DB.prepare(`INSERT OR REPLACE INTO game_daily_snapshots
+    (snapshot_date, steam_app_id, name, playtime_minutes, playtime_recent_minutes,
+     last_played_at, achievement_unlocked, achievement_total, achievement_status)
+    SELECT ?, steam_app_id, name, playtime_minutes, playtime_recent_minutes,
+           last_played_at, achievement_unlocked, achievement_total, achievement_status
+    FROM steam_games WHERE sync_id=?`).bind(snapshotDate, syncId).run()
+
+  return { recorded: true, snapshotDate }
+}
+
 async function failRun(env: Env, runId: string, error: unknown) {
   const code = error instanceof SteamFailure ? error.category : 'sync-internal-error'
   await env.DB.prepare(`UPDATE sync_runs SET status='failed', error_code=?, completed_at=?, current_stage='failed' WHERE id=?`)
@@ -477,6 +516,7 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
         const published = await this.env.DB.prepare('SELECT status FROM sync_runs WHERE id=?').bind(runId).first<{ status: string }>()
         if (!published || !['partial', 'succeeded'].includes(published.status)) throw new SteamFailure('sync-lock-lost')
       })
+      await step.do('record-daily-snapshot', () => recordDailySnapshot(this.env, runId, syncId, completedAt))
       return { status, gameCount: games.length, enrichmentFailures: failures, libraryUnchanged }
     } catch (error) {
       await failRun(this.env, runId, error)
