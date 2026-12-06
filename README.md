@@ -55,6 +55,25 @@ docs/                开发、Steam Film 与部署说明
 
 构建 `dist/` 并发布到 Cloudflare Pages。前端是手写路由的单页应用，`public/_redirects` 已写入 `/* /index.html 200`，直接打开 `/2025`、`/steam-film` 等路径不会 404；换成 Nginx 等其他静态托管时需要配上同样的回退规则，见[部署指南](docs/deployment.md)。Steam 收藏 API 需单独部署 Worker 并绑定 D1 与 Workflow；配置说明见[Steam 收藏页说明](docs/steam-library.md)。
 
+### 日常发版
+
+```bash
+npm run ship           # 构建并发布前端
+npm run ship:sync      # 先跑本地 Steam 同步导出，再发布
+npm run ship:worker    # 先部署 Worker（改了 worker 代码时）
+npm run ship -- --dry  # 只打印将要执行的命令
+```
+
+Worker 的 Steam 数据由定时任务每 10 分钟自行更新，**不需要**每次发版都部署 Worker。
+
+下面这些不属于日常流程，按需单独执行：
+
+| 动作 | 命令 | 时机 |
+| --- | --- | --- |
+| 建表 / 加索引 | `cd worker/steam-library && npx wrangler d1 migrations apply DB --remote --config wrangler.jsonc` | 表结构变更时一次性执行 |
+| 补充历史首玩日期 | `4_steam_first_played_fetcher` 的 probe/fetch/report/export，再 `npm run timeline:manage` 确认导入 | 新增游戏且想补日期时 |
+| 单独同步静态数据 | `npm run steam:update` | 只想更新 `public/data` 而不发版时 |
+
 ## 许可
 
 项目目前没有附带开源许可证。公开仓库本身不授予复制、修改或再发布代码的许可；图片素材的使用权需由使用者自行确认。
