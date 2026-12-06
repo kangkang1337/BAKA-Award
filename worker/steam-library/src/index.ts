@@ -2,6 +2,7 @@ import type { D1Database, Env } from './types'
 import { getAchievementProgress, getExchangeRate, getStoreEstimate, probeAchievements, probeStoreBrowse, resetSteamRequestState, steamRequestsBlocked, STEAM_CDN_HOSTS, SteamFailure, validateSteamSecrets } from './steam'
 import { STEAM_COVER_OVERRIDES } from './steam-cover-overrides'
 import { HttpError, login, logout, requireAdmin, requireAllowedOrigin } from './security'
+import { buildMonthlyReport, type DailyTotal, type GameSample } from './monthly'
 export { SteamLibrarySyncWorkflow } from './workflow'
 
 interface SyncRunRow {
@@ -292,6 +293,49 @@ async function diagnose(env: Env) {
   })
 }
 
+/** Asia/Shanghai 的当前月份（UTC+8，与采样日期口径一致）。 */
+function currentMonth() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit' })
+    .format(new Date()).slice(0, 7)
+}
+
+/**
+ * 月报：只读两张每日采样表，聚合交给 buildMonthlyReport。
+ * 页面上不做任何统计，也不从 playtime_2weeks 反推月度时长。
+ */
+async function monthlyResponse(db: D1Database, month: string) {
+  const dailyResult = await db.prepare(`SELECT snapshot_date AS date, total_playtime_minutes AS minutes,
+      game_count AS games FROM library_daily_snapshots
+    WHERE snapshot_date LIKE ? ORDER BY snapshot_date`).bind(`${month}-%`).all<DailyTotal>()
+  const daily = dailyResult.results ?? []
+  if (!daily.length) return buildMonthlyReport({ month, daily: [], first: null, last: null })
+
+  const loadGames = async (date: string) => {
+    const result = await db.prepare(`SELECT steam_app_id, name, playtime_minutes, achievement_unlocked, achievement_status
+      FROM game_daily_snapshots WHERE snapshot_date=?`).bind(date).all<Record<string, unknown>>()
+    const map = new Map<number, GameSample>()
+    for (const row of result.results ?? []) {
+      map.set(Number(row.steam_app_id), {
+        appId: Number(row.steam_app_id),
+        name: String(row.name),
+        minutes: Number(row.playtime_minutes),
+        achievementUnlocked: row.achievement_unlocked === null ? null : Number(row.achievement_unlocked),
+        achievementStatus: String(row.achievement_status),
+      })
+    }
+    return map
+  }
+
+  const firstDate = daily[0]!.date
+  const lastDate = daily[daily.length - 1]!.date
+  const [first, last] = await Promise.all([loadGames(firstDate), loadGames(lastDate)])
+  return buildMonthlyReport({
+    month, daily,
+    first: { date: firstDate, games: first },
+    last: { date: lastDate, games: last },
+  })
+}
+
 async function route(request: Request, env: Env) {
   const url = new URL(request.url)
   const path = url.pathname.replace(/\/+$/, '') || '/'
@@ -302,6 +346,11 @@ async function route(request: Request, env: Env) {
     return coverResponse(env.DB, appId)
   }
   if (request.method === 'GET' && path === '/v1/library') return json(await libraryResponse(env.DB))
+  if (request.method === 'GET' && path === '/v1/monthly') {
+    const requested = url.searchParams.get('month') ?? currentMonth()
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(requested)) throw new HttpError(400, 'invalid_month')
+    return json(await monthlyResponse(env.DB, requested))
+  }
   if (request.method === 'GET' && path === '/v1/diagnose') {
     // 生产环境不暴露：需要时用 wrangler dev（ENVIRONMENT=development）在本地跑
     if (env.ENVIRONMENT !== 'development') throw new HttpError(404, 'not_found')

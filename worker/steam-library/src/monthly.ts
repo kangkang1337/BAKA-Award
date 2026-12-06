@@ -1,0 +1,148 @@
+/**
+ * 月报聚合。输入是按日期的采样，输出是「能公开、且不撒谎」的月度统计。
+ *
+ * 原则：
+ * - 时长只认累计时长的差值，不拿 playtime_2weeks 推断月度总时长
+ * - 只有月初、月末两端都有采样的游戏才参与排名；中途加入/移出的单独列出
+ * - 累计时长倒退（Steam 侧异常）的游戏跳过，不当成 0 或负数
+ * - 成就只统计两端都是 ready 的游戏，unavailable / unsupported 不计入分母
+ */
+
+export interface DailyTotal {
+  date: string
+  minutes: number
+  games: number
+}
+
+export interface GameSample {
+  appId: number
+  name: string
+  minutes: number
+  achievementUnlocked: number | null
+  achievementStatus: string
+}
+
+export interface MonthlyInput {
+  month: string
+  daily: DailyTotal[]
+  first: { date: string; games: Map<number, GameSample> } | null
+  last: { date: string; games: Map<number, GameSample> } | null
+}
+
+export interface MonthlyReport {
+  month: string
+  status: 'ready' | 'insufficient' | 'empty'
+  coverage: { start: string; end: string; sampledDays: number } | null
+  totals: {
+    playtimeMinutes: number | null
+    comparedGames: number
+    addedGames: number
+    removedGames: number
+    skippedRegressions: number
+  }
+  active: { appId: number; name: string; minutes: number }[]
+  achievements: { unlocked: number | null; comparedGames: number } | null
+  daily: DailyTotal[]
+  activeDays: number
+  notes: string[]
+}
+
+const sumMinutes = (games: Map<number, GameSample>) => {
+  let total = 0
+  for (const game of games.values()) total += game.minutes
+  return total
+}
+
+export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
+  const notes: string[] = []
+  const daily = [...input.daily].sort((left, right) => left.date.localeCompare(right.date))
+
+  if (!daily.length) {
+    return {
+      month: input.month,
+      status: 'empty',
+      coverage: null,
+      totals: { playtimeMinutes: null, comparedGames: 0, addedGames: 0, removedGames: 0, skippedRegressions: 0 },
+      active: [],
+      achievements: null,
+      daily: [],
+      activeDays: 0,
+      notes: ['本月没有任何每日采样'],
+    }
+  }
+
+  const coverage = { start: daily[0]!.date, end: daily[daily.length - 1]!.date, sampledDays: daily.length }
+
+  // 只有一天采样时，任何「月度增量」都算不出来
+  if (!input.first || !input.last || input.first.date === input.last.date) {
+    return {
+      month: input.month,
+      status: 'insufficient',
+      coverage,
+      totals: { playtimeMinutes: null, comparedGames: 0, addedGames: 0, removedGames: 0, skippedRegressions: 0 },
+      active: [],
+      achievements: null,
+      daily,
+      activeDays: 0,
+      notes: ['需要月初与月末两端采样才能计算增量，本月覆盖不足'],
+    }
+  }
+
+  let compared = 0
+  let regressions = 0
+  let unlockedDelta = 0
+  let achievementCompared = 0
+  const gaps: { appId: number; name: string; minutes: number }[] = []
+
+  for (const [appId, end] of input.last.games) {
+    const start = input.first.games.get(appId)
+    // 中途加入的游戏没有月初基线，不参与排名
+    if (!start) continue
+    const delta = end.minutes - start.minutes
+    if (delta < 0) { regressions += 1; continue }
+    compared += 1
+    if (delta > 0) gaps.push({ appId, name: end.name, minutes: delta })
+    // 成就只在两端都拿到 ready 时才算
+    if (start.achievementStatus === 'ready' && end.achievementStatus === 'ready'
+      && start.achievementUnlocked !== null && end.achievementUnlocked !== null) {
+      achievementCompared += 1
+      unlockedDelta += Math.max(0, end.achievementUnlocked - start.achievementUnlocked)
+    }
+  }
+
+  let addedGames = 0
+  for (const appId of input.last.games.keys()) if (!input.first.games.has(appId)) addedGames += 1
+  let removedGames = 0
+  for (const appId of input.first.games.keys()) if (!input.last.games.has(appId)) removedGames += 1
+
+  const playtimeMinutes = sumMinutes(input.last.games) - sumMinutes(input.first.games)
+  if (addedGames || removedGames) notes.push('本月有游戏加入或移出库，这部分不计入时长排名')
+  if (regressions) notes.push(`${regressions} 款游戏的累计时长出现倒退，已跳过`)
+  if (daily.length < 2) notes.push('采样天数不足，趋势仅供参考')
+
+  // 活跃天数：相邻采样之间总时长增加的次数（首日有时长也算一天）
+  let activeDays = daily[0]!.minutes > 0 ? 1 : 0
+  for (let index = 1; index < daily.length; index += 1) {
+    if (daily[index]!.minutes > daily[index - 1]!.minutes) activeDays += 1
+  }
+
+  gaps.sort((left, right) => right.minutes - left.minutes)
+
+  return {
+    month: input.month,
+    status: 'ready',
+    coverage,
+    totals: {
+      playtimeMinutes: playtimeMinutes >= 0 ? playtimeMinutes : null,
+      comparedGames: compared,
+      addedGames,
+      removedGames,
+      skippedRegressions: regressions,
+    },
+    active: gaps.slice(0, 5),
+    achievements: achievementCompared > 0 ? { unlocked: unlockedDelta, comparedGames: achievementCompared } : null,
+    daily,
+    activeDays,
+    notes,
+  }
+}

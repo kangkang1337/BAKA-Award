@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { buildMonthlyReport, type GameSample } from '../worker/steam-library/src/monthly.ts'
+
+const game = (appId: number, name: string, minutes: number, unlocked: number | null = null, status = 'ready'): GameSample =>
+  ({ appId, name, minutes, achievementUnlocked: unlocked, achievementStatus: status })
+
+const day = (date: string, minutes: number, games: number) => ({ date, minutes, games })
+
+test('an empty month is reported as empty, not as zero', () => {
+  const report = buildMonthlyReport({ month: '2026-12', daily: [], first: null, last: null })
+  assert.equal(report.status, 'empty')
+  assert.equal(report.totals.playtimeMinutes, null)
+  assert.equal(report.coverage, null)
+})
+
+test('a single sample cannot produce a monthly delta', () => {
+  const games = new Map([[1, game(1, 'A', 100)]])
+  const report = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 100, 1)],
+    first: { date: '2026-12-06', games },
+    last: { date: '2026-12-06', games },
+  })
+  assert.equal(report.status, 'insufficient')
+  assert.equal(report.totals.playtimeMinutes, null)
+  assert.equal(report.coverage?.sampledDays, 1)
+})
+
+test('two boundaries produce playtime deltas and a ranking', () => {
+  const first = new Map([
+    [1, game(1, 'Portal 2', 100, 10)],
+    [2, game(2, 'Hades', 200, 5)],
+  ])
+  const last = new Map([
+    [1, game(1, 'Portal 2', 400, 18)],
+    [2, game(2, 'Hades', 260, 5)],
+  ])
+  const report = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 300, 2), day('2026-12-20', 400, 2), day('2026-12-31', 660, 2)],
+    first: { date: '2026-12-06', games: first },
+    last: { date: '2026-12-31', games: last },
+  })
+  assert.equal(report.status, 'ready')
+  assert.equal(report.totals.playtimeMinutes, 360)
+  assert.equal(report.totals.comparedGames, 2)
+  assert.deepEqual(report.active.map((entry) => entry.appId), [1, 2])
+  assert.equal(report.active[0]!.minutes, 300)
+  assert.equal(report.achievements?.unlocked, 8)
+  assert.equal(report.achievements?.comparedGames, 2)
+  // 三个采样日都出现正增长：300 → 400 → 660
+  assert.equal(report.activeDays, 3)
+})
+
+test('games added mid-month are counted but never ranked', () => {
+  const first = new Map([[1, game(1, 'Portal 2', 100)]])
+  const last = new Map([
+    [1, game(1, 'Portal 2', 150)],
+    [9, game(9, 'Brand New', 40)],
+  ])
+  const report = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 100, 1), day('2026-12-31', 190, 2)],
+    first: { date: '2026-12-06', games: first },
+    last: { date: '2026-12-31', games: last },
+  })
+  assert.equal(report.totals.addedGames, 1)
+  assert.equal(report.totals.removedGames, 0)
+  assert.deepEqual(report.active.map((entry) => entry.appId), [1], '新加入的游戏没有月初基线，不能参与排名')
+  assert.ok(report.notes.some((note) => note.includes('加入或移出')))
+})
+
+test('a regression in cumulative playtime is skipped, not counted as zero', () => {
+  const first = new Map([
+    [1, game(1, 'Portal 2', 500)],
+    [2, game(2, 'Hades', 200)],
+  ])
+  const last = new Map([
+    [1, game(1, 'Portal 2', 480)],
+    [2, game(2, 'Hades', 230)],
+  ])
+  const report = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 700, 2), day('2026-12-31', 710, 2)],
+    first: { date: '2026-12-06', games: first },
+    last: { date: '2026-12-31', games: last },
+  })
+  assert.equal(report.totals.skippedRegressions, 1)
+  assert.equal(report.totals.comparedGames, 1, '倒退的那款不参与比较')
+  assert.deepEqual(report.active.map((entry) => entry.appId), [2])
+})
+
+test('achievements are only compared when both sides are ready', () => {
+  const first = new Map([
+    [1, game(1, 'Ready', 100, 3, 'ready')],
+    [2, game(2, 'Unavailable', 100, null, 'unavailable')],
+  ])
+  const last = new Map([
+    [1, game(1, 'Ready', 120, 9, 'ready')],
+    [2, game(2, 'Unavailable', 120, null, 'unavailable')],
+  ])
+  const report = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 200, 2), day('2026-12-31', 240, 2)],
+    first: { date: '2026-12-06', games: first },
+    last: { date: '2026-12-31', games: last },
+  })
+  assert.equal(report.achievements?.comparedGames, 1)
+  assert.equal(report.achievements?.unlocked, 6)
+})
