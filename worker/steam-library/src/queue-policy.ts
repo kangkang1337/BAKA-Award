@@ -43,21 +43,23 @@ export function priceNeedsRefresh(row: RefreshableRow | undefined, now = Date.no
 /**
  * 成就：settled 状态 7 天复查；failed / pending 按退避窗口重试。
  *
- * - `playable` 为 false 表示这款游戏没有任何游玩记录——Steam 不会给出玩家成就数据，
+ * - `playable` 为 false：这款游戏没有任何游玩记录，Steam 不会给出玩家成就数据，
  *   请求它只会白占名额（库里 488 款有 331 款属于这种情况）。
- * - `activeChanged` 为 true 表示这次同步里它的时长变了，也就是「刚玩过」：
- *   必须立刻抓一次，不能等 7 天窗口——玩家开始玩一款从没碰过的游戏时，
- *   它正是从 unavailable 状态转过来的，等窗口会让人觉得成就不更新。
+ * - `firstPlayed` 为 true：**首次**从「没有游玩记录」变成「有」，立刻抓一次，
+ *   否则这款游戏会带着 unavailable 状态等满 7 天窗口。
+ *   注意不能用「时长有变化」代替这个判断——玩家连续玩同一款游戏时，
+ *   每次同步时长都在变，那样会退化成每 10 分钟请求一次。
+ * - `active` 为 true：近两周有游玩，按 4 小时复查；其余按键 7 天。
  */
 export function achievementNeedsRefresh(
   row: RefreshableRow | undefined,
   now = Date.now(),
   playable = true,
-  activeChanged = false,
+  firstPlayed = false,
   active = false,
 ) {
   if (!playable) return false
-  if (activeChanged) return true
+  if (firstPlayed) return true
   if (!row) return true
   const settled = ['ready', 'unsupported', 'unavailable'].includes(row.achievement_status)
   if (!settled) return age(row.achievement_updated_at, now) >= RETRY_BACKOFF_MS

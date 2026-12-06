@@ -242,8 +242,15 @@ export async function getAchievementProgress(env: Env, appId: number, cachedSche
     }
     return { status: 'ready', unlocked, total, updatedAt: new Date().toISOString(), schemaStatus, schemaCheckedAt }
   } catch (error) {
-    if (error instanceof SteamFailure && (error.category === 'steam-api-rejected' || error.status === 404)) {
-      return { status: 'unavailable', unlocked: null, total, updatedAt: new Date().toISOString(), schemaStatus, schemaCheckedAt }
+    if (error instanceof SteamFailure) {
+      // 404：这款游戏在成就服务里没有条目，是终态
+      if (error.status === 404) {
+        return { status: 'unavailable', unlocked: null, total, updatedAt: new Date().toISOString(), schemaStatus, schemaCheckedAt }
+      }
+      // 401/403：多半是限流或权限抖动，按可重试处理，否则一次偶发拒绝会冻住整轮窗口
+      if (error.category === 'steam-api-rejected') {
+        return { status: 'failed', unlocked: null, total, updatedAt: null, schemaStatus: 'failed', schemaCheckedAt: new Date().toISOString() }
+      }
     }
     return { status: 'failed', unlocked: null, total, updatedAt: null, schemaStatus, schemaCheckedAt }
   }

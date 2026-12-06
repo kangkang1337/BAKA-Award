@@ -1,12 +1,36 @@
 {
   "format": "baka-first-play-timeline",
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T13:49:54.781Z",
-  "lastSuccessfulSyncAt": "2026-11-30T05:56:41.207Z",
+  "generatedAt": "2026-12-05T04:47:47.201Z",
+  "lastSuccessfulSyncAt": "2026-12-05T04:47:03.219Z",
   "timezone": "Asia/Shanghai",
-  "entryCount": 157,
+  "entryCount": 159,
   "dataStatus": "ready",
   "entries": [
+    {
+      "id": "5351ddff-7321-4f2b-969c-279486a087f5",
+      "steamAppId": 960090,
+      "customGameId": null,
+      "gameName": "Bloons TD 6",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/960090/header.jpg",
+      "firstPlayedOn": "2026-12-04",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 22
+    },
+    {
+      "id": "3d74aa30-1e06-4309-a381-da083b6a0254",
+      "steamAppId": 1140150,
+      "customGameId": null,
+      "gameName": "Touhou: Lost Branch of Legend",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/1140150/header.jpg",
+      "firstPlayedOn": "2026-12-04",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 52
+    },
     {
       "id": "4a9ee6dd-86e2-43a8-96d6-dda5a2be1189",
       "steamAppId": 2508780,
@@ -17,7 +41,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 56
+      "playtimeMinutes": 123
     },
     {
       "id": "b82038f3-aca0-4acd-9334-239c8137cd50",
@@ -89,7 +113,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 3428
+      "playtimeMinutes": 3745
     },
     {
       "id": "14d914cb-6a2a-4cb4-a423-954e13999519",
@@ -149,7 +173,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 114
+      "playtimeMinutes": 121
     },
     {
       "id": "5cef92d2-6273-4620-8773-f0c21d5a0f2c",
@@ -593,7 +617,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 1250
+      "playtimeMinutes": 1283
     },
     {
       "id": "e5c44345-b783-4854-a210-1f8cb8aca490",
@@ -1397,7 +1421,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 13028
+      "playtimeMinutes": 13031
     },
     {
       "id": "02b21f9b-82b5-43d4-8c50-aaf5c32e88f8",

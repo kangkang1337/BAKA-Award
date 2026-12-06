@@ -95,7 +95,7 @@ Vite 将 `/v1/*` 转发到本地 Worker。首次本地同步会真实请求 Stea
 | 方法 | 路径 | 用途 |
 | --- | --- | --- |
 | GET | `/v1/library` | 公开读取最近一个完整游戏库版本 |
-| GET | `/v1/diagnose` | 诊断批量价格接口与 storefront 兜底是否可用（60 秒最多一次，不返回密钥或游戏数据） |
+| GET | `/v1/diagnose` | **仅开发环境**（`ENVIRONMENT=development`）可用，生产环境返回 404；用于探测价格与成就接口 |
 | GET | `/v1/cover/:appid` | 通过同域 Worker 读取并缓存 Steam 游戏头图 |
 | GET | `/v1/sync/status` | 查看最近同步状态 |
 | GET | `/v1/sync/:id` | 查看同步任务进度 |

@@ -53,10 +53,17 @@ test('a game Steam has no price for is not retried every few hours', () => {
   assert.equal(priceNeedsRefresh({ ...unknown, price_checked_at: ago(PRICE_REFRESH_MS + 1000) }, now), true)
 })
 
-test('starting to play a game queues its achievements immediately', () => {
+test('first time a game gets a playtime, its achievements are queued immediately', () => {
   const marked = row({ achievement_status: 'unavailable', achievement_updated_at: ago(60_000) })
-  assert.equal(achievementNeedsRefresh(marked, now, true, false), false, '刚标记过的仍按 7 天窗口')
-  assert.equal(achievementNeedsRefresh(marked, now, true, true), true, '时长变了＝刚玩过，应立即补一次成就')
+  assert.equal(achievementNeedsRefresh(marked, now, true, false), false, '刚标记过的仍按窗口')
+  assert.equal(achievementNeedsRefresh(marked, now, true, true), true, '首次开始玩应立即补一次成就')
+})
+
+test('continuing to play a game does not bypass the 4 hour window', () => {
+  // 玩家连续游玩时每轮同步时长都在变，但 firstPlayed 只在 0 → >0 时为真
+  const playing = row({ achievement_status: 'ready', achievement_updated_at: ago(30 * 60_000) })
+  assert.equal(achievementNeedsRefresh(playing, now, true, false, true), false, '已有记录不该每 10 分钟请求一次')
+  assert.equal(achievementNeedsRefresh({ ...playing, achievement_updated_at: ago(RETRY_BACKOFF_MS + 1000) }, now, true, false, true), true)
 })
 
 test('a game played in the last two weeks is revisited sooner than every 7 days', () => {

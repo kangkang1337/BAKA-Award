@@ -2,7 +2,7 @@
   "format": "baka-steam-film-monthly-reel",
   "schemaVersion": 1,
   "timezone": "Asia/Shanghai",
-  "generatedAt": "2026-12-03T13:49:54.781Z",
+  "generatedAt": "2026-12-05T04:47:47.201Z",
   "algorithmVersion": "snapshot-delta-v1",
   "status": "partial",
   "note": "月报只计算同一上海自然月内相邻成功批次都含该游戏、且累计时长未倒退的快照差值。跨月区间不分摊；中间批次缺失游戏、异常倒退和缺少基线均不补零。所有结果都是部分统计，不代表完整自然月总时长。",
@@ -15,7 +15,7 @@
       "sampledSyncCount": 1,
       "coverageStart": null,
       "coverageEnd": null,
-      "unallocatedBoundaryIntervals": 150,
+      "unallocatedBoundaryIntervals": 151,
       "unobservedSampleIntervals": 0,
       "excludedRegressionIntervals": 0
     },
@@ -342,6 +342,11 @@
         {
           "steamAppId": 1049280,
           "name": "Pilgrims",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1140150,
+          "name": "Touhou: Lost Branch of Legend",
           "minutes": 0
         },
         {
@@ -803,7 +808,19 @@
       "sampledSyncCount": 3,
       "coverageStart": "2026-11-18T08:43:24.227Z",
       "coverageEnd": "2026-11-30T05:56:41.207Z",
-      "unallocatedBoundaryIntervals": 150,
+      "unallocatedBoundaryIntervals": 309,
+      "unobservedSampleIntervals": 0,
+      "excludedRegressionIntervals": 0
+    },
+    {
+      "month": "2026-12",
+      "status": "insufficient-boundary-samples",
+      "totalPlaytimeMinutes": null,
+      "games": [],
+      "sampledSyncCount": 1,
+      "coverageStart": null,
+      "coverageEnd": null,
+      "unallocatedBoundaryIntervals": 158,
       "unobservedSampleIntervals": 0,
       "excludedRegressionIntervals": 0
     }

@@ -1,6 +1,6 @@
 import { WorkflowEntrypoint } from 'cloudflare:workers'
 import type { AchievementResult, D1PreparedStatement, Env, OwnedGame, PriceResult, StagedGame, WorkflowEvent, WorkflowStep } from './types'
-import { ACHIEVEMENT_REFRESH_MS, achievementNeedsRefresh, ownedFieldsChanged, priceNeedsRefresh } from './queue-policy'
+import { achievementNeedsRefresh, ownedFieldsChanged, priceNeedsRefresh } from './queue-policy'
 import { getAchievementProgress, getExchangeRate, getOwnedGames, getStoreEstimate, resetSteamRequestState, steamRequestsBlocked, SteamFailure } from './steam'
 
 interface PreviousGameRow {
@@ -202,13 +202,6 @@ function achievementStatements(env: Env, runId: string, syncId: string, game: St
   return statements
 }
 
-function achievementIsFresh(row: PreviousGameRow | undefined) {
-  if (!row) return false
-  if (!['ready', 'unsupported', 'unavailable'].includes(row.achievement_status)) return false
-  const at = Date.parse(row.achievement_updated_at ?? '')
-  return Number.isFinite(at) && Date.now() - at < ACHIEVEMENT_REFRESH_MS
-}
-
 /**
  * 每轮同步的请求预算。Steam 对同一出口 IP 的突发限额实测在 40–50 次请求左右
  * （一次跑完 488 款会在第 44 款之后整段被拒），所以只能拆成多轮：
@@ -294,8 +287,9 @@ async function updateAchievementGroup(env: Env, runId: string, syncId: string, g
   ])
   const outcomes = await mapLimit(group, 1, async game => {
     const old = previousFor(previous, game.appId)
-    // 缓存还新鲜，或连续失败已触发熔断：不再请求，直接沿用上一轮的值
-    if (achievementIsFresh(old) || steamRequestsBlocked()) return { skipped: true as const, row: old }
+    // 是否刷新已经由队列策略（4 小时 / 7 天 / 时长变化）决定，这里只拦熔断。
+    // 再按固定 7 天窗口过滤一次，会让刚入队、正该刷新的记录被原样跳过。
+    if (steamRequestsBlocked()) return { skipped: true as const, row: old }
     return { skipped: false as const, result: await getAchievementProgress(env, game.appId, cacheFor(cache, game.appId)) }
   })
   const statements = group.flatMap((game, index) => {
@@ -410,10 +404,10 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
       const playable = (game: StagedGame) => game.playtimeMinutes > 0 || game.recentMinutes > 0
       const achievementPending = games.filter(game => {
         const row = previousAll.get(game.appId)
-        // 时长变了＝刚玩过：立刻抓一次成就，不等 7 天窗口
-        const activeChanged = row !== undefined
-          && (row.playtime_minutes !== game.playtimeMinutes || row.playtime_recent_minutes !== game.recentMinutes)
-        return achievementNeedsRefresh(row, undefined, playable(game), activeChanged, game.recentMinutes > 0)
+        // 只有「首次从没有游玩记录变成有」才立刻抓一次；
+        // 连续游玩时时长每轮都在变，不能拿它当触发条件
+        const firstPlayed = row !== undefined && row.playtime_minutes === 0 && game.playtimeMinutes > 0
+        return achievementNeedsRefresh(row, undefined, playable(game), firstPlayed, game.recentMinutes > 0)
       })
       const priceQueue = pricePending.slice(0, PRICE_BATCH_SIZE)
       const achievementQueue = achievementPending.slice(0, ACHIEVEMENT_BATCH_SIZE)
