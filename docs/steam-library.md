@@ -102,6 +102,19 @@ Vite 将 `/v1/*` 转发到本地 Worker。首次本地同步会真实请求 Stea
 - **活跃天数**：只统计「有采样且累计时长出现增长」的日子，无采样的日子算缺口，不算没玩。
 - **覆盖区间**：页面标题下直接写出实际覆盖范围（例如 12/06–12/31），首月数据不足时不冒充整月。
 
+## 数据保留
+
+每 10 分钟一轮同步，`sync_runs` 与 `exchange_rates` 每天各增长 144 行，不做清理会一直变大。每轮发布之后会顺带执行一次清理：
+
+- 保留最近 **30 天**的 `sync_runs` 及其关联的 `steam_games`、`library_snapshots`、`game_playtime_snapshots`、`game_achievement_snapshots`
+- `library_state` 指向的那一版**永不删除**，即使它超过保留期
+- `exchange_rates`、`admin_sessions` 同样按 30 天 / 过期时间清理
+- `game_daily_snapshots`、`library_daily_snapshots` **不清理**：它们是月报唯一的历史依据，按日期主键做范围查询即可
+
+`sync_runs(started_at DESC)` 有独立索引（migration 0003）：`/v1/library`、`/v1/sync/status` 和启动同步的冷却检查都要按它取最新一条，没有索引会随行数退化成全表扫描，并消耗 D1 的每日行读取配额。
+
+增量估算：清理后 `sync_runs` 稳定在 30 天左右（约 4,300 行），长期数据只有每日采样（约 488 行/天、27 MB/年），距免费版 5 GB 上限很远。
+
 新增环境需要一个迁移：
 
 ```powershell

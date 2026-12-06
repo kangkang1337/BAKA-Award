@@ -386,6 +386,38 @@ async function recordDailySnapshot(env: Env, runId: string, syncId: string, capt
   return { recorded: true, snapshotDate }
 }
 
+/**
+ * 清理过期批次。每 10 分钟一轮意味着 sync_runs、exchange_rates 每天各涨 144 行，
+ * 不清会一直长；而每日采样（game_daily_snapshots）是月报的历史依据，必须保留。
+ *
+ * 安全边界：正在发布的那一版（library_state 指向的 run）永不删除，哪怕它超过保留期；
+ * 关联的游戏行、快照行随批次一起清掉。
+ */
+const RETENTION_DAYS = 30
+
+async function pruneOldRuns(env: Env, now: string) {
+  const cutoff = new Date(Date.parse(now) - RETENTION_DAYS * 86_400_000).toISOString()
+  const pointer = await env.DB.prepare('SELECT last_successful_run_id FROM library_state WHERE singleton_id=1')
+    .first<{ last_successful_run_id: string | null }>()
+  const keep = pointer?.last_successful_run_id ?? ''
+
+  // 先清子表再清父表，不依赖外键级联是否启用
+  const results = await env.DB.batch([
+    env.DB.prepare(`DELETE FROM steam_games WHERE sync_id IN (
+      SELECT id FROM sync_runs WHERE started_at < ? AND id != ?)`).bind(cutoff, keep),
+    env.DB.prepare(`DELETE FROM library_snapshots WHERE sync_id IN (
+      SELECT id FROM sync_runs WHERE started_at < ? AND id != ?)`).bind(cutoff, keep),
+    env.DB.prepare(`DELETE FROM game_playtime_snapshots WHERE sync_id IN (
+      SELECT id FROM sync_runs WHERE started_at < ? AND id != ?)`).bind(cutoff, keep),
+    env.DB.prepare(`DELETE FROM game_achievement_snapshots WHERE sync_id IN (
+      SELECT id FROM sync_runs WHERE started_at < ? AND id != ?)`).bind(cutoff, keep),
+    env.DB.prepare('DELETE FROM sync_runs WHERE started_at < ? AND id != ?').bind(cutoff, keep),
+    env.DB.prepare('DELETE FROM exchange_rates WHERE fetched_at < ?').bind(cutoff),
+    env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at < ?').bind(now),
+  ])
+  return results.map(result => result.meta?.changes ?? 0)
+}
+
 async function failRun(env: Env, runId: string, error: unknown) {
   const code = error instanceof SteamFailure ? error.category : 'sync-internal-error'
   await env.DB.prepare(`UPDATE sync_runs SET status='failed', error_code=?, completed_at=?, current_stage='failed' WHERE id=?`)
@@ -517,6 +549,7 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
         if (!published || !['partial', 'succeeded'].includes(published.status)) throw new SteamFailure('sync-lock-lost')
       })
       await step.do('record-daily-snapshot', () => recordDailySnapshot(this.env, runId, syncId, completedAt))
+      await step.do('prune-old-runs', () => pruneOldRuns(this.env, completedAt))
       return { status, gameCount: games.length, enrichmentFailures: failures, libraryUnchanged }
     } catch (error) {
       await failRun(this.env, runId, error)
