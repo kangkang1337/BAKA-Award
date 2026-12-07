@@ -134,7 +134,7 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
         <article>
           <div><span className="steam-monthly-dot"/><span>库变化</span></div>
           <strong>{report.totals.addedGames} / {report.totals.removedGames}</strong>
-          <small>本月首次观测到 / 本月内移出</small>
+          <small>月末相对月初的新增 / 移出</small>
         </article>
       </section>
 

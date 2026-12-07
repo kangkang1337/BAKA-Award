@@ -116,7 +116,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
   for (const appId of input.first.games.keys()) if (!input.last.games.has(appId)) removedGames += 1
 
   const playtimeMinutes = sumMinutes(input.last.games) - sumMinutes(input.first.games)
-  if (addedGames || removedGames) notes.push('本月有游戏加入或移出库，这部分不计入时长排名')
+  if (addedGames || removedGames) notes.push('月末相对月初有游戏新增或移出，这部分不计入时长排名')
   if (regressions) notes.push(`${regressions} 款游戏的累计时长出现倒退，已跳过`)
   if (daily.length < 2) notes.push('采样天数不足，趋势仅供参考')
 

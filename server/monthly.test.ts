@@ -68,7 +68,7 @@ test('games added mid-month are counted but never ranked', () => {
   assert.equal(report.totals.addedGames, 1)
   assert.equal(report.totals.removedGames, 0)
   assert.deepEqual(report.active.map((entry) => entry.appId), [1], '新加入的游戏没有月初基线，不能参与排名')
-  assert.ok(report.notes.some((note) => note.includes('加入或移出')))
+  assert.ok(report.notes.some((note) => note.includes('移出')))
 })
 
 test('a regression in cumulative playtime is skipped, not counted as zero', () => {
