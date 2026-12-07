@@ -2,7 +2,7 @@
   "format": "baka-steam-film-monthly-reel",
   "schemaVersion": 1,
   "timezone": "Asia/Shanghai",
-  "generatedAt": "2026-12-06T02:33:38.917Z",
+  "generatedAt": "2026-12-07T04:33:36.611Z",
   "algorithmVersion": "snapshot-delta-v1",
   "status": "partial",
   "note": "月报只计算同一上海自然月内相邻成功批次都含该游戏、且累计时长未倒退的快照差值。跨月区间不分摊；中间批次缺失游戏、异常倒退和缺少基线均不补零。所有结果都是部分统计，不代表完整自然月总时长。",
@@ -814,12 +814,808 @@
     },
     {
       "month": "2026-12",
-      "status": "insufficient-boundary-samples",
-      "totalPlaytimeMinutes": null,
-      "games": [],
-      "sampledSyncCount": 1,
-      "coverageStart": null,
-      "coverageEnd": null,
+      "status": "partial",
+      "totalPlaytimeMinutes": 1336,
+      "games": [
+        {
+          "steamAppId": 730,
+          "name": "Counter-Strike 2",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 33230,
+          "name": "Assassin's Creed II",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 48700,
+          "name": "Mount & Blade: Warband",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 105600,
+          "name": "Terraria",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 210970,
+          "name": "The Witness",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 220200,
+          "name": "Kerbal Space Program",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 233860,
+          "name": "Kenshi",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 234270,
+          "name": "Ken Follett's The Pillars of the Earth",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 242050,
+          "name": "Assassin's Creed IV Black Flag",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 242860,
+          "name": "Verdun",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 244210,
+          "name": "Assetto Corsa",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 259810,
+          "name": "Home Sheep Home: Farmageddon Party Edition",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 289650,
+          "name": "Assassin's Creed Unity",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 307960,
+          "name": "IL-2 Sturmovik: Battle of Stalingrad",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 346010,
+          "name": "Besiege",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 361420,
+          "name": "ASTRONEER",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 365960,
+          "name": "rFactor 2",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 367520,
+          "name": "Hollow Knight",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 368340,
+          "name": "CrossCode",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 386940,
+          "name": "Ultimate Chicken Horse",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 392160,
+          "name": "X4: Foundations",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 392280,
+          "name": "The Franz Kafka Videogame",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 396750,
+          "name": "EVERSPACE™",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 406350,
+          "name": "KartKraft",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 413150,
+          "name": "Stardew Valley",
+          "minutes": 20
+        },
+        {
+          "steamAppId": 428660,
+          "name": "Deliver Us The Moon",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 433340,
+          "name": "Slime Rancher",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 447530,
+          "name": "VA-11 Hall-A: Cyberpunk Bartender Action",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 457140,
+          "name": "Oxygen Not Included",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 463710,
+          "name": "Puzzle Galaxies",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 477160,
+          "name": "Human Fall Flat",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 501300,
+          "name": "What Remains of Edith Finch",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 502500,
+          "name": "ACE COMBAT™7: SKIES UNKNOWN",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 524220,
+          "name": "NieR:Automata™",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 526870,
+          "name": "Satisfactory",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 530320,
+          "name": "Wandersong",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 553640,
+          "name": "ICEY",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 553850,
+          "name": "HELLDIVERS™ 2",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 558990,
+          "name": "Opus Magnum",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 572890,
+          "name": "Pikuniku",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 579180,
+          "name": "Ys VIII: Lacrimosa of Dana",
+          "minutes": 341
+        },
+        {
+          "steamAppId": 581320,
+          "name": "Insurgency: Sandstorm",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 582160,
+          "name": "Assassin's Creed Origins",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 609320,
+          "name": "FAR: Lone Sails",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 632360,
+          "name": "Risk of Rain 2",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 633460,
+          "name": "Tannenberg",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 638230,
+          "name": "Journey",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 646570,
+          "name": "Slay the Spire",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 684410,
+          "name": "Bridge Constructor Portal",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 701160,
+          "name": "Kingdom Two Crowns",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 731040,
+          "name": "The Invincible",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 746850,
+          "name": "Cloudpunk",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 753640,
+          "name": "Outer Wilds",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 805550,
+          "name": "Assetto Corsa Competizione",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 814380,
+          "name": "Sekiro™: Shadows Die Twice",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 837470,
+          "name": "Untitled Goose Game",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 851100,
+          "name": "Touhou Luna Nights",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 921570,
+          "name": "OCTOPATH TRAVELER",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 941300,
+          "name": "TouHou Nil Soul",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 957960,
+          "name": "Inkulinati",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 960090,
+          "name": "Bloons TD 6",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 969990,
+          "name": "SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 990080,
+          "name": "Hogwarts Legacy",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1029780,
+          "name": "Going Medieval",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1030300,
+          "name": "Hollow Knight: Silksong",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1049280,
+          "name": "Pilgrims",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1140150,
+          "name": "Touhou: Lost Branch of Legend",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1161170,
+          "name": "The Rewinder",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1166290,
+          "name": "Death and Taxes",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1179060,
+          "name": "Wing of Darkness",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1205520,
+          "name": "Pentiment",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1210320,
+          "name": "Potion Craft: Alchemist Simulator",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1227690,
+          "name": "Severed Steel",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1241100,
+          "name": "POLYGON",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1245620,
+          "name": "ELDEN RING",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1255560,
+          "name": "Myst",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1270670,
+          "name": "Touhou Double Focus",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1277510,
+          "name": "Re:ZERO -Starting Life in Another World- The Prophecy of the Throne",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1282150,
+          "name": "SpongeBob SquarePants: The Cosmic Shake",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1289310,
+          "name": "Helltaker",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1293180,
+          "name": "SuchArt!",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1295510,
+          "name": "DRAGON QUEST XI S: Echoes of an Elusive Age – Definitive Edition",
+          "minutes": 966
+        },
+        {
+          "steamAppId": 1318690,
+          "name": "shapez",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1323830,
+          "name": "Shanghai Summer",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1329410,
+          "name": "雀魂麻将(MahjongSoul)",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1366540,
+          "name": "Dyson Sphere Program",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1422450,
+          "name": "Deadlock",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1455840,
+          "name": "Dorfromantik",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1467920,
+          "name": "A Guidebook Of Babel",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1483870,
+          "name": "Draw & Guess",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1504500,
+          "name": "OPUS: Echo of Starsong - Full Bloom Edition",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1551360,
+          "name": "Forza Horizon 5",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1556790,
+          "name": "Isonzo",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1578650,
+          "name": "Citizen Sleeper",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1584090,
+          "name": "Touhou Mystia's Izakaya",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1627720,
+          "name": "Lies of P",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1644940,
+          "name": "Loddlenaut",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1654660,
+          "name": "En Garde!",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1701520,
+          "name": "Afterimage",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1712350,
+          "name": "Riven",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1715460,
+          "name": "Touhou Hero of Ice Fairy: Prologue",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1716740,
+          "name": "Starfield",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1746030,
+          "name": "Murders on the Yangtze River",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1755830,
+          "name": "Astrea: Six-Sided Oracles",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1757300,
+          "name": "Jump Space",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1771300,
+          "name": "Kingdom Come: Deliverance II",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1785650,
+          "name": "TopSpin 2K25",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1808500,
+          "name": "ARC Raiders",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1811040,
+          "name": "South of the Circle",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1820000,
+          "name": "Homura Hime",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1823930,
+          "name": "Wavetale",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1903340,
+          "name": "Clair Obscur: Expedition 33",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1915380,
+          "name": "Garden Life: A Cozy Simulator",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1931770,
+          "name": "Chants of Sennaar",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1939970,
+          "name": "Nobody Wants to Die",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1942280,
+          "name": "Brotato",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1948280,
+          "name": "Stacklands",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1955830,
+          "name": "Touhou Hero of Ice Fairy",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1970020,
+          "name": "Touhou Fairy Knockout ~ One fairy to rule them all",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 1971650,
+          "name": "OCTOPATH TRAVELER II",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2008410,
+          "name": "Garfield Lasagna Party",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2094270,
+          "name": "Lightracer Spark",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2102450,
+          "name": "Enotria: The Last Song",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2116120,
+          "name": "Incursion Red River",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2124120,
+          "name": "SULFUR",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2186680,
+          "name": "Warhammer 40,000: Rogue Trader",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2215430,
+          "name": "Ghost of Tsushima DIRECTOR'S CUT",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2240620,
+          "name": "UNBEATABLE",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2289650,
+          "name": "Mini Airways - ATC simulator",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2290180,
+          "name": "Riders Republic",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2358720,
+          "name": "Black Myth: Wukong",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2379780,
+          "name": "Balatro",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2384580,
+          "name": "DYNASTY WARRIORS: ORIGINS",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2399420,
+          "name": "Le Mans Ultimate",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2407270,
+          "name": "AI Limit",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2442460,
+          "name": "Citizen Sleeper 2: Starward Vector",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2508780,
+          "name": "STORY OF SEASONS: Grand Bazaar",
+          "minutes": 9
+        },
+        {
+          "steamAppId": 2644590,
+          "name": "Global Magnates: Shipping Tycoon",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2853730,
+          "name": "Skull and Bones",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 2868840,
+          "name": "Slay the Spire 2",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3003460,
+          "name": "Bang Bang Barrage",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3042680,
+          "name": "Lightracer: For Judge",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3059520,
+          "name": "F1® 25",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3065800,
+          "name": "Marathon",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3124540,
+          "name": "Far Far West",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3151270,
+          "name": "One Turn Kill",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3167020,
+          "name": "Escape From Duckov",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3194360,
+          "name": "Formula Legends",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3209750,
+          "name": "STARIO: Haven Tower",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3229980,
+          "name": "This is Fine: Maximum Cope",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3265060,
+          "name": "Touhou Dystopian",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3372420,
+          "name": "Libritopia: Librarian Simulator",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3404470,
+          "name": "Maltese's Fluffy Onsen",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3469190,
+          "name": "Touhou Spell Carnival",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3527290,
+          "name": "PEAK",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 4001890,
+          "name": "How to Fish",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 4465480,
+          "name": "Counter-Strike:Global Offensive",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 4570720,
+          "name": "DragonSword : Awakening",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 4659620,
+          "name": "Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil",
+          "minutes": 0
+        }
+      ],
+      "sampledSyncCount": 2,
+      "coverageStart": "2026-12-05T04:47:03.219Z",
+      "coverageEnd": "2026-12-07T04:33:36.592Z",
       "unallocatedBoundaryIntervals": 158,
       "unobservedSampleIntervals": 0,
       "excludedRegressionIntervals": 0

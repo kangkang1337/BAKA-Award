@@ -1,8 +1,8 @@
 {
   "format": "baka-first-play-timeline",
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T02:33:38.917Z",
-  "lastSuccessfulSyncAt": "2026-12-05T04:47:03.219Z",
+  "generatedAt": "2026-12-07T04:33:36.611Z",
+  "lastSuccessfulSyncAt": "2026-12-07T04:33:36.592Z",
   "timezone": "Asia/Shanghai",
   "entryCount": 159,
   "dataStatus": "ready",
@@ -41,7 +41,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 123
+      "playtimeMinutes": 132
     },
     {
       "id": "b82038f3-aca0-4acd-9334-239c8137cd50",
@@ -53,7 +53,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 623
+      "playtimeMinutes": 964
     },
     {
       "id": "2543ccde-c8a7-4629-9470-7d0015146d4b",
@@ -113,7 +113,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 3745
+      "playtimeMinutes": 4711
     },
     {
       "id": "14d914cb-6a2a-4cb4-a423-954e13999519",
@@ -1769,7 +1769,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 28831
+      "playtimeMinutes": 28851
     },
     {
       "id": "bbf61ffd-8d83-4aba-aa3d-ce99d26796dc",

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { AlertCircle, ArrowLeft, ArrowRight, CalendarDays, Clock3, RotateCw, Trophy } from 'lucide-react'
 import { SteamFilmNav } from '../components/SteamFilmNav'
 import '../styles/steam-monthly.css'
@@ -28,6 +29,7 @@ interface MonthlyReport {
 
 const BASE_URL = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`
 const API_ROOT = new URL(`${BASE_URL}v1/`, window.location.origin)
+const coverUrl = (appId: number) => new URL(`cover/${appId}`, API_ROOT).toString()
 
 /** Asia/Shanghai 的当前月份，与采样键保持一致。 */
 function currentMonth() {
@@ -92,9 +94,10 @@ function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarD
           : entry
             ? `${date} · 缺少前一天采样，当天增量无法计算`
             : `${date} · 没有采样`
-        return <div key={date} className={`steam-calendar__cell${played ? ' is-played' : ''}`} title={hint}>
+        return <div key={date} className={`steam-calendar__cell${played ? ' is-played' : ''}`} title={hint}
+          style={played ? ({ '--cover-image': `url("${coverUrl(played.appId!)}")` } as CSSProperties) : undefined}>
           {played
-            ? <img src={new URL(`cover/${played.appId}`, API_ROOT).toString()} alt={played.name ?? '当日最常玩'} loading="lazy" decoding="async"/>
+            ? <img src={coverUrl(played.appId!)} alt={played.name ?? '当日最常玩'} loading="lazy" decoding="async"/>
             : entry
               ? <img className="steam-calendar__rest" src={`${BASE_URL}images/branding/calendar-rest.png`} alt="这天没有游玩记录" loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none' }}/>
               : null}
@@ -131,6 +134,11 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
   useEffect(() => { void load(month) }, [month, load])
 
   const peak = report?.daily.reduce((max, entry) => Math.max(max, entry.minutes), 0) ?? 0
+  // 月度主角：本月时长增长最多的那款，以及它占本月总时长的比例
+  const star = report?.status === 'ready' ? report.active[0] : undefined
+  const starShare = star && report?.totals.playtimeMinutes
+    ? Math.round(star.minutes / report.totals.playtimeMinutes * 100)
+    : null
 
   return <main className="steam-monthly-page">
     <SteamFilmNav active="monthly" onHome={onHome} onNavigate={onNavigate}/>
@@ -162,6 +170,16 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
     </div>}
 
     {loadState === 'ready' && report && report.status === 'ready' && <>
+      {star && starShare !== null && <section className="steam-monthly-star">
+        <img className="steam-monthly-star__bg" src={coverUrl(star.appId)} alt="" aria-hidden="true" loading="eager"/>
+        <div className="steam-monthly-star__body">
+          <span className="steam-monthly-kicker">GAME OF THE MONTH</span>
+          <h2>{star.name}</h2>
+          <p>{durationLabel(star.minutes)}<i>·</i>占本月游玩时间的 {starShare}%</p>
+          <small>本月最常陪伴你的游戏</small>
+        </div>
+      </section>}
+
       <section className="steam-monthly-stats" aria-label="本月概览">
         <article>
           <div><Clock3 size={15}/><span>本月游玩</span></div>
