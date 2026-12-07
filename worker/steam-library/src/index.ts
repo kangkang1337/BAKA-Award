@@ -343,7 +343,7 @@ async function monthlyResponse(db: D1Database, month: string) {
   if (!daily.length) return buildMonthlyReport({ month, daily: [], first: null, last: null })
 
   const loadGames = async (date: string) => {
-    const result = await db.prepare(`SELECT steam_app_id, name, playtime_minutes, achievement_unlocked, achievement_status
+    const result = await db.prepare(`SELECT steam_app_id, name, playtime_minutes, achievement_unlocked, achievement_total, achievement_status
       FROM game_daily_snapshots WHERE snapshot_date=?`).bind(date).all<Record<string, unknown>>()
     const map = new Map<number, GameSample>()
     for (const row of result.results ?? []) {
@@ -352,6 +352,7 @@ async function monthlyResponse(db: D1Database, month: string) {
         name: String(row.name),
         minutes: Number(row.playtime_minutes),
         achievementUnlocked: row.achievement_unlocked === null ? null : Number(row.achievement_unlocked),
+        achievementTotal: row.achievement_total === null ? null : Number(row.achievement_total),
         achievementStatus: String(row.achievement_status),
       })
     }

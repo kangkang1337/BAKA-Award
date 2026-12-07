@@ -19,6 +19,7 @@ export interface GameSample {
   name: string
   minutes: number
   achievementUnlocked: number | null
+  achievementTotal: number | null
   achievementStatus: string
 }
 
@@ -57,6 +58,14 @@ export interface CalendarDay {
   achievements: number | null
 }
 
+/** 月度里程碑：本月值得一提的几件事，没触发就不出现。 */
+export interface Milestone {
+  kind: 'new-game' | 'perfect' | 'achievement'
+  appId: number
+  name: string
+  detail: string
+}
+
 export interface MonthlyReport {
   month: string
   status: 'ready' | 'insufficient' | 'empty'
@@ -72,6 +81,7 @@ export interface MonthlyReport {
   achievements: { unlocked: number | null; comparedGames: number } | null
   daily: DailyTotal[]
   calendar: CalendarDay[]
+  milestones: Milestone[]
   activeDays: number
   notes: string[]
 }
@@ -97,6 +107,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
       achievements: null,
       daily: [],
       calendar,
+      milestones: [],
       activeDays: 0,
       notes: ['本月没有任何每日采样'],
     }
@@ -115,6 +126,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
       achievements: null,
       daily,
       calendar,
+      milestones: [],
       activeDays: 0,
       notes: ['需要月初与月末两端采样才能计算增量，本月覆盖不足'],
     }
@@ -147,6 +159,38 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
   let removedGames = 0
   for (const appId of input.first.games.keys()) if (!input.last.games.has(appId)) removedGames += 1
 
+  // 里程碑：只在两端对比能说清的前提下挑几件值得记的事
+  const milestones: Milestone[] = []
+  const newcomers: { appId: number; name: string }[] = []
+  let hunter: { appId: number; name: string; gained: number } | null = null
+
+  for (const [appId, end] of input.last.games) {
+    const start = input.first.games.get(appId)
+    if (!start) {
+      newcomers.push({ appId, name: end.name })
+      continue
+    }
+    // 本月达成全成就：月末解锁数等于总数，而月初还不是
+    if (end.achievementStatus === 'ready' && end.achievementUnlocked !== null
+      && end.achievementTotal !== null && end.achievementTotal > 0
+      && end.achievementUnlocked >= end.achievementTotal
+      && !(start.achievementStatus === 'ready' && start.achievementUnlocked !== null
+        && start.achievementTotal !== null && start.achievementUnlocked >= start.achievementTotal)) {
+      milestones.push({ kind: 'perfect', appId, name: end.name, detail: `本月达成 ${end.achievementTotal} 个成就全收集` })
+    }
+    // 本月新增成就最多的那款
+    if (start.achievementStatus === 'ready' && end.achievementStatus === 'ready'
+      && start.achievementUnlocked !== null && end.achievementUnlocked !== null) {
+      const gained = end.achievementUnlocked - start.achievementUnlocked
+      if (gained > 0 && (!hunter || gained > hunter.gained)) hunter = { appId, name: end.name, gained }
+    }
+  }
+
+  for (const game of newcomers.slice(0, 3)) {
+    milestones.push({ kind: 'new-game', appId: game.appId, name: game.name, detail: '本月第一次出现在库里' })
+  }
+  if (hunter) milestones.push({ kind: 'achievement', appId: hunter.appId, name: hunter.name, detail: `本月新解锁 ${hunter.gained} 个成就` })
+
   const playtimeMinutes = sumMinutes(input.last.games) - sumMinutes(input.first.games)
   if (addedGames || removedGames) notes.push('月末相对月初有游戏新增或移出，这部分不计入时长排名')
   if (regressions) notes.push(`${regressions} 款游戏的累计时长出现倒退，已跳过`)
@@ -175,6 +219,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
     achievements: achievementCompared > 0 ? { unlocked: unlockedDelta, comparedGames: achievementCompared } : null,
     daily,
     calendar,
+    milestones,
     activeDays,
     notes,
   }

@@ -92,6 +92,12 @@
 .steam-monthly-star__body p i { margin: 0 7px; font-style: normal; color: #9c968a; }
 .steam-monthly-star__body small { color: #a29a8c; font-size: 11px; letter-spacing: .04em; }
 
+.steam-monthly-milestones ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.steam-monthly-milestones li { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 11px; border: 1px solid #eee7d610; background: #15171b; }
+.steam-monthly-milestones img { width: 62px; height: 30px; object-fit: cover; border-radius: 2px; background: #0d0f12; }
+.steam-monthly-milestones strong { display: block; overflow: hidden; color: #ded5c6; font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.steam-monthly-milestones span { display: block; margin-top: 2px; color: #8b8b93; font: 10px ui-monospace, Consolas, monospace; }
+
 .steam-monthly-source { display: grid; gap: 8px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee7d614; }
 .steam-monthly-source span { color: #7d7870; font: 8px ui-monospace, Consolas, monospace; letter-spacing: .16em; }
 .steam-monthly-source p { margin: 0; max-width: 78ch; color: #82828c; font-size: 11px; line-height: 1.85; }

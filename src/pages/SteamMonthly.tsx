@@ -31,6 +31,7 @@ interface MonthlyReport {
   achievements: { unlocked: number | null; comparedGames: number } | null
   daily: DailyTotal[]
   calendar: CalendarDay[]
+  milestones: { kind: 'new-game' | 'perfect' | 'achievement'; appId: number; name: string; detail: string }[]
   activeDays: number
   notes: string[]
 }
@@ -269,6 +270,16 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
             <span className="steam-monthly-rank__value">{durationLabel(game.minutes)}</span>
           </li>)}
         </ol>
+      </section>}
+
+      {report.milestones.length > 0 && <section className="steam-monthly-milestones">
+        <div className="steam-monthly-section-head"><span>MILESTONES</span><h2>{periodLabel}值得记下的</h2></div>
+        <ul>
+          {report.milestones.map(item => <li key={`${item.kind}-${item.appId}`}>
+            <img src={coverUrl(item.appId)} alt="" loading="lazy" decoding="async"/>
+            <div><strong>{item.name}</strong><span>{item.detail}</span></div>
+          </li>)}
+        </ul>
       </section>}
 
       {report.daily.length > 1 && <section className="steam-monthly-daily">

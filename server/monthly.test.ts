@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { buildMonthlyReport, type GameSample } from '../worker/steam-library/src/monthly.ts'
 
-const game = (appId: number, name: string, minutes: number, unlocked: number | null = null, status = 'ready'): GameSample =>
-  ({ appId, name, minutes, achievementUnlocked: unlocked, achievementStatus: status })
+const game = (appId: number, name: string, minutes: number, unlocked: number | null = null, status = 'ready', total: number | null = null): GameSample =>
+  ({ appId, name, minutes, achievementUnlocked: unlocked, achievementTotal: total, achievementStatus: status })
 
 const day = (date: string, minutes: number, games: number) => ({ date, minutes, games })
 
@@ -108,6 +108,45 @@ test('achievements are only compared when both sides are ready', () => {
   })
   assert.equal(report.achievements?.comparedGames, 1)
   assert.equal(report.achievements?.unlocked, 6)
+})
+
+test('milestones pick a full clear and the biggest achievement gain', () => {
+  const first = new Map([
+    [1, game(1, 'Portal 2', 100, 5, 'ready', 50)],
+    [2, game(2, 'Hades', 200, 40, 'ready', 40)],
+    [3, game(3, 'Old Timer', 300, 10, 'ready', 10)],
+  ])
+  const last = new Map([
+    [1, game(1, 'Portal 2', 400, 50, 'ready', 50)],   // 本月全成就
+    [2, game(2, 'Hades', 260, 43, 'ready', 40)],      // 本月 +3
+    [3, game(3, 'Old Timer', 300, 10, 'ready', 10)],
+    [9, game(9, 'Brand New', 40, 0, 'ready', 12)],    // 本月新游戏
+  ])
+  const report = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 600, 3), day('2026-12-31', 650, 4)],
+    first: { date: '2026-12-06', games: first },
+    last: { date: '2026-12-31', games: last },
+  })
+  const kinds = report.milestones.map((item) => item.kind)
+  assert.ok(kinds.includes('perfect'))
+  assert.ok(kinds.includes('new-game'))
+  assert.ok(kinds.includes('achievement'))
+  const perfect = report.milestones.find((item) => item.kind === 'perfect')
+  assert.equal(perfect?.appId, 1, '只有本月从 5/50 变成 50/50 的才是「本月达成」')
+  const hunter = report.milestones.find((item) => item.kind === 'achievement')
+  assert.equal(hunter?.appId, 1, 'Portal 2 +45 应该胜过 Hades +3')
+})
+
+test('no milestones when nothing notable happened', () => {
+  const games = new Map([[1, game(1, 'Steady', 100, 5)]])
+  const report = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 100, 1), day('2026-12-31', 150, 1)],
+    first: { date: '2026-12-06', games },
+    last: { date: '2026-12-31', games: new Map([[1, game(1, 'Steady', 150, 5)]]) },
+  })
+  assert.deepEqual(report.milestones, [])
 })
 
 test('calendar entries survive every report state', () => {
