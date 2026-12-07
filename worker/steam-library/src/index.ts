@@ -301,23 +301,36 @@ function currentMonth() {
 
 /**
  * 每个采样日的详情：当天各款游戏的时长增量（窗口函数在前后的采样日之间做差），
- * 以及当天新增的成就数。没有前一天采样的日期自然没有增量，日历上标成「未知」，
- * 不会当成零游玩。
+ * 以及当天新增的成就数。
+ *
+ * 归属规则：`snap[7] - snap[6]` 是「6 号那次记录之后到 7 号记录之间」的游玩量，
+ * 记到**区间的开始日**（6 号）而不是结束日——玩家 6 号玩的时长应该出现在 6 号那格。
+ * 最后一次记录之后的增量要等下一次同步才能算出来，所以最新一天不会立刻有数字。
+ *
+ * 时间范围要往前多带一天，否则月初第一天的增量（需要上月末那一行）算不出来；
+ * 算出来的区间开始日如果落在上个月，就归上个月，不进本月日历。
  */
 async function loadCalendar(db: D1Database, month: string) {
+  const [year, monthNumber] = month.split('-').map(Number)
+  const previousMonthEnd = new Date(Date.UTC(year!, monthNumber! - 1, 0)).toISOString().slice(0, 10)
   const [plays, unlocked] = await Promise.all([
-    db.prepare(`SELECT snapshot_date, steam_app_id, name, delta FROM (
-        SELECT snapshot_date, steam_app_id, name,
-          playtime_minutes - LAG(playtime_minutes) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS delta
-        FROM game_daily_snapshots WHERE snapshot_date LIKE ?
-      ) WHERE delta > 0 ORDER BY snapshot_date, delta DESC`).bind(`${month}-%`)
-      .all<{ snapshot_date: string; steam_app_id: number; name: string; delta: number }>(),
-    db.prepare(`SELECT snapshot_date, SUM(delta) AS total FROM (
-        SELECT snapshot_date, steam_app_id,
-          achievement_unlocked - LAG(achievement_unlocked) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS delta
+    db.prepare(`SELECT prev_date AS snapshot_date, steam_app_id, name, delta FROM (
+        SELECT steam_app_id, name,
+          playtime_minutes - LAG(playtime_minutes) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS delta,
+          LAG(snapshot_date) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS prev_date
         FROM game_daily_snapshots
-        WHERE snapshot_date LIKE ? AND achievement_status='ready' AND achievement_unlocked IS NOT NULL
-      ) WHERE delta > 0 GROUP BY snapshot_date`).bind(`${month}-%`)
+        WHERE snapshot_date LIKE ? OR snapshot_date = ?
+      ) WHERE delta > 0 AND prev_date LIKE ? ORDER BY prev_date, delta DESC`)
+      .bind(`${month}-%`, previousMonthEnd, `${month}-%`)
+      .all<{ snapshot_date: string; steam_app_id: number; name: string; delta: number }>(),
+    db.prepare(`SELECT prev_date AS snapshot_date, SUM(delta) AS total FROM (
+        SELECT steam_app_id,
+          achievement_unlocked - LAG(achievement_unlocked) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS delta,
+          LAG(snapshot_date) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS prev_date
+        FROM game_daily_snapshots
+        WHERE (snapshot_date LIKE ? OR snapshot_date = ?) AND achievement_status='ready' AND achievement_unlocked IS NOT NULL
+      ) WHERE delta > 0 AND prev_date LIKE ? GROUP BY prev_date`)
+      .bind(`${month}-%`, previousMonthEnd, `${month}-%`)
       .all<{ snapshot_date: string; total: number }>(),
   ])
 
