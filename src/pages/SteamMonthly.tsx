@@ -155,25 +155,63 @@ function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarD
   </section>
 }
 
+/** 和上个月比：只在两个月都是 ready 时渲染，缺一边就整块不出现。 */
+function MonthCompare({ current, previous }: { current: MonthlyReport; previous: MonthlyReport }) {
+  const playedCount = (report: MonthlyReport) =>
+    new Set(report.calendar.flatMap(entry => entry.games.map(game => game.appId))).size
+  const percent = (now: number | null, before: number | null) =>
+    now === null || before === null || before === 0 ? null : Math.round((now - before) / before * 100)
+  const signed = (value: number | null, suffix: string) =>
+    value === null ? '—' : `${value > 0 ? '+' : ''}${value}${suffix}`
+
+  const playtime = percent(current.totals.playtimeMinutes, previous.totals.playtimeMinutes)
+  const gamesDelta = playedCount(current) - playedCount(previous)
+  const achievementNow = current.achievements?.unlocked ?? null
+  const achievementBefore = previous.achievements?.unlocked ?? null
+  const achievementDelta = achievementNow === null || achievementBefore === null ? null : achievementNow - achievementBefore
+  const starNow = current.active[0]?.name
+  const starBefore = previous.active[0]?.name
+
+  return <section className="steam-monthly-compare">
+    <div className="steam-monthly-section-head"><span>VS LAST MONTH</span><h2>和上个月比</h2></div>
+    <dl>
+      <div><dt>游玩时长</dt><dd>{signed(playtime, '%')}</dd></div>
+      <div><dt>游玩游戏数</dt><dd>{signed(gamesDelta, ' 款')}</dd></div>
+      <div><dt>新增成就</dt><dd>{signed(achievementDelta, ' 个')}</dd></div>
+      <div className="is-notes"><dt>最常玩的</dt><dd>{starNow && starBefore && starNow !== starBefore ? `${starBefore} → ${starNow}` : starBefore ? '还是同一款' : '—'}</dd></div>
+    </dl>
+  </section>
+}
+
 export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNavigate: (path: string) => void }) {
   const latest = currentMonth()
   const [month, setMonth] = useState(latest)
   const [report, setReport] = useState<MonthlyReport | null>(null)
+  const [previous, setPrevious] = useState<MonthlyReport | null>(null)
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
 
   const load = useCallback(async (target: string) => {
     setLoadState('loading')
     try {
-      const response = await fetch(new URL(`monthly?month=${target}`, API_ROOT), {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-      })
+      // 同时拉上月：对比块只在两边都有可比数据时才出现，拉不到就当没有
+      const [response, previousResponse] = await Promise.all([
+        fetch(new URL(`monthly?month=${target}`, API_ROOT), {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        }),
+        fetch(new URL(`monthly?month=${shiftMonth(target, -1)}`, API_ROOT), {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        }).catch(() => null),
+      ])
       if (!response.ok) throw new Error(`status:${response.status}`)
       const payload = await response.json() as MonthlyReport
       setReport(payload)
+      setPrevious(previousResponse?.ok ? await previousResponse.json() as MonthlyReport : null)
       setLoadState('ready')
     } catch {
       setReport(null)
+      setPrevious(null)
       setLoadState('error')
     }
   }, [])
@@ -291,6 +329,8 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
           </div>)}
         </div>
       </section>}
+
+      {previous?.status === 'ready' && report.status === 'ready' && <MonthCompare current={report} previous={previous}/>}
 
       {report.notes.length > 0 && <ul className="steam-monthly-notes">
         {report.notes.map(note => <li key={note}>{note}</li>)}
