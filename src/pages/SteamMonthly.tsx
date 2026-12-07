@@ -105,8 +105,8 @@ function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarD
         const hint = played
           ? `${date} · ${played.name} · ${durationLabel(played.minutes ?? 0)}`
           : entry
-            ? `${date} · 缺少前一天采样，当天增量无法计算`
-            : `${date} · 没有采样`
+            ? `${date} · 缺少前一天的记录，当天增量无法计算`
+            : `${date} · 没有记录`
         return <div key={date}
           className={`steam-calendar__cell${played ? ' is-played' : ''}${entry ? ' is-clickable' : ''}${selected?.date === date ? ' is-selected' : ''}`}
           title={hint}
@@ -132,7 +132,7 @@ function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarD
       <div className="steam-calendar__detail-head">
         <div>
           <strong>{shortDate(selected.date)}</strong>
-          <span>{selected.appId ? '当天游玩记录' : '缺少前一天采样'}</span>
+          <span>{selected.appId ? '当天游玩记录' : '缺少前一天的记录'}</span>
         </div>
         <button type="button" onClick={() => setSelected(null)}>关闭</button>
       </div>
@@ -149,7 +149,7 @@ function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarD
           </li>)}
         </ul>
       </> : <p className="steam-calendar__detail-note">
-        这天没有可比较的前一次采样，没法把游玩时间落到具体哪一天。日历不会把它当成「0 游玩」。
+        这天没有前一天的记录可以比较，没法把游玩时间落到具体哪一天。日历不会把它当成「0 游玩」。
       </p>}
     </div>}
   </section>
@@ -218,8 +218,7 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
 
   useEffect(() => { void load(month) }, [month, load])
 
-  const peak = report?.daily.reduce((max, entry) => Math.max(max, entry.minutes), 0) ?? 0
-  // 月度主角：本月时长增长最多的那款，以及它占本月总时长的比例
+  // 月度主角：这段时间时长增长最多的那款，以及它占总量比例
   const star = report?.status === 'ready' ? report.active[0] : undefined
   const starShare = star && report?.totals.playtimeMinutes
     ? Math.round(star.minutes / report.totals.playtimeMinutes * 100)
@@ -231,7 +230,9 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
   })()
   const monthEnd = `${month}-${String(daysInMonth).padStart(2, '0')}`
   const fullMonth = report?.coverage?.start === `${month}-01` && report.coverage?.end === monthEnd
-  const periodLabel = fullMonth ? '本月' : '这段采样期内'
+  const periodLabel = fullMonth ? '本月' : '这段时间'
+  // 每日柱状图用「当天新增」而不是累计总量，否则两天几乎一样高
+  const dailyPeak = report?.calendar.reduce((max, entry) => Math.max(max, entry.totalMinutes), 0) ?? 0
 
   return <main className="steam-monthly-page">
     <SteamFilmNav active="monthly" onHome={onHome} onNavigate={onNavigate}/>
@@ -240,8 +241,8 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
       <div className="steam-monthly-kicker"><CalendarDays size={13}/> BAKA AWARD — MONTHLY REEL</div>
       <h1>{monthLabel(month)}</h1>
       <p>{report?.coverage
-        ? `覆盖 ${shortDate(report.coverage.start)} – ${shortDate(report.coverage.end)} · ${report.coverage.sampledDays} 天采样`
-        : '从每天第一次完整同步里取一个采样点，只统计实际观测到的范围'}</p>
+        ? `${shortDate(report.coverage.start)} – ${shortDate(report.coverage.end)}`
+        : '按天记录游玩时长，只统计实际记录到的范围'}</p>
       <div className="steam-monthly-switch">
         <button type="button" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="上一个月"><ArrowLeft size={15}/></button>
         <span>{monthLabel(month)}</span>
@@ -251,20 +252,20 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
 
     {loadState === 'error' && <div className="steam-monthly-message" role="status"><AlertCircle size={16}/><p>暂时读不到月报数据</p><button type="button" onClick={() => void load(month)}><RotateCw size={12}/> 重试</button></div>}
 
-    {loadState === 'loading' && <div className="steam-monthly-message" role="status"><p>正在读取这个月的采样…</p></div>}
+    {loadState === 'loading' && <div className="steam-monthly-message" role="status"><p>正在读取这个月的记录…</p></div>}
 
     {loadState === 'ready' && report && report.status === 'empty' && <div className="steam-monthly-message" role="status">
-      <AlertCircle size={16}/><p>这个月还没有任何采样</p><small>每日采样从部署了月报能力的第一次同步开始积累</small>
+      <AlertCircle size={16}/><p>这个月还没有记录</p><small>从有了月报功能那天起，每天会自动记下一次</small>
     </div>}
 
     {loadState === 'ready' && report && report.status === 'insufficient' && <div className="steam-monthly-message" role="status">
-      <AlertCircle size={16}/><p>采样天数不足，还不足以计算月度增量</p>
+      <AlertCircle size={16}/><p>记录还太少，暂时算不出这一个月的变化</p>
       <small>{report.notes.join(' · ')}</small>
     </div>}
 
     {loadState === 'ready' && report && report.status === 'ready' && <>
       {star && starShare !== null && <section className="steam-monthly-star">
-        <img className="steam-monthly-star__bg" src={coverUrl(star.appId)} alt="" aria-hidden="true" loading="eager"/>
+        <img className="steam-monthly-star__cover" src={coverUrl(star.appId)} alt={star.name} loading="eager"/>
         <div className="steam-monthly-star__body">
           <span className="steam-monthly-kicker">GAME OF THE MONTH</span>
           <h2>{star.name}</h2>
@@ -277,22 +278,22 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
         <article>
           <div><Clock3 size={15}/><span>{fullMonth ? '本月游玩' : `${shortDate(report.coverage!.start)} – ${shortDate(report.coverage!.end)} 游玩`}</span></div>
           <strong>{report.totals.playtimeMinutes === null ? '—' : durationLabel(report.totals.playtimeMinutes)}</strong>
-          <small>基于 {report.totals.comparedGames} 款游戏两端采样的差值</small>
+          <small>{report.totals.comparedGames} 款游戏的累计时长变化</small>
         </article>
         <article>
           <div><CalendarDays size={15}/><span>活跃天数</span></div>
           <strong>{report.activeDays} 天</strong>
-          <small>累计时长出现增长且有采样的日期</small>
+          <small>有记录、而且时长涨了的日期</small>
         </article>
         <article>
           <div><Trophy size={15}/><span>新增成就</span></div>
           <strong>{report.achievements?.unlocked === null || !report.achievements ? '—' : `+${report.achievements.unlocked}`}</strong>
-          <small>{report.achievements ? `${report.achievements.comparedGames} 款两端成就数据可用` : '两周端点都拿到成就数据才有结果'}</small>
+          <small>{report.achievements ? `${report.achievements.comparedGames} 款游戏的成就数据完整` : '两款游戏的成就数据都完整才有结果'}</small>
         </article>
         <article>
           <div><span className="steam-monthly-dot"/><span>库变化</span></div>
           <strong>{report.totals.addedGames} / {report.totals.removedGames}</strong>
-          <small>月末相对月初的新增 / 移出</small>
+          <small>月初到月末的新增 / 移出</small>
         </article>
       </section>
 
@@ -320,11 +321,12 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
         </ul>
       </section>}
 
-      {report.daily.length > 1 && <section className="steam-monthly-daily">
-        <div className="steam-monthly-section-head"><span>DAILY TOTAL</span><h2>每日累计</h2></div>
+      {report.calendar.length > 1 && <section className="steam-monthly-daily">
+        <div className="steam-monthly-section-head"><span>DAILY PLAY</span><h2>每天的游玩时间</h2></div>
         <div className="steam-monthly-daily__bars">
-          {report.daily.map(entry => <div key={entry.date} className="steam-monthly-daily__bar" title={`${entry.date} · ${durationLabel(entry.minutes)}`}>
-            <i style={{ height: `${peak ? Math.max(3, Math.round(entry.minutes / peak * 84)) : 3}px` }}/>
+          {report.calendar.map(entry => <div key={entry.date} className="steam-monthly-daily__bar"
+            title={`${entry.date} · ${entry.totalMinutes > 0 ? durationLabel(entry.totalMinutes) : '没有游玩记录'}`}>
+            <i style={{ height: `${dailyPeak ? Math.max(3, Math.round(entry.totalMinutes / dailyPeak * 84)) : 3}px` }}/>
             <span>{shortDate(entry.date)}</span>
           </div>)}
         </div>
@@ -339,7 +341,7 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
 
     <section className="steam-monthly-source">
       <span>DATA / METHOD</span>
-      <p>数据来自 Cloudflare D1 的每日采样：每天第一次完整同步后记录一次累计时长。本月时长只比较月初与月末两端采样，不使用滚动两周数据反推；中途加入或移出的游戏、累计时长倒退的记录都会被排除在排名之外，缺失的日子不会补零</p>
+      <p>每天自动记录一次累计游玩时长。这里的数字是月初和月末两次记录之间的差值，不用 Steam 的两周滚动数据来推算；月初月末之间有游戏加入或移出的，不计入时长排名；记录缺失的日子不会补零</p>
     </section>
 
     <footer className="first-play-footer"><a href="/" onClick={event => { event.preventDefault(); onHome() }}><ArrowLeft size={13}/>回到 BAKA AWARD 年度档案</a><span>ONE MONTH AT A TIME</span></footer>

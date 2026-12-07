@@ -109,7 +109,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
       calendar,
       milestones: [],
       activeDays: 0,
-      notes: ['本月没有任何每日采样'],
+      notes: ['这个月还没有记录'],
     }
   }
 
@@ -128,7 +128,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
       calendar,
       milestones: [],
       activeDays: 0,
-      notes: ['需要月初与月末两端采样才能计算增量，本月覆盖不足'],
+      notes: ['记录还太少，暂时算不出这一个月的变化'],
     }
   }
 
@@ -192,9 +192,9 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
   if (hunter) milestones.push({ kind: 'achievement', appId: hunter.appId, name: hunter.name, detail: `本月新解锁 ${hunter.gained} 个成就` })
 
   const playtimeMinutes = sumMinutes(input.last.games) - sumMinutes(input.first.games)
-  if (addedGames || removedGames) notes.push('月末相对月初有游戏新增或移出，这部分不计入时长排名')
+  if (addedGames || removedGames) notes.push('月初到月末有游戏新增或移出，这部分不计入时长排名')
   if (regressions) notes.push(`${regressions} 款游戏的累计时长出现倒退，已跳过`)
-  if (daily.length < 2) notes.push('采样天数不足，趋势仅供参考')
+  if (daily.length < 2) notes.push('记录天数太少，趋势仅供参考')
 
   // 活跃天数：相邻采样之间总时长增加的次数（首日有时长也算一天）
   let activeDays = daily[0]!.minutes > 0 ? 1 : 0
