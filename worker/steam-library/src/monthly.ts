@@ -31,12 +31,30 @@ export interface MonthlyInput {
   calendar?: CalendarDay[]
 }
 
-/** 日历格子：这一天玩得最多的游戏，以及它当天的时长增量。 */
+/** 日历里的一款游戏：当天相对上一个采样日增长了多少分钟。 */
+export interface CalendarGame {
+  appId: number
+  name: string
+  minutes: number
+}
+
+/**
+ * 日历格子：这一天玩得最多的游戏，以及点开后的当天详情。
+ *
+ * `appId` 为 null 表示这一天有采样但算不出增量（缺前一天基准），
+ * 和「没有采样」是两回事，页面上要分开表达。
+ */
 export interface CalendarDay {
   date: string
   appId: number | null
   name: string | null
   minutes: number | null
+  /** 当天累计增长的分钟数（所有游戏之和） */
+  totalMinutes: number
+  /** 当天有时长增长的游戏，按时长降序 */
+  games: CalendarGame[]
+  /** 当天新增的成就数；两端任意一端不是 ready 时为 null（未知，不是 0） */
+  achievements: number | null
 }
 
 export interface MonthlyReport {

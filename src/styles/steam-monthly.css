@@ -63,6 +63,24 @@
 .steam-calendar__rest { opacity: .45; object-fit: contain !important; padding: 12% !important; }
 .steam-calendar__day { position: absolute; z-index: 1; top: 3px; left: 4px; color: #f2ecdf; font: 8px ui-monospace, Consolas, monospace; text-shadow: 0 1px 3px #000c; }
 .steam-calendar__cell.is-played .steam-calendar__day { background: #0d0f12a8; padding: 1px 3px; border-radius: 2px; }
+.steam-calendar__cell.is-clickable { cursor: pointer; }
+.steam-calendar__cell.is-clickable:hover { border-color: #c5aa7a66; }
+.steam-calendar__cell.is-clickable:focus-visible { outline: 1px solid #c9a06a; outline-offset: -1px; }
+.steam-calendar__cell.is-selected { box-shadow: inset 0 0 0 1px #c9a06a; }
+
+.steam-calendar__detail { display: grid; gap: 12px; margin-top: 9px; padding: 15px 17px; border: 1px solid #e2d3b82b; background: linear-gradient(160deg, #1a1c22, #14161a); }
+.steam-calendar__detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.steam-calendar__detail-head strong { color: #efe7da; font: 400 16px Georgia, "Noto Serif SC", serif; }
+.steam-calendar__detail-head span { margin-left: 10px; color: #8b8b93; font-size: 11px; }
+.steam-calendar__detail-head button { padding: 4px 10px; border: 1px solid #e2d3b826; background: #191b20; color: #b8b2a6; font-size: 10px; cursor: pointer; }
+.steam-calendar__detail-head button:hover { border-color: #c5aa7a70; color: #f0e6d5; }
+.steam-calendar__detail-meta { display: flex; flex-wrap: wrap; gap: 16px; color: #cfc6b6; font: 11px ui-monospace, Consolas, monospace; }
+.steam-calendar__detail-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.steam-calendar__detail-list li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.steam-calendar__detail-list img { width: 48px; height: 23px; object-fit: cover; border-radius: 2px; background: #0d0f12; }
+.steam-calendar__detail-list span { overflow: hidden; color: #ded5c6; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.steam-calendar__detail-list em { color: #a99f8e; font: 10px ui-monospace, Consolas, monospace; font-style: normal; }
+.steam-calendar__detail-note { margin: 0; color: #8b8b93; font-size: 11px; line-height: 1.7; }
 
 /* 月度主角：本月时长增长最多的那款 */
 .steam-monthly-star { position: relative; margin: 4px 0 10px; min-height: 232px; overflow: hidden; border: 1px solid #e2d3b826; background: #14161a; }

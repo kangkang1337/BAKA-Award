@@ -112,8 +112,19 @@ test('achievements are only compared when both sides are ready', () => {
 
 test('calendar entries survive every report state', () => {
   const calendar = [
-    { date: '2026-12-06', appId: null, name: null, minutes: null },
-    { date: '2026-12-07', appId: 730, name: 'Counter-Strike 2', minutes: 42 },
+    { date: '2026-12-06', appId: null, name: null, minutes: null, totalMinutes: 0, games: [], achievements: null },
+    {
+      date: '2026-12-07',
+      appId: 730,
+      name: 'Counter-Strike 2',
+      minutes: 42,
+      totalMinutes: 55,
+      games: [
+        { appId: 730, name: 'Counter-Strike 2', minutes: 42 },
+        { appId: 620, name: 'Portal 2', minutes: 13 },
+      ],
+      achievements: 3,
+    },
   ]
   // 只有一天采样：仍然要把日历带出来，页面才能画出「这天在休息」
   const single = buildMonthlyReport({

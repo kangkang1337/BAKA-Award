@@ -6,7 +6,15 @@ import '../styles/steam-monthly.css'
 
 interface DailyTotal { date: string; minutes: number; games: number }
 
-interface CalendarDay { date: string; appId: number | null; name: string | null; minutes: number | null }
+interface CalendarDay {
+  date: string
+  appId: number | null
+  name: string | null
+  minutes: number | null
+  totalMinutes: number
+  games: { appId: number; name: string; minutes: number }[]
+  achievements: number | null
+}
 
 interface MonthlyReport {
   month: string
@@ -69,6 +77,7 @@ function durationLabel(minutes: number) {
  */
 function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarDay[] }) {
   const [year, monthNumber] = month.split('-').map(Number)
+  const [selected, setSelected] = useState<CalendarDay | null>(null)
   const byDate = new Map(calendar.map(entry => [entry.date, entry]))
   // 周一作为第一列
   const offset = (new Date(Date.UTC(year!, monthNumber! - 1, 1)).getUTCDay() + 6) % 7
@@ -77,6 +86,9 @@ function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarD
   const cells: (number | null)[] = []
   for (let index = 0; index < offset; index += 1) cells.push(null)
   for (let day = 1; day <= total; day += 1) cells.push(day)
+
+  const pick = (entry: CalendarDay) =>
+    setSelected(current => (current?.date === entry.date ? null : entry))
 
   return <section className="steam-monthly-calendar">
     <div className="steam-monthly-section-head"><span>PLAY CALENDAR</span><h2>这个月的每一天</h2></div>
@@ -94,8 +106,17 @@ function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarD
           : entry
             ? `${date} · 缺少前一天采样，当天增量无法计算`
             : `${date} · 没有采样`
-        return <div key={date} className={`steam-calendar__cell${played ? ' is-played' : ''}`} title={hint}
-          style={played ? ({ '--cover-image': `url("${coverUrl(played.appId!)}")` } as CSSProperties) : undefined}>
+        return <div key={date}
+          className={`steam-calendar__cell${played ? ' is-played' : ''}${entry ? ' is-clickable' : ''}${selected?.date === date ? ' is-selected' : ''}`}
+          title={hint}
+          style={played ? ({ '--cover-image': `url("${coverUrl(played.appId!)}")` } as CSSProperties) : undefined}
+          role={entry ? 'button' : undefined}
+          tabIndex={entry ? 0 : undefined}
+          aria-pressed={entry ? selected?.date === date : undefined}
+          onClick={entry ? () => pick(entry) : undefined}
+          onKeyDown={entry ? event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(entry) }
+          } : undefined}>
           {played
             ? <img src={coverUrl(played.appId!)} alt={played.name ?? '当日最常玩'} loading="lazy" decoding="async"/>
             : entry
@@ -105,6 +126,31 @@ function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarD
         </div>
       })}
     </div>
+
+    {selected && <div className="steam-calendar__detail">
+      <div className="steam-calendar__detail-head">
+        <div>
+          <strong>{shortDate(selected.date)}</strong>
+          <span>{selected.appId ? '当天游玩记录' : '缺少前一天采样'}</span>
+        </div>
+        <button type="button" onClick={() => setSelected(null)}>关闭</button>
+      </div>
+      {selected.appId ? <>
+        <div className="steam-calendar__detail-meta">
+          <span>当天 {durationLabel(selected.totalMinutes)}</span>
+          <span>{selected.achievements === null ? '成就变化未知' : `新增成就 ${selected.achievements}`}</span>
+        </div>
+        <ul className="steam-calendar__detail-list">
+          {selected.games.map(game => <li key={game.appId}>
+            <img src={coverUrl(game.appId)} alt="" loading="lazy" decoding="async"/>
+            <span>{game.name}</span>
+            <em>{durationLabel(game.minutes)}</em>
+          </li>)}
+        </ul>
+      </> : <p className="steam-calendar__detail-note">
+        这天没有可比较的前一次采样，没法把游玩时间落到具体哪一天。日历不会把它当成「0 游玩」。
+      </p>}
+    </div>}
   </section>
 }
 

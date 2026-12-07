@@ -300,28 +300,35 @@ function currentMonth() {
 }
 
 /**
- * 每天玩得最多的那款：用窗口函数算出每款游戏相邻两个采样日之间的时长增量，
- * 再按日期取最大的一个。没有前一天采样（月初第一天）的游戏算不出增量，直接不出现。
+ * 每个采样日的详情：当天各款游戏的时长增量（窗口函数在前后的采样日之间做差），
+ * 以及当天新增的成就数。没有前一天采样的日期自然没有增量，日历上标成「未知」，
+ * 不会当成零游玩。
  */
 async function loadCalendar(db: D1Database, month: string) {
-  const result = await db.prepare(`SELECT snapshot_date, steam_app_id, name, delta FROM (
-      SELECT snapshot_date, steam_app_id, name,
-        playtime_minutes - LAG(playtime_minutes) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS delta
-      FROM game_daily_snapshots WHERE snapshot_date LIKE ?
-    ) WHERE delta > 0 ORDER BY snapshot_date, delta DESC`).bind(`${month}-%`)
-    .all<{ snapshot_date: string; steam_app_id: number; name: string; delta: number }>()
+  const [plays, unlocked] = await Promise.all([
+    db.prepare(`SELECT snapshot_date, steam_app_id, name, delta FROM (
+        SELECT snapshot_date, steam_app_id, name,
+          playtime_minutes - LAG(playtime_minutes) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS delta
+        FROM game_daily_snapshots WHERE snapshot_date LIKE ?
+      ) WHERE delta > 0 ORDER BY snapshot_date, delta DESC`).bind(`${month}-%`)
+      .all<{ snapshot_date: string; steam_app_id: number; name: string; delta: number }>(),
+    db.prepare(`SELECT snapshot_date, SUM(delta) AS total FROM (
+        SELECT snapshot_date, steam_app_id,
+          achievement_unlocked - LAG(achievement_unlocked) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS delta
+        FROM game_daily_snapshots
+        WHERE snapshot_date LIKE ? AND achievement_status='ready' AND achievement_unlocked IS NOT NULL
+      ) WHERE delta > 0 GROUP BY snapshot_date`).bind(`${month}-%`)
+      .all<{ snapshot_date: string; total: number }>(),
+  ])
 
-  const best = new Map<string, { appId: number; name: string; minutes: number }>()
-  for (const row of result.results ?? []) {
-    // 按日期 + 增量降序排过，每天第一条就是当天玩得最多的
-    if (best.has(row.snapshot_date)) continue
-    best.set(row.snapshot_date, {
-      appId: Number(row.steam_app_id),
-      name: String(row.name),
-      minutes: Number(row.delta),
-    })
+  const byDate = new Map<string, { appId: number; name: string; minutes: number }[]>()
+  for (const row of plays.results ?? []) {
+    const list = byDate.get(row.snapshot_date) ?? []
+    list.push({ appId: Number(row.steam_app_id), name: String(row.name), minutes: Number(row.delta) })
+    byDate.set(row.snapshot_date, list)
   }
-  return best
+  const achievements = new Map((unlocked.results ?? []).map(row => [row.snapshot_date, Number(row.total)]))
+  return { byDate, achievements }
 }
 
 /**
@@ -353,13 +360,22 @@ async function monthlyResponse(db: D1Database, month: string) {
 
   const firstDate = daily[0]!.date
   const lastDate = daily[daily.length - 1]!.date
-  const [first, last, calendarBest] = await Promise.all([
+  const [first, last, calendarData] = await Promise.all([
     loadGames(firstDate), loadGames(lastDate), loadCalendar(db, month),
   ])
-  // 每个采样日一格；有游戏数据的带 appId，没有的留空让前端画「这天在休息」
+  // 每个采样日一格：有增量就带上当天冠军，没有就留空让前端画「这天在休息」
   const calendar = daily.map(entry => {
-    const hit = calendarBest.get(entry.date)
-    return { date: entry.date, appId: hit?.appId ?? null, name: hit?.name ?? null, minutes: hit?.minutes ?? null }
+    const games = calendarData.byDate.get(entry.date) ?? []
+    const top = games[0]
+    return {
+      date: entry.date,
+      appId: top?.appId ?? null,
+      name: top?.name ?? null,
+      minutes: top?.minutes ?? null,
+      totalMinutes: games.reduce((sum, game) => sum + game.minutes, 0),
+      games: games.slice(0, 10),
+      achievements: calendarData.achievements.get(entry.date) ?? null,
+    }
   })
   return buildMonthlyReport({
     month, daily, calendar,
