@@ -139,6 +139,14 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
   const starShare = star && report?.totals.playtimeMinutes
     ? Math.round(star.minutes / report.totals.playtimeMinutes * 100)
     : null
+  // 只有覆盖了整月（1 号到月末）才敢说「本月」，否则说「这段期间」
+  const daysInMonth = (() => {
+    const [year, monthNumber] = month.split('-').map(Number)
+    return new Date(Date.UTC(year!, monthNumber!, 0)).getUTCDate()
+  })()
+  const monthEnd = `${month}-${String(daysInMonth).padStart(2, '0')}`
+  const fullMonth = report?.coverage?.start === `${month}-01` && report.coverage?.end === monthEnd
+  const periodLabel = fullMonth ? '本月' : '这段采样期内'
 
   return <main className="steam-monthly-page">
     <SteamFilmNav active="monthly" onHome={onHome} onNavigate={onNavigate}/>
@@ -175,14 +183,14 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
         <div className="steam-monthly-star__body">
           <span className="steam-monthly-kicker">GAME OF THE MONTH</span>
           <h2>{star.name}</h2>
-          <p>{durationLabel(star.minutes)}<i>·</i>占本月游玩时间的 {starShare}%</p>
-          <small>本月最常陪伴你的游戏</small>
+          <p>{durationLabel(star.minutes)}<i>·</i>占{periodLabel}游玩时间的 {starShare}%</p>
+          <small>{periodLabel}最常陪伴你的游戏</small>
         </div>
       </section>}
 
-      <section className="steam-monthly-stats" aria-label="本月概览">
+      <section className="steam-monthly-stats" aria-label={fullMonth ? '本月概览' : '这段期间概览'}>
         <article>
-          <div><Clock3 size={15}/><span>本月游玩</span></div>
+          <div><Clock3 size={15}/><span>{fullMonth ? '本月游玩' : `${shortDate(report.coverage!.start)} – ${shortDate(report.coverage!.end)} 游玩`}</span></div>
           <strong>{report.totals.playtimeMinutes === null ? '—' : durationLabel(report.totals.playtimeMinutes)}</strong>
           <small>基于 {report.totals.comparedGames} 款游戏两端采样的差值</small>
         </article>
@@ -204,7 +212,7 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
       </section>
 
       {report.active.length > 0 && <section className="steam-monthly-rank">
-        <div className="steam-monthly-section-head"><span>TOP PLAYED</span><h2>本月玩得最多</h2></div>
+        <div className="steam-monthly-section-head"><span>TOP PLAYED</span><h2>{periodLabel}玩得最多</h2></div>
         <ol>
           {report.active.map((game, index) => <li key={game.appId}>
             <span className="steam-monthly-rank__index">{String(index + 1).padStart(2, '0')}</span>
