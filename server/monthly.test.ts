@@ -109,3 +109,24 @@ test('achievements are only compared when both sides are ready', () => {
   assert.equal(report.achievements?.comparedGames, 1)
   assert.equal(report.achievements?.unlocked, 6)
 })
+
+test('calendar entries survive every report state', () => {
+  const calendar = [
+    { date: '2026-12-06', appId: null, name: null, minutes: null },
+    { date: '2026-12-07', appId: 730, name: 'Counter-Strike 2', minutes: 42 },
+  ]
+  // 只有一天采样：仍然要把日历带出来，页面才能画出「这天在休息」
+  const single = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 100, 1)],
+    first: { date: '2026-12-06', games: new Map([[1, game(1, 'A', 100)]]) },
+    last: { date: '2026-12-06', games: new Map([[1, game(1, 'A', 100)]]) },
+    calendar,
+  })
+  assert.equal(single.status, 'insufficient')
+  assert.deepEqual(single.calendar, calendar)
+
+  const empty = buildMonthlyReport({ month: '2026-12', daily: [], first: null, last: null, calendar })
+  assert.equal(empty.status, 'empty')
+  assert.deepEqual(empty.calendar, calendar)
+})

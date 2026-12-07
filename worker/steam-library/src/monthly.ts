@@ -27,6 +27,16 @@ export interface MonthlyInput {
   daily: DailyTotal[]
   first: { date: string; games: Map<number, GameSample> } | null
   last: { date: string; games: Map<number, GameSample> } | null
+  /** 每个采样日玩得最多的那款（Date 无游戏数据时 appId 为 null） */
+  calendar?: CalendarDay[]
+}
+
+/** 日历格子：这一天玩得最多的游戏，以及它当天的时长增量。 */
+export interface CalendarDay {
+  date: string
+  appId: number | null
+  name: string | null
+  minutes: number | null
 }
 
 export interface MonthlyReport {
@@ -43,6 +53,7 @@ export interface MonthlyReport {
   active: { appId: number; name: string; minutes: number }[]
   achievements: { unlocked: number | null; comparedGames: number } | null
   daily: DailyTotal[]
+  calendar: CalendarDay[]
   activeDays: number
   notes: string[]
 }
@@ -56,6 +67,7 @@ const sumMinutes = (games: Map<number, GameSample>) => {
 export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
   const notes: string[] = []
   const daily = [...input.daily].sort((left, right) => left.date.localeCompare(right.date))
+  const calendar = input.calendar ?? []
 
   if (!daily.length) {
     return {
@@ -66,6 +78,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
       active: [],
       achievements: null,
       daily: [],
+      calendar,
       activeDays: 0,
       notes: ['本月没有任何每日采样'],
     }
@@ -83,6 +96,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
       active: [],
       achievements: null,
       daily,
+      calendar,
       activeDays: 0,
       notes: ['需要月初与月末两端采样才能计算增量，本月覆盖不足'],
     }
@@ -142,6 +156,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
     active: gaps.slice(0, 5),
     achievements: achievementCompared > 0 ? { unlocked: unlockedDelta, comparedGames: achievementCompared } : null,
     daily,
+    calendar,
     activeDays,
     notes,
   }

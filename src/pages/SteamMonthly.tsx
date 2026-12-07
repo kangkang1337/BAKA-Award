@@ -5,6 +5,8 @@ import '../styles/steam-monthly.css'
 
 interface DailyTotal { date: string; minutes: number; games: number }
 
+interface CalendarDay { date: string; appId: number | null; name: string | null; minutes: number | null }
+
 interface MonthlyReport {
   month: string
   status: 'ready' | 'insufficient' | 'empty'
@@ -19,6 +21,7 @@ interface MonthlyReport {
   active: { appId: number; name: string; minutes: number }[]
   achievements: { unlocked: number | null; comparedGames: number } | null
   daily: DailyTotal[]
+  calendar: CalendarDay[]
   activeDays: number
   notes: string[]
 }
@@ -56,6 +59,50 @@ function durationLabel(minutes: number) {
   const rest = minutes % 60
   if (!hours) return `${rest.toLocaleString('zh-CN')} 分钟`
   return rest ? `${hours.toLocaleString('zh-CN')} 小时 ${rest} 分钟` : `${hours.toLocaleString('zh-CN')} 小时`
+}
+
+/**
+ * 这个月的每一天：有当日时长增量的格子用玩得最多的那款游戏的封面，
+ * 当天没有游玩记录的用休息图，没有采样的日子只留日期数字。
+ */
+function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarDay[] }) {
+  const [year, monthNumber] = month.split('-').map(Number)
+  const byDate = new Map(calendar.map(entry => [entry.date, entry]))
+  // 周一作为第一列
+  const offset = (new Date(Date.UTC(year!, monthNumber! - 1, 1)).getUTCDay() + 6) % 7
+  const total = new Date(Date.UTC(year!, monthNumber!, 0)).getUTCDate()
+
+  const cells: (number | null)[] = []
+  for (let index = 0; index < offset; index += 1) cells.push(null)
+  for (let day = 1; day <= total; day += 1) cells.push(day)
+
+  return <section className="steam-monthly-calendar">
+    <div className="steam-monthly-section-head"><span>PLAY CALENDAR</span><h2>这个月的每一天</h2></div>
+    <div className="steam-calendar__weekdays">
+      {['一', '二', '三', '四', '五', '六', '日'].map(label => <span key={label}>{label}</span>)}
+    </div>
+    <div className="steam-calendar__grid">
+      {cells.map((day, index) => {
+        if (day === null) return <div key={`blank-${index}`} className="steam-calendar__cell is-blank"/>
+        const date = `${month}-${String(day).padStart(2, '0')}`
+        const entry = byDate.get(date)
+        const played = entry?.appId ? entry : null
+        const hint = played
+          ? `${date} · ${played.name} · ${durationLabel(played.minutes ?? 0)}`
+          : entry
+            ? `${date} · 缺少前一天采样，当天增量无法计算`
+            : `${date} · 没有采样`
+        return <div key={date} className={`steam-calendar__cell${played ? ' is-played' : ''}`} title={hint}>
+          {played
+            ? <img src={new URL(`cover/${played.appId}`, API_ROOT).toString()} alt={played.name ?? '当日最常玩'} loading="lazy" decoding="async"/>
+            : entry
+              ? <img className="steam-calendar__rest" src={`${BASE_URL}images/branding/calendar-rest.png`} alt="这天没有游玩记录" loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none' }}/>
+              : null}
+          <span className="steam-calendar__day">{day}</span>
+        </div>
+      })}
+    </div>
+  </section>
 }
 
 export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNavigate: (path: string) => void }) {
@@ -154,11 +201,13 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
         <div className="steam-monthly-section-head"><span>DAILY TOTAL</span><h2>每日累计</h2></div>
         <div className="steam-monthly-daily__bars">
           {report.daily.map(entry => <div key={entry.date} className="steam-monthly-daily__bar" title={`${entry.date} · ${durationLabel(entry.minutes)}`}>
-            <i style={{ height: `${peak ? Math.max(6, Math.round(entry.minutes / peak * 100)) : 6}%` }}/>
+            <i style={{ height: `${peak ? Math.max(3, Math.round(entry.minutes / peak * 84)) : 3}px` }}/>
             <span>{shortDate(entry.date)}</span>
           </div>)}
         </div>
       </section>}
+
+      {report.calendar.length > 0 && <MonthCalendar month={month} calendar={report.calendar}/>}
 
       {report.notes.length > 0 && <ul className="steam-monthly-notes">
         {report.notes.map(note => <li key={note}>{note}</li>)}

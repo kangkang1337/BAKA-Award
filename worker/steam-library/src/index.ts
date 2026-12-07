@@ -300,6 +300,31 @@ function currentMonth() {
 }
 
 /**
+ * 每天玩得最多的那款：用窗口函数算出每款游戏相邻两个采样日之间的时长增量，
+ * 再按日期取最大的一个。没有前一天采样（月初第一天）的游戏算不出增量，直接不出现。
+ */
+async function loadCalendar(db: D1Database, month: string) {
+  const result = await db.prepare(`SELECT snapshot_date, steam_app_id, name, delta FROM (
+      SELECT snapshot_date, steam_app_id, name,
+        playtime_minutes - LAG(playtime_minutes) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS delta
+      FROM game_daily_snapshots WHERE snapshot_date LIKE ?
+    ) WHERE delta > 0 ORDER BY snapshot_date, delta DESC`).bind(`${month}-%`)
+    .all<{ snapshot_date: string; steam_app_id: number; name: string; delta: number }>()
+
+  const best = new Map<string, { appId: number; name: string; minutes: number }>()
+  for (const row of result.results ?? []) {
+    // 按日期 + 增量降序排过，每天第一条就是当天玩得最多的
+    if (best.has(row.snapshot_date)) continue
+    best.set(row.snapshot_date, {
+      appId: Number(row.steam_app_id),
+      name: String(row.name),
+      minutes: Number(row.delta),
+    })
+  }
+  return best
+}
+
+/**
  * 月报：只读两张每日采样表，聚合交给 buildMonthlyReport。
  * 页面上不做任何统计，也不从 playtime_2weeks 反推月度时长。
  */
@@ -328,9 +353,16 @@ async function monthlyResponse(db: D1Database, month: string) {
 
   const firstDate = daily[0]!.date
   const lastDate = daily[daily.length - 1]!.date
-  const [first, last] = await Promise.all([loadGames(firstDate), loadGames(lastDate)])
+  const [first, last, calendarBest] = await Promise.all([
+    loadGames(firstDate), loadGames(lastDate), loadCalendar(db, month),
+  ])
+  // 每个采样日一格；有游戏数据的带 appId，没有的留空让前端画「这天在休息」
+  const calendar = daily.map(entry => {
+    const hit = calendarBest.get(entry.date)
+    return { date: entry.date, appId: hit?.appId ?? null, name: hit?.name ?? null, minutes: hit?.minutes ?? null }
+  })
   return buildMonthlyReport({
-    month, daily,
+    month, daily, calendar,
     first: { date: firstDate, games: first },
     last: { date: lastDate, games: last },
   })
