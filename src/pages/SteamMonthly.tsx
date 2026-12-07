@@ -211,6 +211,8 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
         </article>
       </section>
 
+      {report.calendar.length > 0 && <MonthCalendar month={month} calendar={report.calendar}/>}
+
       {report.active.length > 0 && <section className="steam-monthly-rank">
         <div className="steam-monthly-section-head"><span>TOP PLAYED</span><h2>{periodLabel}玩得最多</h2></div>
         <ol>
@@ -232,8 +234,6 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
           </div>)}
         </div>
       </section>}
-
-      {report.calendar.length > 0 && <MonthCalendar month={month} calendar={report.calendar}/>}
 
       {report.notes.length > 0 && <ul className="steam-monthly-notes">
         {report.notes.map(note => <li key={note}>{note}</li>)}
