@@ -40,7 +40,7 @@
 .steam-monthly-daily__bar i { width: 100%; max-width: 16px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #b9a06f, #4b5563); }
 .steam-monthly-daily__bar span { color: #6f6f78; font: 7px ui-monospace, Consolas, monospace; writing-mode: vertical-rl; }
 
-.steam-monthly-notes { display: grid; gap: 5px; margin: 22px 0 0; padding: 0 0 0 18px; color: #8b8b93; font-size: 11px; line-height: 1.75; }
+.steam-monthly-notes { display: grid; gap: 5px; margin: 22px auto 0; padding: 0 0 0 18px; color: #8b8b93; font-size: 11px; line-height: 1.75; }
 
 .steam-monthly-calendar { margin-top: 6px; }
 .steam-calendar__weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding: 0 5px 6px; }
@@ -82,9 +82,10 @@
 .steam-calendar__detail-list em { color: #a99f8e; font: 10px ui-monospace, Consolas, monospace; font-style: normal; }
 .steam-calendar__detail-note { margin: 0; color: #8b8b93; font-size: 11px; line-height: 1.7; }
 
-/* 月度主角：头图完整显示在上，文字在下，宽幅图不再被裁成一条 */
-.steam-monthly-star { display: grid; margin: 4px 0 10px; overflow: hidden; border: 1px solid #e2d3b826; background: #0f1114; }
-.steam-monthly-star__cover { display: block; width: 100%; height: clamp(170px, 24vw, 300px); object-fit: contain; background: #0b0d10; }
+/* 月度主角：头图按自身比例铺满，不留黑边也不裁切。
+   注意用 margin 简写会把页面容器的 margin:auto 覆盖掉，这一块就会左对齐「歪出去」 */
+.steam-monthly-star { display: grid; margin: 4px auto 10px; overflow: hidden; border: 1px solid #e2d3b826; background: #0f1114; }
+.steam-monthly-star__cover { display: block; width: 100%; height: auto; aspect-ratio: 460 / 215; object-fit: cover; background: #0b0d10; }
 .steam-monthly-star__body { display: grid; gap: 6px; padding: 18px 22px 22px; background: linear-gradient(180deg, #171920, #101217); }
 .steam-monthly-star__body h2 { margin: 0; font: 400 clamp(22px, 3vw, 32px)/1.18 Georgia, "Noto Serif SC", serif; color: #fbf4e6; }
 .steam-monthly-star__body p { margin: 0; color: #d8cebb; font: 12px ui-monospace, Consolas, monospace; letter-spacing: .02em; }
