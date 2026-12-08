@@ -398,6 +398,34 @@ async function monthlyResponse(db: D1Database, month: string) {
   })
 }
 
+/** Workers 运行时提供 caches.default，但类型声明里只有 CacheStorage 的标准方法。 */
+interface RuntimeCache {
+  match(request: Request): Promise<Response | null>
+  put(request: Request, response: Response): Promise<void>
+}
+
+/**
+ * 月报是全站最重的读取：日历要给每天算「当天冠军」，窗口函数会把整月 × 全库
+ * （30 × 约 490 ≈ 1.5 万行）扫一遍。用 Cache API 挡 5 分钟，
+ * 同一月份的重复访问就只剩一次 D1 读取。
+ */
+async function monthlyCached(db: D1Database, month: string) {
+  const cache = (caches as unknown as { default: RuntimeCache }).default
+  const key = new Request(`https://baka-award.internal/monthly/${month}`)
+  const hit = await cache.match(key)
+  if (hit) return hit
+
+  const body = JSON.stringify(await monthlyResponse(db, month))
+  const response = new Response(body, {
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+    },
+  })
+  await cache.put(key, response.clone())
+  return response
+}
+
 async function route(request: Request, env: Env) {
   const url = new URL(request.url)
   const path = url.pathname.replace(/\/+$/, '') || '/'
@@ -411,7 +439,7 @@ async function route(request: Request, env: Env) {
   if (request.method === 'GET' && path === '/v1/monthly') {
     const requested = url.searchParams.get('month') ?? currentMonth()
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(requested)) throw new HttpError(400, 'invalid_month')
-    return json(await monthlyResponse(env.DB, requested))
+    return monthlyCached(env.DB, requested)
   }
   if (request.method === 'GET' && path === '/v1/diagnose') {
     // 生产环境不暴露：需要时用 wrangler dev（ENVIRONMENT=development）在本地跑
