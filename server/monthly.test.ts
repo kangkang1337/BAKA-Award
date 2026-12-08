@@ -149,6 +149,26 @@ test('no milestones when nothing notable happened', () => {
   assert.deepEqual(report.milestones, [])
 })
 
+test('acquired lists new arrivals and played lists everything with a gain', () => {
+  const first = new Map([[1, game(1, 'Old Timer', 100)]])
+  const last = new Map([
+    [1, game(1, 'Old Timer', 160)],
+    [9, game(9, 'Brand New', 40)],
+  ])
+  const report = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 100, 1), day('2026-12-31', 200, 2)],
+    calendar: [
+      { date: '2026-12-06', appId: 1, name: 'Old Timer', minutes: 60, totalMinutes: 60, games: [{ appId: 1, name: 'Old Timer', minutes: 60 }], achievements: null },
+      { date: '2026-12-07', appId: 9, name: 'Brand New', minutes: 40, totalMinutes: 40, games: [{ appId: 9, name: 'Brand New', minutes: 40 }], achievements: null },
+    ],
+    first: { date: '2026-12-06', games: first },
+    last: { date: '2026-12-31', games: last },
+  })
+  assert.deepEqual(report.acquired.map((item) => item.appId), [9], '只有月末新出现的那款算入手')
+  assert.deepEqual(report.played.map((item) => `${item.appId}:${item.minutes}`), ['1:60', '9:40'], '按累计时长降序')
+})
+
 test('calendar entries survive every report state', () => {
   const calendar = [
     { date: '2026-12-06', appId: null, name: null, minutes: null, totalMinutes: 0, games: [], achievements: null },

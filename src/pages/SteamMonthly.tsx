@@ -32,6 +32,8 @@ interface MonthlyReport {
   daily: DailyTotal[]
   calendar: CalendarDay[]
   milestones: { kind: 'new-game' | 'perfect' | 'achievement'; appId: number; name: string; detail: string }[]
+  acquired: { appId: number; name: string }[]
+  played: { appId: number; name: string; minutes: number }[]
   activeDays: number
   notes: string[]
 }
@@ -309,6 +311,28 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
             <span className="steam-monthly-rank__value">{durationLabel(game.minutes)}</span>
           </li>)}
         </ol>
+      </section>}
+
+      {report.played.length > 0 && <section className="steam-monthly-collection">
+        <div className="steam-monthly-section-head"><span>PLAYED</span><h2>{periodLabel}玩过的游戏</h2></div>
+        <ul className="steam-monthly-collection__grid">
+          {report.played.map(game => <li key={game.appId}>
+            <img src={coverUrl(game.appId)} alt="" loading="lazy" decoding="async"/>
+            <span>{game.name}</span>
+            <em>{durationLabel(game.minutes)}</em>
+          </li>)}
+        </ul>
+      </section>}
+
+      {report.acquired.length > 0 && <section className="steam-monthly-collection">
+        <div className="steam-monthly-section-head"><span>NEW IN LIBRARY</span><h2>{periodLabel}入手的游戏</h2></div>
+        <ul className="steam-monthly-collection__grid">
+          {report.acquired.map(game => <li key={game.appId}>
+            <img src={coverUrl(game.appId)} alt="" loading="lazy" decoding="async"/>
+            <span>{game.name}</span>
+            <em>新入手</em>
+          </li>)}
+        </ul>
       </section>}
 
       {report.milestones.length > 0 && <section className="steam-monthly-milestones">

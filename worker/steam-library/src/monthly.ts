@@ -66,6 +66,13 @@ export interface Milestone {
   detail: string
 }
 
+/** 一款游戏在某个区间里的合计（游戏名 + 时长）。 */
+export interface GameSlice {
+  appId: number
+  name: string
+  minutes: number
+}
+
 export interface MonthlyReport {
   month: string
   status: 'ready' | 'insufficient' | 'empty'
@@ -82,6 +89,10 @@ export interface MonthlyReport {
   daily: DailyTotal[]
   calendar: CalendarDay[]
   milestones: Milestone[]
+  /** 月末有、月初没有的游戏（入手） */
+  acquired: { appId: number; name: string }[]
+  /** 这段时间里有时长增长的每款游戏，按时长降序 */
+  played: GameSlice[]
   activeDays: number
   notes: string[]
 }
@@ -108,6 +119,8 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
       daily: [],
       calendar,
       milestones: [],
+      acquired: [],
+      played: [],
       activeDays: 0,
       notes: ['这个月还没有记录'],
     }
@@ -127,6 +140,8 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
       daily,
       calendar,
       milestones: [],
+      acquired: [],
+      played: [],
       activeDays: 0,
       notes: ['记录还太少，暂时算不出这一个月的变化'],
     }
@@ -191,6 +206,18 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
   }
   if (hunter) milestones.push({ kind: 'achievement', appId: hunter.appId, name: hunter.name, detail: `本月新解锁 ${hunter.gained} 个成就` })
 
+  // 这段时间里玩过的每一款：从日历按 AppID 汇总，比只取 Top 5 更完整
+  const playedMap = new Map<number, GameSlice>()
+  for (const day of calendar) {
+    for (const game of day.games) {
+      const entry = playedMap.get(game.appId) ?? { appId: game.appId, name: game.name, minutes: 0 }
+      entry.minutes += game.minutes
+      playedMap.set(game.appId, entry)
+    }
+  }
+  const played = [...playedMap.values()].sort((left, right) => right.minutes - left.minutes)
+  const acquired = newcomers
+
   const playtimeMinutes = sumMinutes(input.last.games) - sumMinutes(input.first.games)
   if (addedGames || removedGames) notes.push('月初到月末有游戏新增或移出，这部分不计入时长排名')
   if (regressions) notes.push(`${regressions} 款游戏的累计时长出现倒退，已跳过`)
@@ -220,6 +247,8 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
     daily,
     calendar,
     milestones,
+    acquired,
+    played,
     activeDays,
     notes,
   }
