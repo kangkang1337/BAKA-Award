@@ -344,6 +344,26 @@ async function loadCalendar(db: D1Database, month: string) {
   return { byDate, achievements }
 }
 
+/** 当前发布的库（不是最后一次采样的快照），用来让刚入库的游戏立刻出现在月报里。 */
+async function loadCurrentGames(db: D1Database) {
+  const result = await db.prepare(`SELECT steam_app_id, name, playtime_minutes, achievement_unlocked, achievement_total, achievement_status
+    FROM steam_games
+    WHERE sync_id = (SELECT last_successful_run_id FROM library_state WHERE singleton_id=1)`)
+    .all<Record<string, unknown>>()
+  const map = new Map<number, GameSample>()
+  for (const row of result.results ?? []) {
+    map.set(Number(row.steam_app_id), {
+      appId: Number(row.steam_app_id),
+      name: String(row.name),
+      minutes: Number(row.playtime_minutes),
+      achievementUnlocked: row.achievement_unlocked === null ? null : Number(row.achievement_unlocked),
+      achievementTotal: row.achievement_total === null ? null : Number(row.achievement_total),
+      achievementStatus: String(row.achievement_status),
+    })
+  }
+  return map
+}
+
 /**
  * 月报：只读两张每日采样表，聚合交给 buildMonthlyReport。
  * 页面上不做任何统计，也不从 playtime_2weeks 反推月度时长。
@@ -374,9 +394,13 @@ async function monthlyResponse(db: D1Database, month: string) {
 
   const firstDate = daily[0]!.date
   const lastDate = daily[daily.length - 1]!.date
-  const [first, last, calendarData] = await Promise.all([
-    loadGames(firstDate), loadGames(lastDate), loadCalendar(db, month),
+  // 区间末端用「当前发布的库」而不是最后一次采样：
+  // 每日采样在当天第一次同步时就定住了，今天才入库的游戏进不去，
+  // 月报的「入手」就会漏掉今天买的东西。用当前库对比月初，新游戏立刻可见。
+  const [first, current, calendarData] = await Promise.all([
+    loadGames(firstDate), loadCurrentGames(db), loadCalendar(db, month),
   ])
+  const last = { date: lastDate, games: current }
   // 每个采样日一格：有增量就带上当天冠军，没有就留空让前端画「这天在休息」
   const calendar = daily.map(entry => {
     const games = calendarData.byDate.get(entry.date) ?? []
@@ -394,7 +418,7 @@ async function monthlyResponse(db: D1Database, month: string) {
   return buildMonthlyReport({
     month, daily, calendar,
     first: { date: firstDate, games: first },
-    last: { date: lastDate, games: last },
+    last,
   })
 }
 
