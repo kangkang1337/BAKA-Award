@@ -5,6 +5,7 @@ import '../styles/steam-badges.css'
 
 interface BadgeEntry {
   badgeId: number
+  appId: number | null
   level: number
   xp: number
   scarcity: number | null
@@ -63,8 +64,10 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
     [payload],
   )
 
+  // player_xp_needed_to_level_up 是「还差多少」，所以当前等级进度 ≈ 已得 / (已得 + 还差)
   const progress = useMemo(() => {
-    if (!payload || !payload.xpNeeded) return 0
+    if (!payload) return 0
+    if (!payload.xpNeeded) return 100
     const total = payload.playerXp + payload.xpNeeded
     return total > 0 ? Math.min(100, Math.round((payload.playerXp / total) * 100)) : 0
   }, [payload])
@@ -100,10 +103,12 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
 
       <section className="badges-wall">
         {entries.map(entry => {
-          const name = names.get(entry.badgeId)
+          const appId = entry.appId
+          const name = appId ? names.get(appId) : undefined
+          const coverId = appId ?? entry.badgeId
           return <figure className="badge-case" key={entry.badgeId}>
             <div className="badge-case__shot">
-              <img className="badge-case__icon" src={coverUrl(entry.badgeId)} alt=""
+              <img className="badge-case__icon" src={coverUrl(coverId)} alt=""
                 loading="lazy" decoding="async"
                 onError={event => { event.currentTarget.dataset.missing = '1'; event.currentTarget.style.visibility = 'hidden' }}/>
               <span className="badge-case__fallback">{entry.level}</span>
@@ -124,3 +129,4 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
     </footer>
   </main>
 }
+

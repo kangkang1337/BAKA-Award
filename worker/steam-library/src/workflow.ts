@@ -456,9 +456,9 @@ async function syncBadges(env: Env, capturedAt: string) {
 
     const statements: D1PreparedStatement[] = [env.DB.prepare('DELETE FROM steam_badges')]
     for (const badge of summary.badges) {
-      statements.push(env.DB.prepare(`INSERT INTO steam_badges (badgeid, level, xp, scarcity, completion_time, synced_at)
-        VALUES (?, ?, ?, ?, ?, ?)`).bind(
-        badge.badgeId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt))
+      statements.push(env.DB.prepare(`INSERT INTO steam_badges (badgeid, appid, level, xp, scarcity, completion_time, synced_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(
+        badge.badgeId, badge.appId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt))
     }
     for (const group of chunk(statements, 90)) await env.DB.batch(group)
     await trace(`details:${summary.badges.length}`)
@@ -645,6 +645,7 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     }
   }
 }
+
 
 
 

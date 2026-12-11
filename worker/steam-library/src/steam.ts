@@ -177,6 +177,8 @@ const STEAM_BADGES_URL = 'https://api.steampowered.com/IPlayerService/GetBadges/
 
 export interface SteamBadge {
   badgeId: number
+  /** 游戏徽章的 badgeid 固定为 1，靠 appid 区分；活动 / 年限徽章没有 appid */
+  appId: number | null
   level: number
   xp: number
   scarcity: number | null
@@ -215,10 +217,12 @@ export async function getBadges(env: Env): Promise<SteamBadgeSummary> {
     if (!Number.isSafeInteger(badgeId)) continue
     const xp = Number(entry?.xp ?? 0)
     const level = Number(entry?.level ?? 0)
+    const appid = entry?.appid
     const scarcity = entry?.scarcity
     const completion = entry?.completion_time
     badges.push({
       badgeId: Number(badgeId),
+      appId: Number.isSafeInteger(appid) && Number(appid) > 0 ? Number(appid) : null,
       level: Number.isFinite(level) ? level : 0,
       xp: Number.isFinite(xp) ? xp : 0,
       scarcity: Number.isFinite(Number(scarcity)) && Number(scarcity) > 0 ? Number(scarcity) : null,
@@ -231,8 +235,8 @@ export async function getBadges(env: Env): Promise<SteamBadgeSummary> {
   return {
     playerXp,
     playerLevel,
-    // player_xp_needed_to_level_up 是「升到下一级所需的累计经验」，减去当前经验就是还差多少
-    xpNeeded: Number.isFinite(nextLevel) ? Math.max(0, nextLevel - playerXp) : 0,
+    // player_xp_needed_to_level_up 本身就是「还差多少经验」，不是下一级的总门槛
+    xpNeeded: Number.isFinite(nextLevel) ? Math.max(0, nextLevel) : 0,
     badges,
   }
 }
