@@ -10,6 +10,7 @@ interface BadgeEntry {
   xp: number
   scarcity: number | null
   completionTime: string | null
+  imageUrl: string | null
 }
 
 interface BadgePayload {
@@ -106,9 +107,10 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
           const appId = entry.appId
           const name = appId ? names.get(appId) : undefined
           const coverId = appId ?? entry.badgeId
+          const image = entry.imageUrl ?? (appId ? coverUrl(appId) : null)
           return <figure className="badge-case" key={entry.badgeId}>
             <div className="badge-case__shot">
-              <img className="badge-case__icon" src={coverUrl(coverId)} alt=""
+              <img className="badge-case__icon" src={image ?? coverUrl(coverId)} alt=""
                 loading="lazy" decoding="async"
                 onError={event => { event.currentTarget.dataset.missing = '1'; event.currentTarget.style.visibility = 'hidden' }}/>
               <span className="badge-case__fallback">{entry.level}</span>
@@ -129,4 +131,5 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
     </footer>
   </main>
 }
+
 

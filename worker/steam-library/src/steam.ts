@@ -196,8 +196,7 @@ export interface SteamBadgeSummary {
  * IPlayerService/GetBadges：公开接口，不需要登录态。
  * 游戏徽章的 badgeId 通常等于 appid，活动徽章是别的编号，页面上按这个区分。
  */
-export async function getBadges(env: Env): Promise<SteamBadgeSummary> {
-  validateSteamSecrets(env)
+export async function getBadges(env: Env): Promise<SteamBadgeSummary> {  validateSteamSecrets(env)
   const url = new URL(STEAM_BADGES_URL)
   url.searchParams.set('key', env.STEAM_API_KEY!)
   url.searchParams.set('steamid', env.STEAM_ID64!)
@@ -607,3 +606,32 @@ export async function getStoreEstimate(appId: number, exchange: { rate: number; 
   }
 }
 
+
+/**
+ * 特殊徽章（活动 / 年限）的图标只能从社区徽章页抓。
+ * 游戏徽章的 badgeid 固定是 1，跳过以免错配——那类用游戏封面代替。
+ */
+export async function fetchBadgeIcons(env: Env): Promise<Map<number, string>> {
+  const icons = new Map<number, string>()
+  const steamid = env.STEAM_ID64
+  if (!steamid) return icons
+  for (let page = 1; page <= 3; page += 1) {
+    try {
+      const response = await fetch(`https://steamcommunity.com/profiles/${steamid}/badges/?p=${page}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BAKA-AWARD/1.0)' },
+      })
+      if (!response.ok) break
+      const html = await response.text()
+      for (const match of html.matchAll(/badges\/(\d+)\/([a-f0-9]{16,})\.(jpg|png)/g)) {
+        const id = Number(match[1])
+        if (!Number.isSafeInteger(id) || id <= 1) continue
+        if (!icons.has(id)) {
+          icons.set(id, `https://cdn.akamai.steamstatic.com/steamcommunity/public/images/badges/${match[1]}/${match[2]}.${match[3]}`)
+        }
+      }
+    } catch {
+      break
+    }
+  }
+  return icons
+}

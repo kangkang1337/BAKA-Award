@@ -462,7 +462,7 @@ async function monthlyCached(db: D1Database, month: string) {
 async function badgesResponse(db: D1Database) {
   const state = await db.prepare(`SELECT player_xp, player_level, xp_needed, badge_count, synced_at, last_error
     FROM steam_badge_state WHERE singleton_id=1`).first<Record<string, unknown>>()
-  const result = await db.prepare(`SELECT badgeid, appid, level, xp, scarcity, completion_time
+  const result = await db.prepare(`SELECT badgeid, appid, level, xp, scarcity, completion_time, image_url
     FROM steam_badges ORDER BY xp DESC, badgeid`).all<Record<string, unknown>>()
   return {
     playerXp: Number(state?.player_xp ?? 0),
@@ -478,6 +478,7 @@ async function badgesResponse(db: D1Database) {
       xp: Number(row.xp),
       scarcity: row.scarcity === null ? null : Number(row.scarcity),
       completionTime: row.completion_time ?? null,
+      imageUrl: row.image_url ?? null,
     })),
   }
 }
@@ -544,6 +545,7 @@ export default {
     })())
   },
 }
+
 
 
 
