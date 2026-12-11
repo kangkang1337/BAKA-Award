@@ -90,7 +90,8 @@
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 0;
 }
 
 .panorama-tile {
@@ -98,9 +99,7 @@
   flex: 0 0 auto;
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
   background: #0b0e10;
-  transition: border-color .2s;
 }
 
 /* 头图原始比例，不裁不拉伸 */
@@ -112,19 +111,13 @@
   transition: transform .45s ease;
 }
 
-.panorama-tile:hover { border-color: rgba(215, 255, 63, .38); }
-.panorama-tile:hover img { transform: scale(1.04); }
+.panorama-tile:hover img { filter: saturate(1.15) brightness(1.06); }
+.panorama-tile:hover { z-index: 2; }
 
-.panorama-tile.is-xl { width: calc(30% - 8px); }
-.panorama-tile.is-l { width: calc(22% - 8px); }
-.panorama-tile.is-m { width: calc(15.5% - 8px); }
-.panorama-tile.is-s { width: calc(11% - 8px); }
+
 
 /* 全成就：只用描边区分，不加发光 */
-.panorama-tile.is-perfect {
-  border-color: rgba(215, 255, 63, .55);
-  box-shadow: inset 0 0 0 1px rgba(215, 255, 63, .22);
-}
+.panorama-tile.is-perfect { box-shadow: inset 0 0 0 2px rgba(215, 255, 63, .55); }
 
 .panorama-tile figcaption {
   position: absolute;
@@ -133,10 +126,14 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px;
-  padding: 20px 8px 6px;
-  background: linear-gradient(180deg, transparent, #080b0de6 68%);
+  padding: 22px 7px 5px;
+  background: linear-gradient(180deg, transparent, #080b0df2 72%);
+  opacity: 0;
+  transition: opacity .18s ease;
   pointer-events: none;
 }
+
+.panorama-tile:hover figcaption { opacity: 1; }
 
 .panorama-tile figcaption b {
   overflow: hidden;
@@ -154,8 +151,8 @@
   letter-spacing: .02em;
 }
 
-/* 极小的格子不显示文字，避免糊成一团 */
-.panorama-tile.is-s figcaption { display: none; }
+.panorama-tile figcaption b { font-size: 11px; }
+.panorama-tile figcaption span { font-size: 9px; }
 
 .panorama-message {
   padding-top: 30px;
@@ -188,12 +185,6 @@
 
 .panorama-footer a:hover { color: var(--acid); }
 
-@media (max-width: 900px) {
-  .panorama-tile.is-xl { width: calc(44% - 8px); }
-  .panorama-tile.is-l { width: calc(30% - 8px); }
-  .panorama-tile.is-m { width: calc(22% - 8px); }
-  .panorama-tile.is-s { width: calc(16% - 8px); }
-}
 
 @media (max-width: 720px) {
   .panorama-page > header,
@@ -202,14 +193,9 @@
   .panorama-page > p { padding-inline: 22px; }
 
   .panorama-intro { padding-top: 44px; }
-  .panorama-wall { gap: 6px; }
-  .panorama-tile.is-xl { width: calc(62% - 6px); }
-  .panorama-tile.is-l { width: calc(47% - 6px); }
-  .panorama-tile.is-m { width: calc(31% - 6px); }
-  .panorama-tile.is-s { width: calc(23% - 6px); }
-  .panorama-tile.is-s figcaption { display: flex; }
-  .panorama-tile figcaption { padding: 12px 5px 4px; }
-  .panorama-tile figcaption b { font-size: 8px; }
-  .panorama-tile figcaption span { font-size: 7px; }
+  .panorama-tile figcaption { padding: 14px 5px 4px; }
+  .panorama-tile figcaption b { font-size: 9px; }
+  .panorama-tile figcaption span { font-size: 8px; }
   .panorama-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
+

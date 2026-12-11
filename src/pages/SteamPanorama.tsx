@@ -27,14 +27,10 @@ const isPerfect = (game: LibraryGame) =>
   && (game.achievementTotal ?? 0) > 0
   && game.achievementUnlocked === game.achievementTotal
 
-/** 按时长分档：卡片宽度表达权重，头图始终保持 460:215 */
-type Tier = 'xl' | 'l' | 'm' | 's'
-
-function tierOf(minutes: number): Tier {
-  if (minutes >= 150 * 60) return 'xl'
-  if (minutes >= 50 * 60) return 'l'
-  if (minutes >= 10 * 60) return 'm'
-  return 's'
+/** 卡片宽度：按 sqrt 缩放，避免 480h 和 1h 差出几百倍；以 60 小时为 460px 基准 */
+function tileWidth(minutes: number) {
+  const ratio = Math.sqrt(minutes / (60 * 60))
+  return Math.round(Math.max(92, Math.min(520, ratio * 460)))
 }
 
 export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNavigate: (path: string) => void }) {
@@ -84,12 +80,14 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
 
     {state === 'ready' && played.length > 0 && <section className="panorama-wall">
       {played.map(game => {
-        const tier = tierOf(game.playtimeMinutes)
-        return <figure key={game.steamAppId} className={`panorama-tile is-${tier}${isPerfect(game) ? ' is-perfect' : ''}`}>
+        const perfect = isPerfect(game)
+        return <figure key={game.steamAppId} className={`panorama-tile${perfect ? ' is-perfect' : ''}`}
+          style={{ width: `${tileWidth(game.playtimeMinutes)}px` }}
+          title={`${game.name} · ${hoursLabel(game.playtimeMinutes)}${perfect ? ' · 全成就' : ''}`}>
           <img src={coverUrl(game.steamAppId)} alt="" loading="lazy" decoding="async"
             onError={event => { event.currentTarget.style.visibility = 'hidden' }}/>
           <figcaption>
-            <b title={game.name}>{game.name}</b>
+            <b>{game.name}</b>
             <span>{hoursLabel(game.playtimeMinutes)}</span>
           </figcaption>
         </figure>
