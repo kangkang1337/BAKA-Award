@@ -453,10 +453,12 @@ async function syncBadges(env: Env, capturedAt: string) {
       VALUES (?, ?, ?, ?, ?, ?)`).bind(
       badge.badgeId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt))
   }
-  statements.push(env.DB.prepare(`INSERT OR REPLACE INTO steam_badge_state
-    (singleton_id, player_xp, player_level, xp_needed, badge_count, synced_at) VALUES (1, ?, ?, ?, ?, ?)`)
-    .bind(summary.playerXp, summary.playerLevel, summary.xpNeeded, summary.badges.length, capturedAt))
   for (const group of chunk(statements, 90)) await env.DB.batch(group)
+  // 状态行单独写：REPLACE 会整行重建，和徽章明细混在一个 batch 里出问题时很难定位
+  await env.DB.prepare(`INSERT OR REPLACE INTO steam_badge_state
+    (singleton_id, player_xp, player_level, xp_needed, badge_count, synced_at, last_error)
+    VALUES (1, ?, ?, ?, ?, ?, NULL)`)
+    .bind(summary.playerXp, summary.playerLevel, summary.xpNeeded, summary.badges.length, capturedAt).run()
   return { count: summary.badges.length }
 }
 async function failRun(env: Env, runId: string, error: unknown) {
@@ -604,16 +606,16 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
       throw error
     }
 
-    // 发布后的维护与已发布状态解耦：采样或清理失败只记录，不把 succeeded 的 run 改成 failed
+    // 发布后的维护与已发布状态解耦：采样、徽章或清理失败只记录，不把 succeeded 的 run 改成 failed
     try {
       await step.do('record-daily-snapshot', () => recordDailySnapshot(this.env, runId, published.syncId, published.completedAt))
+    } catch (error) {
+      console.error('daily-snapshot-failed', error instanceof Error ? error.message : 'unknown')
+    }
     try {
       await step.do('sync-badges', () => syncBadges(this.env, published.completedAt))
     } catch (error) {
       console.error('badges-failed', error instanceof Error ? error.message : 'unknown')
-    }
-    } catch (error) {
-      console.error('daily-snapshot-failed', error instanceof Error ? error.message : 'unknown')
     }
     try {
       await step.do('prune-old-runs', () => pruneOldRuns(this.env, published.completedAt))
