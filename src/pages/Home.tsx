@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Film, MoveRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Film, MoveRight, Trophy } from 'lucide-react'
 import { Brand } from '../components/Brand'
 
 export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall }: { openCeremony: (year: number) => void; openMobileEx: () => void; openSteamFilm: () => void; openHall: () => void }) {
@@ -6,7 +6,7 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall }: { 
     <nav className="topbar"><Brand/><span className="topbar-note"><span className="live-dot"/> INDEPENDENT · PERSONAL · ANNUAL</span><a className="topbar-link" href="#archive">ABOUT THE ARCHIVE <ArrowUpRight size={14}/></a></nav>
     <section className="home-hero">
       <div className="hero-grid" aria-hidden="true"/><div className="hero-vertical">PERSONAL GAME AWARDS / EST. 2025</div>
-      <div className="hero-copy"><div className="eyebrow"><span className="live-dot"/> AN ANNUAL ARCHIVE OF PLAY</div><h1>BAKA<br/><span>AWARD</span><sup>®</sup></h1><div className="hero-bottom"><p>一个人玩了一整年游戏之后，<br/>认真给自己办的一场颁奖典礼</p><span className="hero-index">01 — ∞</span></div><a className="steam-film-home-link" href="/steam-film" onClick={event => { event.preventDefault(); openSteamFilm() }}><span className="steam-film-home-link__icon"><Film size={15}/></span><span><b>FIRST PLAY TIMELINE</b><small>每段旅程，都有一个开始</small></span><MoveRight size={16}/></a></div>
+      <div className="hero-copy"><div className="eyebrow"><span className="live-dot"/> AN ANNUAL ARCHIVE OF PLAY</div><h1>BAKA<br/><span>AWARD</span><sup>®</sup></h1><div className="hero-bottom"><p>一个人玩了一整年游戏之后，<br/>认真给自己办的一场颁奖典礼</p><span className="hero-index">01 — ∞</span></div><div className="home-entry-links"><a className="steam-film-home-link" href="/steam-film" onClick={event => { event.preventDefault(); openSteamFilm() }}><span className="steam-film-home-link__icon"><Film size={15}/></span><span><b>FIRST PLAY TIMELINE</b><small>每段旅程，都有一个开始</small></span><MoveRight size={16}/></a><a className="steam-film-home-link" href="/hall" onClick={event => { event.preventDefault(); openHall() }}><span className="steam-film-home-link__icon"><Trophy size={15}/></span><span><b>HALL OF COMPLETION</b><small>每一款玩到 100% 的游戏</small></span><MoveRight size={16}/></a></div></div>
       <figure className="hero-character" aria-label="琪露诺插画主视觉">
         <div className="hero-character__art"><img src="/images/branding/home-character.png" alt="琪露诺站在冰晶之间" fetchPriority="high"/></div>
         <figcaption><span>BAKA AWARD / 2026</span><span>YEAR IN PLAY</span></figcaption>
@@ -27,11 +27,6 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall }: { 
       <button className="mobile-ex-archive-link" onClick={openMobileEx}>
         <span className="mobile-ex-archive-link__mark">EX</span>
         <span className="mobile-ex-archive-link__copy"><span>BAKA AWARD EX / MOBILE · 2026</span><strong>手机里的小日子</strong><small>一份关于今年手机里那些游戏的日常记录</small></span>
-        <span className="mobile-ex-archive-link__open"><MoveRight size={20}/></span>
-      </button>
-      <button className="mobile-ex-archive-link" onClick={openHall}>
-        <span className="mobile-ex-archive-link__mark">HALL</span>
-        <span className="mobile-ex-archive-link__copy"><span>BAKA AWARD / THE HALL OF COMPLETION</span><strong>全成就长廊</strong><small>每一款玩到 100% 的游戏，都在这里留下一块碑</small></span>
         <span className="mobile-ex-archive-link__open"><MoveRight size={20}/></span>
       </button>
     </section>

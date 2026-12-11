@@ -1,3 +1,14 @@
+/* 两个入口并排：时间轴 + 全成就长廊 */
+.home-entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 22px;
+}
+
+.home-entry-links .steam-film-home-link { margin-top: 0; }
+
 .steam-film-home-link {
   width: fit-content;
   display: inline-flex;
@@ -18,6 +29,7 @@
 .steam-film-home-link:hover>svg:last-child { transform: translateX(4px); }
 
 @media (max-width: 640px) {
+  .home-entry-links { margin-top: 18px; gap: 4px 16px; flex-direction: column; align-items: flex-start; }
   .steam-film-home-link { gap: 9px; margin-top: 18px; padding: 7px 10px 7px 0; }
   .steam-film-home-link__icon { width: 27px; height: 24px; }
   .steam-film-home-link b { font-size: 6px; }

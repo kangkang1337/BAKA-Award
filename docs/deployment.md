@@ -68,7 +68,7 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-`try_files ... /index.html` 用于客户端路由回退，确保直接打开或刷新 `/2025`、`/2026` 时不会出现 404。若启用了 UFW 防火墙，放行 Web 流量：
+`try_files ... /index.html` 用于客户端路由回退，确保直接打开或刷新 `/2025`、`/steam-film`、`/steam-film/me`、`/steam-film/monthly`、`/hall` 等路径时不会出现 404。若启用了 UFW 防火墙，放行 Web 流量：
 
 ```bash
 sudo ufw allow 'Nginx Full'

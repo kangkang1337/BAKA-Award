@@ -34,9 +34,15 @@ npm run timeline:manage
 
 ## Steam Film Archive
 
-Steam Film Archive 分为两个独立页面：`/steam-film` 是个人首次游玩时间轴，`/steam-film/me` 是当前 Steam 游戏库。时间轴继续使用本机 SQLite、手动记录和静态导出；「我的」通过 Cloudflare Worker 与 D1 获取全库、成就、估值和历史快照。页面不会直接连接 Steam。
+Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时间轴，`/steam-film/me` 是当前 Steam 游戏库，`/steam-film/monthly` 是同一份数据的月度统计（每日采样、日历、里程碑、上月对比）。时间轴继续使用本机 SQLite、手动记录和静态导出；「我的」和「月报」通过 Cloudflare Worker 与 D1 获取全库、成就、估值和每日采样。页面不会直接连接 Steam。
 
 游戏库页面会向访客公开 Steam API 可读取的游戏名、AppID、封面、时长、成就和估值。Worker 的 Steam API Key、SteamID64、管理密码哈希与会话密钥必须只存为 Cloudflare Secrets。部署和开发步骤见[Steam 收藏页说明](docs/steam-library.md)。本机时间轴同步配置与导出方法见[Steam Film Archive 指南](docs/steam-film-archive.md)。
+
+## 全成就长廊
+
+`/hall` 按游玩时长从长到短排列所有「成就全部解锁」的游戏，视觉沿用主页的深黑 + 荧光酸绿 + 网格语言，四周叠低对比度的漂浮玻璃碎片，内容区不受干扰。
+
+数据直接读 `/v1/library` 并在浏览器里筛出 `achievementUnlocked === achievementTotal`，不需要新增接口。入口在主页 hero 区，与 FIRST PLAY TIMELINE 并排。
 
 ## 项目结构
 
@@ -44,6 +50,7 @@ Steam Film Archive 分为两个独立页面：`/steam-film` 是个人首次游�
 src/                 React 页面、组件、年度内容与样式
 server/              Steam 本地同步、SQLite 快照、首次游玩管理与导出工具
 worker/              Cloudflare Worker、D1 迁移与 Steam 收藏同步流程
+scripts/             发布脚本（npm run ship）
 public/data/          静态网站读取的数据文件
 public/images/       本地图片资源（由 .gitignore 排除）
 docs/                开发、Steam Film 与部署说明

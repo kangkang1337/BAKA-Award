@@ -1,6 +1,6 @@
 # Steam 收藏页
 
-`/steam-film/me` 展示 Steam API 当前可读取的完整游戏库。`/steam-film` 仍是独立的首次游玩时间轴，继续使用原有本地数据库和手动记录工具。
+`/steam-film/me` 展示 Steam API 当前可读取的完整游戏库，`/steam-film/monthly` 是同一份数据的月度统计，`/hall` 是按时长排列的全成就长廊。`/steam-film` 仍是独立的首次游玩时间轴，继续使用原有本地数据库和手动记录工具。
 
 页面调用同域 `/v1/*` API。生产 API 由单独的 Cloudflare Worker 提供，游戏库版本、同步进度与历史快照写入 D1；Steam 密钥、玩家 SteamID64、管理密码哈希和会话密钥只配置为 Worker Secret。Pages 构建产物、浏览器代码和公开静态 JSON 不包含这些值。
 
@@ -8,7 +8,7 @@
 
 - 每次同步先建立一个独立版本，完整验证 `GetOwnedGames` 后暂存游戏、游玩时长快照和库成员快照。
 - `library_state` 只在完整游戏库和必要快照写入后切换。库请求、校验或数据库写入失败时，公开页面仍读取上一次完整版本。
-- 未来月报从快照取数时，只使用 `sync_runs.status` 为 `succeeded` 或 `partial` 的完整版本，排除 `queued`、`running` 和 `failed` 批次。局部暂存行不会被当作有效的新版本。
+- 月报按每日采样取数：采样只在完整库成功发布后写入，`queued` / `failed` 的批次不会产生采样。局部暂存行不会被当作有效的新版本。
 - 成就与价格逐游戏标记 `ready`、`unsupported`、`unavailable`、`unknown`、`failed` 或缓存状态；成就快照只记录成功验证的进度。
 - 完整库版本中部分成就或价格请求失败时，同步状态为 `partial`；明确状态后仍可展示完整游戏列表。失败字段不会伪装成 `0 / 0`。
 - 商店价格走 `store.steampowered.com/api/appdetails`，逐款获取：先中国区，没有有效标价时再取美国区。估值使用原价；美元按同步时汇率换算，无法刷新时保留已有估价并标成旧值。30 天内成功取过价的记录直接沿用，不再请求。
@@ -27,13 +27,13 @@
 - 所有对 `steam_games` 的写入都带 `EXISTS (SELECT 1 FROM sync_lock ...)` 条件：锁被新任务接管后，旧任务即使还在跑也写不进公开数据。
 - 原地更新不是原子发布：一轮中途失败时，页面可能是新旧数据混合状态，前端提示按这个事实措辞，不声称「仍展示上一次完整数据」。
 - `/v1/diagnose` 只在 `ENVIRONMENT=development` 下可用，生产环境返回 404：一次调用会用自己的 Steam 凭据打十几个外部请求，不能给访客当免费外呼入口。
-- 月报目前只在重建快照的轮次写入 `game_playtime_snapshots`，原地更新不写。若将来要精确到半月/周的时长增量，需要另建按日期的历史采样表，而不是复用 `sync_id`。
+- 月报改由每日采样表驱动（见下方「月报」），不再依赖 `game_playtime_snapshots`；后者只服务历史兼容与旧导出。
 - 每轮写入约 55 行（enrichment 加 run 记录），按每 10 分钟一轮估算每天约 8,000 行，远低于免费版额度。
 - 熔断阈值放在 80 次连续失败：20 次只有约 10 款游戏，一次网络抖动就会让整库被判死。
 - 所有 Steam 请求共用一个 700 ms 节流闸门；429 与 5xx 最多重试 3 次并指数退避。连续 80 次失败后熔断，本阶段剩余游戏直接沿用上一轮数据，避免把整库刷成 `failed`。
 - 成就进度按 7 天增量刷新：上一轮成功取过且未过期的记录不再请求 Steam，只有新记录或过期记录才会访问 API。`unsupported` / `unavailable` 同样计入 7 天窗口，避免对无成就游戏反复重试。
 - 封面地址优先写旧路径 `cdn.cloudflare.steamstatic.com/steam/apps/{appid}/header.jpg`（对大多数游戏有效）；较新应用只有带 40 位内容哈希的 `store_item_assets` 地址，由商店接口回写，`worker/steam-library/src/steam-cover-overrides.ts` 另存一份实测哈希表兜底（与 `server/steam-cover-overrides.ts` 同步维护）。
-- `playtime_2weeks` 只作为页面近两周字段，不用于月报。每次完整同步分别保存累计时长、已验证成就和游戏库成员快照，未来月报按 `Asia/Singapore` 月份边界计算。
+- `playtime_2weeks` 只作为页面近两周字段，不参与月报计算。月报按 `Asia/Shanghai` 的每日采样取数。
 - `/v1/library` 是公开读取接口。游戏名、AppID、封面、游玩时长、成就和估值会提供给访客；管理密码只保护同步操作，不让游戏库变成私有。
 
 ## Cloudflare 初次设置
