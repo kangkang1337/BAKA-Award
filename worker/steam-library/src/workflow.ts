@@ -438,7 +438,15 @@ async function syncBadges(env: Env, capturedAt: string) {
   const last = Date.parse(state?.synced_at ?? '')
   if (Number.isFinite(last) && Date.now() - last < 24 * 3_600_000) return { skipped: true }
 
-  const summary = await getBadges(env)
+  let summary
+  try {
+    summary = await getBadges(env)
+  } catch (error) {
+    const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+    await env.DB.prepare('UPDATE steam_badge_state SET last_error=? WHERE singleton_id=1')
+      .bind(message.slice(0, 300)).run().catch(() => undefined)
+    throw error
+  }
   const statements: D1PreparedStatement[] = [env.DB.prepare('DELETE FROM steam_badges')]
   for (const badge of summary.badges) {
     statements.push(env.DB.prepare(`INSERT INTO steam_badges (badgeid, level, xp, scarcity, completion_time, synced_at)
@@ -621,5 +629,6 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     }
   }
 }
+
 
 

@@ -452,7 +452,7 @@ async function monthlyCached(db: D1Database, month: string) {
 
 /** Steam 徽章：等级、经验、每个徽章的等级与稀有度。 */
 async function badgesResponse(db: D1Database) {
-  const state = await db.prepare(`SELECT player_xp, player_level, xp_needed, badge_count, synced_at
+  const state = await db.prepare(`SELECT player_xp, player_level, xp_needed, badge_count, synced_at, last_error
     FROM steam_badge_state WHERE singleton_id=1`).first<Record<string, unknown>>()
   const result = await db.prepare(`SELECT badgeid, level, xp, scarcity, completion_time
     FROM steam_badges ORDER BY xp DESC, badgeid`).all<Record<string, unknown>>()
@@ -462,6 +462,7 @@ async function badgesResponse(db: D1Database) {
     xpNeeded: Number(state?.xp_needed ?? 0),
     badgeCount: Number(state?.badge_count ?? 0),
     syncedAt: state?.synced_at ?? null,
+    lastError: state?.last_error ?? null,
     badges: (result.results ?? []).map(row => ({
       badgeId: Number(row.badgeid),
       level: Number(row.level),
@@ -534,4 +535,5 @@ export default {
     })())
   },
 }
+
 
