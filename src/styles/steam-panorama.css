@@ -94,6 +94,14 @@
   gap: 0;
 }
 
+/* 桌面端：整页撑满一屏，墙吃光剩余高度，不产生纵向滚动 */
+@media (min-width: 900px) {
+  .panorama-page { display: flex; flex-direction: column; min-height: 100svh; }
+  .panorama-intro { flex: 0 0 auto; padding-bottom: 20px; }
+  .panorama-wall.is-fit { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .panorama-footer { flex: 0 0 auto; margin-top: 12px; }
+}
+
 .panorama-tile {
   position: relative;
   flex: 0 0 auto;
@@ -198,4 +206,6 @@
   .panorama-tile figcaption span { font-size: 8px; }
   .panorama-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
+
+
 
