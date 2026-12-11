@@ -36,6 +36,8 @@ const numberLabel = (value: number) => value.toLocaleString('zh-CN')
 export function SteamBadges({ onHome }: { onHome: () => void }) {
   const [payload, setPayload] = useState<BadgePayload | null>(null)
   const [names, setNames] = useState<Map<number, string>>(new Map())
+  // 徽章图标来自本地脚本生成的静态 JSON
+  const [iconMap, setIconMap] = useState<Record<string, string>>({})
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
 
   useEffect(() => {
@@ -56,6 +58,17 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
         setState('ready')
       })
       .catch(() => { if (!cancelled) setState('error') })
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    fetch(BASE_URL + 'data/steam-film/badges.v1.json')
+      .then(response => (response.ok ? response.json() : null))
+      .then((data: { icons?: Record<string, string> } | null) => {
+        if (!cancelled && data?.icons) setIconMap(data.icons)
+      })
+      .catch(() => undefined)
     return () => { cancelled = true }
   }, [])
 
@@ -107,7 +120,8 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
           const appId = entry.appId
           const name = appId ? names.get(appId) : undefined
           const coverId = appId ?? entry.badgeId
-          const image = entry.imageUrl ?? (appId ? coverUrl(appId) : null)
+          const icon = appId ? iconMap['app:' + appId] : iconMap['badge:' + entry.badgeId]
+          const image = icon ?? entry.imageUrl ?? (appId ? coverUrl(appId) : null)
           return <figure className="badge-case" key={entry.badgeId}>
             <div className="badge-case__shot">
               <img className="badge-case__icon" src={image ?? coverUrl(coverId)} alt=""
@@ -131,5 +145,6 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
     </footer>
   </main>
 }
+
 
 

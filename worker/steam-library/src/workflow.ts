@@ -1,7 +1,7 @@
 import { WorkflowEntrypoint } from 'cloudflare:workers'
 import type { AchievementResult, D1PreparedStatement, Env, OwnedGame, PriceResult, StagedGame, WorkflowEvent, WorkflowStep } from './types'
 import { achievementNeedsRefresh, ownedFieldsChanged, priceNeedsRefresh } from './queue-policy'
-import { fetchBadgeIcons, getAchievementProgress, getBadges, getExchangeRate, getOwnedGames, getStoreEstimate, resetSteamRequestState, steamRequestsBlocked, SteamFailure } from './steam'
+import { getAchievementProgress, getBadges, getExchangeRate, getOwnedGames, getStoreEstimate, resetSteamRequestState, steamRequestsBlocked, SteamFailure } from './steam'
 
 interface PreviousGameRow {
   steam_app_id: number
@@ -459,9 +459,8 @@ async function syncBadges(env: Env, capturedAt: string) {
     const summary = await getBadges(env)
     await trace(`fetched:${summary.badges.length}`)
 
-    // 特殊徽章的图标从社区页抓，抓不到就退回封面/占位，不影响主流程
-    const icons = await fetchBadgeIcons(env).catch(() => new Map<string, string>())
-    await trace(`icons:${icons.size}`)
+    // 图标由本地脚本生成静态 JSON（Steam 社区页对 Worker IP 有保护），
+    // 这里只同步等级、经验和徽章列表，image_url 不再写
 
     const statements: D1PreparedStatement[] = [env.DB.prepare('DELETE FROM steam_badges')]
     for (const badge of summary.badges) {
@@ -469,7 +468,7 @@ async function syncBadges(env: Env, capturedAt: string) {
         (badgeid, appid, level, xp, scarcity, completion_time, synced_at, image_url)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(
         badge.badgeId, badge.appId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt,
-        badge.appId ? (icons.get('app:' + badge.appId) ?? null) : (icons.get('badge:' + badge.badgeId) ?? null)))
+        null))
     }
     for (const group of chunk(statements, 90)) await env.DB.batch(group)
     await trace(`details:${summary.badges.length}`)
@@ -656,6 +655,7 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     }
   }
 }
+
 
 
 
