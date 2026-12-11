@@ -446,10 +446,15 @@ async function syncBadges(env: Env, capturedAt: string) {
     const state = await env.DB.prepare('SELECT synced_at FROM steam_badge_state WHERE singleton_id=1')
       .first<{ synced_at: string }>()
     const last = Date.parse(state?.synced_at ?? '')
-    if (Number.isFinite(last) && Date.now() - last < 24 * 3_600_000) {
+    // 旧版本写进来的行没有 appId；把它当成数据不完整，忽略 24 小时窗口强制重拉一次
+    const appidCount = await env.DB.prepare('SELECT COUNT(*) AS c FROM steam_badges WHERE appid IS NOT NULL')
+      .first<{ c: number }>()
+    const complete = Number(appidCount?.c ?? 0) > 0
+    if (complete && Number.isFinite(last) && Date.now() - last < 24 * 3_600_000) {
       await trace(`skip:fresh:${state?.synced_at}`)
       return { skipped: true }
     }
+    if (!complete) await trace('refresh:incomplete')
 
     const summary = await getBadges(env)
     await trace(`fetched:${summary.badges.length}`)
