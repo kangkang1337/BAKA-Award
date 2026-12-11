@@ -29,7 +29,7 @@ function apiErrorMessage(error: unknown) {
   const message = error instanceof Error ? error.message : ''
   if (message.includes('steam-config-invalid')) return '服务端 Steam 配置尚未完成'
   if (message.includes('steam-already-running') || message.includes('sync_already_running')) return '已经有一次更新正在运行'
-  if (message.includes('sync_too_soon')) return '距上次更新太近，Steam 接口还在冷却，请稍后再试'
+  if (message.includes('sync_too_soon')) return '上一轮同步刚结束，等一分半再试'
   if (message.includes('admin_session') || message.includes('csrf')) return '管理会话已过期，请重新输入密码'
   if (message.includes('invalid_credentials')) return '密码不正确，请再试一次'
   if (message.includes('origin_rejected')) return '请求来源未通过验证'

@@ -189,16 +189,22 @@ async function coverResponse(db: D1Database, appId: number) {
   return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
 }
 
-async function beginSyncRun(env: Env) {
+/**
+ * `manual` 是管理员在页面上主动点「更新」：cron 每 10 分钟就跑一轮，
+ * 如果手动更新也走 9 分钟冷却，几乎每次点击都会撞上自动同步。
+ * 手动只保留 90 秒防抖，cron 仍走完整冷却。
+ */
+async function beginSyncRun(env: Env, manual = false) {
   validateSteamSecrets(env)
   if (!env.SYNC_WORKFLOW) throw new HttpError(503, 'sync_workflow_not_configured')
 
   const now = new Date()
+  const cooldown = manual ? MANUAL_COOLDOWN_MS : SYNC_COOLDOWN_MS
   // Steam 对同一出口 IP 有短时冷却：上一次同步刚跑完就再点，会整段被拒并触发熔断。
   const lastRun = await env.DB.prepare('SELECT started_at FROM sync_runs ORDER BY started_at DESC LIMIT 1')
     .first<{ started_at: string }>()
   const lastStartedAt = lastRun ? Date.parse(lastRun.started_at) : Number.NaN
-  if (Number.isFinite(lastStartedAt) && now.getTime() - lastStartedAt < SYNC_COOLDOWN_MS) {
+  if (Number.isFinite(lastStartedAt) && now.getTime() - lastStartedAt < cooldown) {
     throw new HttpError(429, 'sync_too_soon')
   }
   const staleBefore = new Date(now.getTime() - 30 * 60_000).toISOString()
@@ -237,7 +243,7 @@ async function beginSyncRun(env: Env) {
 async function startSync(request: Request, env: Env) {
   requireAllowedOrigin(request, env)
   await requireAdmin(request, env, true)
-  return json({ id: await beginSyncRun(env), status: 'queued' }, 202)
+  return json({ id: await beginSyncRun(env, true), status: 'queued' }, 202)
 }
 
 async function readSyncStatus(db: D1Database, id?: string) {
@@ -253,6 +259,8 @@ let lastDiagnoseAt = 0
 
 /** 两次同步之间的最小间隔：Steam 的短时冷却通常要几分钟才恢复，配合每 10 分钟的定时任务逐个推进批次。 */
 const SYNC_COOLDOWN_MS = 9 * 60_000
+/** 手动更新只做防抖，不和 cron 抢同一个窗口 */
+const MANUAL_COOLDOWN_MS = 90_000
 
 /**
  * 诊断端点：用最小的代价分别检验批量价格接口和 storefront 兜底，
