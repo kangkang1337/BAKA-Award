@@ -431,35 +431,49 @@ async function pruneOldRuns(env: Env, now: string) {
 /**
  * Steam 徽章：等级、经验，以及每个徽章的等级/稀有度。
  * 变化很慢，24 小时拉一次就够，避免占用 Steam 的请求预算。
+ *
+ * 整个流程包在一个 try 里，并把「走到了哪一步」写进 last_error：
+ * 之前几次失败就是因为写入阶段的异常没人记，页面上只能看到全 0。
  */
 async function syncBadges(env: Env, capturedAt: string) {
-  const state = await env.DB.prepare('SELECT synced_at FROM steam_badge_state WHERE singleton_id=1')
-    .first<{ synced_at: string }>()
-  const last = Date.parse(state?.synced_at ?? '')
-  if (Number.isFinite(last) && Date.now() - last < 24 * 3_600_000) return { skipped: true }
+  const trace = (stage: string) =>
+    env.DB.prepare('UPDATE steam_badge_state SET last_error=? WHERE singleton_id=1')
+      .bind(stage.slice(0, 300)).run().catch(() => undefined)
 
-  let summary
   try {
-    summary = await getBadges(env)
+    await trace(`enter:${capturedAt}`)
+
+    const state = await env.DB.prepare('SELECT synced_at FROM steam_badge_state WHERE singleton_id=1')
+      .first<{ synced_at: string }>()
+    const last = Date.parse(state?.synced_at ?? '')
+    if (Number.isFinite(last) && Date.now() - last < 24 * 3_600_000) {
+      await trace(`skip:fresh:${state?.synced_at}`)
+      return { skipped: true }
+    }
+
+    const summary = await getBadges(env)
+    await trace(`fetched:${summary.badges.length}`)
+
+    const statements: D1PreparedStatement[] = [env.DB.prepare('DELETE FROM steam_badges')]
+    for (const badge of summary.badges) {
+      statements.push(env.DB.prepare(`INSERT INTO steam_badges (badgeid, level, xp, scarcity, completion_time, synced_at)
+        VALUES (?, ?, ?, ?, ?, ?)`).bind(
+        badge.badgeId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt))
+    }
+    for (const group of chunk(statements, 90)) await env.DB.batch(group)
+    await trace(`details:${summary.badges.length}`)
+
+    // 状态行单独写：REPLACE 会整行重建，和徽章明细混在一个 batch 里出问题时很难定位
+    await env.DB.prepare(`INSERT OR REPLACE INTO steam_badge_state
+      (singleton_id, player_xp, player_level, xp_needed, badge_count, synced_at, last_error)
+      VALUES (1, ?, ?, ?, ?, ?, NULL)`)
+      .bind(summary.playerXp, summary.playerLevel, summary.xpNeeded, summary.badges.length, capturedAt).run()
+    return { count: summary.badges.length }
   } catch (error) {
     const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
-    await env.DB.prepare('UPDATE steam_badge_state SET last_error=? WHERE singleton_id=1')
-      .bind(message.slice(0, 300)).run().catch(() => undefined)
+    await trace(`fail:${message}`)
     throw error
   }
-  const statements: D1PreparedStatement[] = [env.DB.prepare('DELETE FROM steam_badges')]
-  for (const badge of summary.badges) {
-    statements.push(env.DB.prepare(`INSERT INTO steam_badges (badgeid, level, xp, scarcity, completion_time, synced_at)
-      VALUES (?, ?, ?, ?, ?, ?)`).bind(
-      badge.badgeId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt))
-  }
-  for (const group of chunk(statements, 90)) await env.DB.batch(group)
-  // 状态行单独写：REPLACE 会整行重建，和徽章明细混在一个 batch 里出问题时很难定位
-  await env.DB.prepare(`INSERT OR REPLACE INTO steam_badge_state
-    (singleton_id, player_xp, player_level, xp_needed, badge_count, synced_at, last_error)
-    VALUES (1, ?, ?, ?, ?, ?, NULL)`)
-    .bind(summary.playerXp, summary.playerLevel, summary.xpNeeded, summary.badges.length, capturedAt).run()
-  return { count: summary.badges.length }
 }
 async function failRun(env: Env, runId: string, error: unknown) {
   const code = error instanceof SteamFailure ? error.category : 'sync-internal-error'
