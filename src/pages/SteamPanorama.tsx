@@ -27,46 +27,51 @@ const isPerfect = (game: LibraryGame) =>
   && (game.achievementTotal ?? 0) > 0
   && game.achievementUnlocked === game.achievementTotal
 
-/** 卡片宽度：按 sqrt 缩放，避免 480h 和 1h 差出几百倍；以 60 小时为 460px 基准 */
+const RATIO = 460 / 215
+
+/** 窄屏用：按 sqrt 缩放，避免 480h 和 1h 差出几百倍 */
 function tileWidth(minutes: number) {
   const ratio = Math.sqrt(minutes / (60 * 60))
   return Math.round(Math.max(92, Math.min(520, ratio * 460)))
 }
 
-const RATIO = 460 / 215
-
-/** 模拟 flex 折行后整墙的高度，用来反推缩放系数 */
-function wallHeight(widths: number[], containerWidth: number) {
-  let x = 0
-  let y = 0
-  let rowHeight = 0
-  for (const width of widths) {
-    const height = width / RATIO
-    if (x > 0 && x + width > containerWidth) {
-      y += rowHeight
-      x = 0
-      rowHeight = 0
-    }
-    x += width
-    rowHeight = Math.max(rowHeight, height)
-  }
-  return y + rowHeight
-}
-
 /**
- * 二分出最大的缩放系数，使整墙刚好装进 width × height。
- * 宽度 = scale × √分钟，所以大游戏自然占更多面积。
+ * 逐行铺满的布局。
+ *
+ * 每一行的卡片数量逐渐变多（3、4、5…），行内卡片同高、宽度 = 行高 × 460/215，
+ * 所以每行正好铺满容器宽度；越靠后卡片越小，但至少还有八九十像素。
+ * 用二分调整「每行增长的速度」让总高度贴合可用高度。
  */
-function fitScale(minutes: number[], width: number, height: number) {
-  const roots = minutes.map(value => Math.sqrt(Math.max(1, value)))
-  let low = 0.05
-  let high = 400
-  for (let step = 0; step < 32; step += 1) {
+function planRows(games: LibraryGame[], width: number, height: number) {
+  if (!games.length || width <= 0 || height <= 0) return [] as { games: LibraryGame[]; rowHeight: number }[]
+
+  const build = (grow: number) => {
+    const rows: { games: LibraryGame[]; rowHeight: number }[] = []
+    let index = 0
+    let row = 0
+    while (index < games.length) {
+      const count = Math.max(2, Math.round(3 + row * grow))
+      const slice = games.slice(index, index + count)
+      rows.push({ games: slice, rowHeight: width / (slice.length * RATIO) })
+      index += count
+      row += 1
+    }
+    return rows
+  }
+
+  const totalHeight = (rows: { rowHeight: number }[]) => rows.reduce((sum, row) => sum + row.rowHeight, 0)
+
+  let low = 0.02
+  let high = 3
+  let best = build(low)
+  for (let step = 0; step < 26; step += 1) {
     const mid = (low + high) / 2
-    if (wallHeight(roots.map(root => mid * root), width) <= height) low = mid
+    const rows = build(mid)
+    best = rows
+    if (totalHeight(rows) > height) low = mid
     else high = mid
   }
-  return low
+  return best
 }
 
 export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNavigate: (path: string) => void }) {
@@ -125,16 +130,24 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
     return () => observer.disconnect()
   }, [desktop, state])
 
-  const scale = useMemo(() => {
-    if (!desktop || !played.length || !wallSize.w || !wallSize.h) return 0
-    return fitScale(played.map(game => game.playtimeMinutes), wallSize.w, wallSize.h)
-  }, [desktop, played, wallSize])
+  const rows = useMemo(
+    () => (desktop && wallSize.w > 0 && wallSize.h > 0 ? planRows(played, wallSize.w, wallSize.h) : []),
+    [desktop, played, wallSize],
+  )
 
-  const widthFor = (minutes: number) => {
-    if (!desktop) return tileWidth(minutes)
-    // 首帧还没量到墙的尺寸，先给一个能看见的宽度，量完立刻替换
-    if (!scale) return 64
-    return Math.max(18, scale * Math.sqrt(minutes))
+  const renderTile = (game: LibraryGame, width: number, rowHeight?: number) => {
+    const perfect = isPerfect(game)
+    const style = rowHeight ? { width: `${width}px`, height: `${rowHeight}px` } : { width: `${width}px` }
+    return <figure key={game.steamAppId} className={`panorama-tile${perfect ? ' is-perfect' : ''}`}
+      style={style}
+      title={`${game.name} · ${hoursLabel(game.playtimeMinutes)}${perfect ? ' · 全成就' : ''}`}>
+      <img src={coverUrl(game.steamAppId)} alt="" loading="lazy" decoding="async"
+        onError={event => { event.currentTarget.style.visibility = 'hidden' }}/>
+      <figcaption>
+        <b>{game.name}</b>
+        <span>{hoursLabel(game.playtimeMinutes)}</span>
+      </figcaption>
+    </figure>
   }
 
   return <main className="panorama-page">
@@ -155,19 +168,13 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
     {state === 'error' && <p className="panorama-message">暂时读不到游戏库，稍后再试</p>}
 
     {state === 'ready' && played.length > 0 && <section ref={wallRef} className={`panorama-wall${desktop ? ' is-fit' : ''}`}>
-      {played.map(game => {
-        const perfect = isPerfect(game)
-        return <figure key={game.steamAppId} className={`panorama-tile${perfect ? ' is-perfect' : ''}`}
-          style={{ width: `${widthFor(game.playtimeMinutes)}px` }}
-          title={`${game.name} · ${hoursLabel(game.playtimeMinutes)}${perfect ? ' · 全成就' : ''}`}>
-          <img src={coverUrl(game.steamAppId)} alt="" loading="lazy" decoding="async"
-            onError={event => { event.currentTarget.style.visibility = 'hidden' }}/>
-          <figcaption>
-            <b>{game.name}</b>
-            <span>{hoursLabel(game.playtimeMinutes)}</span>
-          </figcaption>
-        </figure>
-      })}
+      {desktop
+        ? <div className="panorama-rows">
+            {rows.map((row, index) => <div key={index} className="panorama-row" style={{ height: `${row.rowHeight}px` }}>
+              {row.games.map(game => renderTile(game, row.rowHeight * RATIO, row.rowHeight))}
+            </div>)}
+          </div>
+        : played.map(game => renderTile(game, tileWidth(game.playtimeMinutes)))}
     </section>}
 
     <footer className="panorama-footer">

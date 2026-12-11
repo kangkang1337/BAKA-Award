@@ -110,6 +110,10 @@
   .panorama-intro p { display: none; }
   .panorama-stats { margin-top: 14px; }
   .panorama-wall.is-fit { flex: 1 1 auto; min-height: 140px; overflow: hidden; }
+  .panorama-rows { display: flex; flex-direction: column; }
+  .panorama-row { display: flex; overflow: hidden; }
+  .panorama-row .panorama-tile { flex: 0 0 auto; }
+  .panorama-row .panorama-tile img { width: 100%; height: 100%; }
   .panorama-footer { flex: 0 0 auto; margin-top: 8px; padding-top: 10px; padding-bottom: 14px; }
 }
 
@@ -217,6 +221,7 @@
   .panorama-tile figcaption span { font-size: 8px; }
   .panorama-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
+
 
 
 
