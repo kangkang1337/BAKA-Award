@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUpRight, Film, MoveRight } from 'lucide-react'
 import { Brand } from '../components/Brand'
 
-export function Home({ openCeremony, openMobileEx, openSteamFilm }: { openCeremony: (year: number) => void; openMobileEx: () => void; openSteamFilm: () => void }) {
+export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall }: { openCeremony: (year: number) => void; openMobileEx: () => void; openSteamFilm: () => void; openHall: () => void }) {
   return <main className="home-page">
     <nav className="topbar"><Brand/><span className="topbar-note"><span className="live-dot"/> INDEPENDENT · PERSONAL · ANNUAL</span><a className="topbar-link" href="#archive">ABOUT THE ARCHIVE <ArrowUpRight size={14}/></a></nav>
     <section className="home-hero">
@@ -27,6 +27,11 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm }: { openCeremo
       <button className="mobile-ex-archive-link" onClick={openMobileEx}>
         <span className="mobile-ex-archive-link__mark">EX</span>
         <span className="mobile-ex-archive-link__copy"><span>BAKA AWARD EX / MOBILE · 2026</span><strong>手机里的小日子</strong><small>一份关于今年手机里那些游戏的日常记录</small></span>
+        <span className="mobile-ex-archive-link__open"><MoveRight size={20}/></span>
+      </button>
+      <button className="mobile-ex-archive-link" onClick={openHall}>
+        <span className="mobile-ex-archive-link__mark">HALL</span>
+        <span className="mobile-ex-archive-link__copy"><span>BAKA AWARD / THE HALL OF COMPLETION</span><strong>全成就长廊</strong><small>每一款玩到 100% 的游戏，都在这里留下一块碑</small></span>
         <span className="mobile-ex-archive-link__open"><MoveRight size={20}/></span>
       </button>
     </section>

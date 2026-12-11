@@ -9,6 +9,7 @@ const MobileEx2026 = lazy(() => import('./pages/MobileEx2026').then(module => ({
 const SteamFilmArchive = lazy(() => import('./pages/SteamFilmArchive').then(module => ({ default: module.SteamFilmArchive })))
 const SteamLibrary = lazy(() => import('./pages/SteamLibrary').then(module => ({ default: module.SteamLibrary })))
 const SteamMonthly = lazy(() => import('./pages/SteamMonthly').then(module => ({ default: module.SteamMonthly })))
+const SteamHall = lazy(() => import('./pages/SteamHall').then(module => ({ default: module.SteamHall })))
 
 export default function App() {
   const baseUrl = import.meta.env.BASE_URL
@@ -19,7 +20,8 @@ export default function App() {
   if (path === '/steam-film/monthly' || path === '/steam-film/monthly/') return <Suspense fallback={<main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: '#d9d1c3', background: '#101217' }}>正在整理这个月的记录…</main>}><SteamMonthly onHome={() => go('/')} onNavigate={go}/></Suspense>
   if (path === '/steam-film/me' || path === '/steam-film/me/') return <Suspense fallback={<main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: '#d9d1c3', background: '#101217' }}>正在读取 Steam 收藏…</main>}><SteamLibrary onHome={() => go('/')} onNavigate={go}/></Suspense>
   if (path === '/steam-film' || path === '/steam-film/') return <Suspense fallback={<main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: '#d9d1c3', background: '#101217' }}>正在展开首次游玩时间轴…</main>}><SteamFilmArchive onHome={() => go('/')} onNavigate={go}/></Suspense>
+  if (path === '/hall' || path === '/hall/') return <Suspense fallback={<main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: '#d9d1c3', background: '#101310' }}>正在打开全成就长廊…</main>}><SteamHall onHome={() => go('/')}/></Suspense>
   if (path === '/2025' || path === '/2025/') return <Ceremony data={year2025} onHome={() => go('/')}/>
   if (path === '/2026' || path === '/2026/') return <Ceremony data={year2026} onHome={() => go('/')}/>
-  return <Home openCeremony={year => go(`/${year}`)} openMobileEx={() => go('/2026/ex/mobile')} openSteamFilm={() => go('/steam-film')}/>
+  return <Home openCeremony={year => go(`/${year}`)} openMobileEx={() => go('/2026/ex/mobile')} openSteamFilm={() => go('/steam-film')} openHall={() => go('/hall')}/>
 }

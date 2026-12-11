@@ -1,0 +1,122 @@
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { ArrowLeft, MoveRight } from 'lucide-react'
+import { Brand } from '../components/Brand'
+import '../styles/steam-hall.css'
+
+interface LibraryGame {
+  steamAppId: number
+  name: string
+  playtimeMinutes: number
+  achievementUnlocked: number | null
+  achievementTotal: number | null
+  achievementStatus: string
+}
+
+const BASE_URL = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`
+const API_ROOT = new URL(`${BASE_URL}v1/`, window.location.origin)
+const coverUrl = (appId: number) => new URL(`cover/${appId}`, API_ROOT).toString()
+
+function hoursLabel(minutes: number) {
+  const totalHours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (!totalHours) return `${rest}m`
+  return rest ? `${totalHours}h ${rest}m` : `${totalHours}h`
+}
+
+const isPerfect = (game: LibraryGame) =>
+  game.achievementStatus === 'ready'
+  && (game.achievementTotal ?? 0) > 0
+  && game.achievementUnlocked === game.achievementTotal
+
+export function SteamHall({ onHome }: { onHome: () => void }) {
+  const [games, setGames] = useState<LibraryGame[]>([])
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const listRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch(new URL('library', API_ROOT), { headers: { Accept: 'application/json' } })
+      .then((response) => {
+        if (!response.ok) throw new Error(`status:${response.status}`)
+        return response.json() as Promise<{ games?: LibraryGame[] }>
+      })
+      .then((data) => {
+        if (cancelled) return
+        setGames((data.games ?? []).filter(isPerfect).sort((left, right) => right.playtimeMinutes - left.playtimeMinutes))
+        setState('ready')
+      })
+      .catch(() => { if (!cancelled) setState('error') })
+    return () => { cancelled = true }
+  }, [])
+
+  // 碑文逐条淡入，进入视口一次就够
+  useEffect(() => {
+    if (!listRef.current || !games.length) return
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.add('is-in')
+        observer.unobserve(entry.target)
+      }
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 })
+    for (const node of listRef.current.querySelectorAll('.hall-tomb')) observer.observe(node)
+    return () => observer.disconnect()
+  }, [games])
+
+  const totalAchievements = games.reduce((sum, game) => sum + (game.achievementTotal ?? 0), 0)
+  const longest = games[0]
+
+  return <main className="hall-page">
+    {/* 四周漂浮的不规则玻璃：纯装饰、低对比，不参与布局 */}
+    <div className="hall-glass" aria-hidden="true">
+      <i/><i/><i/><i/><i/><i/>
+    </div>
+
+    <header className="hall-topbar">
+      <a className="hall-brand" href={BASE_URL} onClick={event => { event.preventDefault(); onHome() }}>
+        <Brand/>
+      </a>
+      <span className="hall-topbar__note">THE HALL OF COMPLETION · 04</span>
+    </header>
+
+    <section className="hall-intro">
+      <div className="hall-kicker"><span/>01 / COMPLETION ARCHIVE</div>
+      <h1>全成就<br/><em>长廊</em></h1>
+      <p>每一座碑都是一款被玩到 100% 的游戏，按时长从长到短排列。它们不是奖杯，只是时间留下来的痕迹。</p>
+    </section>
+
+    {state === 'ready' && games.length > 0 && <section className="hall-stats">
+      <div><b>{games.length}</b><span>座全成就</span></div>
+      <div><b>{totalAchievements.toLocaleString('zh-CN')}</b><span>枚成就</span></div>
+      <div><b>{longest ? hoursLabel(longest.playtimeMinutes) : '—'}</b><span>最长单款</span></div>
+    </section>}
+
+    {state === 'loading' && <p className="hall-message">正在读取档案…</p>}
+    {state === 'error' && <p className="hall-message">暂时读不到游戏库，稍后再试</p>}
+    {state === 'ready' && games.length === 0 && <p className="hall-message">还没有全成就的游戏</p>}
+
+    <section className="hall-list" ref={listRef}>
+      {games.map((game, index) => <article className="hall-tomb" key={game.steamAppId} style={{ '--delay': `${Math.min(index, 12) * 45}ms` } as CSSProperties}>
+        <div className="hall-tomb__index"><span>{String(index + 1).padStart(3, '0')}</span><i/></div>
+        <figure className="hall-tomb__art">
+          <img src={coverUrl(game.steamAppId)} alt="" loading="lazy" decoding="async"/>
+        </figure>
+        <div className="hall-tomb__body">
+          <h2 title={game.name}>{game.name}</h2>
+          <div className="hall-tomb__data">
+            <span><b>{game.achievementTotal}</b> / {game.achievementTotal} 成就</span>
+            <span><b>{hoursLabel(game.playtimeMinutes)}</b></span>
+          </div>
+          <span className="hall-tomb__badge">COMPLETION</span>
+        </div>
+      </article>)}
+    </section>
+
+    <footer className="hall-footer">
+      <a href={BASE_URL} onClick={event => { event.preventDefault(); onHome() }}><ArrowLeft size={13}/> 回到 BAKA AWARD</a>
+      <span>DATA FROM STEAM · ONE TOMB PER COMPLETION</span>
+      <a href={`${BASE_URL}steam-film`} onClick={event => { event.preventDefault(); onHome() }}>STEAM FILM ARCHIVE <MoveRight size={13}/></a>
+    </footer>
+  </main>
+}

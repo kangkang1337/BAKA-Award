@@ -1,0 +1,332 @@
+/* 全成就长廊：沿用主页的深黑 + 荧光酸绿 + 网格语言，
+   四周叠极淡的不规则玻璃碎片，只做氛围，不参与交互、不抢内容 */
+
+.hall-page {
+  position: relative;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(90% 60% at 50% -10%, rgba(215, 255, 63, .05), transparent 62%),
+    #101310;
+  color: #f1f0e9;
+}
+
+/* 主页同款网格底纹：压在最底层，只做质感 */
+.hall-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 52px 52px;
+  opacity: .28;
+  pointer-events: none;
+}
+
+/* ── 漂浮玻璃 ────────────────────────────────────────
+   低透明度 + 细边框 + 慢速位移，没有 box-shadow 和 blur，
+   所以不会发亮也不会糊住文字 */
+.hall-glass {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hall-glass i {
+  position: absolute;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  background: linear-gradient(142deg, rgba(241, 240, 233, .05), rgba(215, 255, 63, .014) 46%, rgba(241, 240, 233, .018));
+  border: 1px solid rgba(241, 240, 233, .07);
+  clip-path: var(--shape);
+  animation: hall-drift var(--dur) ease-in-out infinite;
+  animation-delay: var(--delay);
+  will-change: transform;
+}
+
+.hall-glass i:nth-child(1) {
+  top: 9%; left: -7%;
+  --w: 240px; --h: 360px; --dur: 36s; --delay: -4s;
+  --shape: polygon(16% 0, 100% 7%, 84% 100%, 0 79%);
+}
+.hall-glass i:nth-child(2) {
+  top: 34%; right: -9%;
+  --w: 320px; --h: 250px; --dur: 42s; --delay: -14s;
+  --shape: polygon(0 12%, 78% 0, 100% 64%, 22% 100%);
+}
+.hall-glass i:nth-child(3) {
+  bottom: 16%; left: -5%;
+  --w: 200px; --h: 280px; --dur: 31s; --delay: -9s;
+  --shape: polygon(24% 0, 100% 22%, 76% 100%, 0 74%);
+}
+.hall-glass i:nth-child(4) {
+  top: 62%; right: 4%;
+  --w: 130px; --h: 190px; --dur: 27s; --delay: -20s;
+  --shape: polygon(30% 0, 100% 18%, 82% 100%, 0 68%);
+}
+.hall-glass i:nth-child(5) {
+  top: 4%; right: 22%;
+  --w: 110px; --h: 150px; --dur: 30s; --delay: -6s;
+  --shape: polygon(10% 6%, 92% 0, 100% 84%, 0 100%);
+}
+.hall-glass i:nth-child(6) {
+  bottom: 6%; right: 30%;
+  --w: 170px; --h: 120px; --dur: 38s; --delay: -24s;
+  --shape: polygon(0 20%, 84% 0, 100% 72%, 16% 100%);
+}
+
+@keyframes hall-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -15px, 0) rotate(1.4deg); }
+}
+
+/* ── 内容容器 ─────────────────────────────────────── */
+.hall-page > header,
+.hall-page > section,
+.hall-page > footer,
+.hall-page > p {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-inline: 40px;
+}
+
+.hall-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hall-brand { display: inline-flex; align-items: center; }
+
+.hall-topbar__note {
+  font: 9px var(--mono);
+  letter-spacing: .09em;
+  color: #8b9088;
+}
+
+/* ── 开场 ─────────────────────────────────────────── */
+.hall-intro { padding-top: 92px; }
+
+.hall-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 9px var(--mono);
+  letter-spacing: .16em;
+  color: var(--acid);
+}
+
+.hall-kicker span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acid);
+}
+
+.hall-intro h1 {
+  margin: 26px 0 0;
+  font: 400 clamp(52px, 8vw, 96px)/1 Georgia, "Noto Serif SC", serif;
+  letter-spacing: -.01em;
+}
+
+.hall-intro h1 em {
+  font-style: normal;
+  color: var(--acid);
+}
+
+.hall-intro p {
+  max-width: 52ch;
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* ── 数据条 ───────────────────────────────────────── */
+.hall-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 44px;
+  margin-bottom: 72px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+.hall-stats div {
+  display: grid;
+  gap: 7px;
+  padding: 26px 24px;
+  background: #101310;
+}
+
+.hall-stats b {
+  font: 400 clamp(30px, 4vw, 44px)/1 var(--mono);
+  color: var(--acid);
+}
+
+.hall-stats span {
+  font: 9px var(--mono);
+  letter-spacing: .14em;
+  color: var(--muted);
+}
+
+/* ── 碑文 ─────────────────────────────────────────── */
+.hall-list { border-top: 1px solid var(--line); }
+
+.hall-tomb {
+  display: grid;
+  grid-template-columns: 64px 320px minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .5s ease, transform .5s ease, background .2s;
+  transition-delay: var(--delay, 0ms);
+}
+
+.hall-tomb.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.hall-tomb:hover { background: rgba(215, 255, 63, .028); }
+
+.hall-tomb__index {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 10px var(--mono);
+  letter-spacing: .1em;
+  color: #7d827a;
+}
+
+.hall-tomb__index i {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.hall-tomb:hover .hall-tomb__index span { color: var(--acid); }
+
+.hall-tomb__art {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #0a0d0a;
+  transition: border-color .3s;
+}
+
+.hall-tomb__art img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+  filter: saturate(.82);
+  transition: transform .55s ease, filter .55s ease;
+}
+
+.hall-tomb:hover .hall-tomb__art { border-color: rgba(215, 255, 63, .34); }
+.hall-tomb:hover .hall-tomb__art img { transform: scale(1.035); filter: saturate(1.08); }
+
+.hall-tomb__body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hall-tomb__body h2 {
+  margin: 0;
+  overflow: hidden;
+  font: 400 clamp(18px, 2vw, 24px)/1.3 Georgia, "Noto Serif SC", serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hall-tomb__data {
+  display: flex;
+  gap: 26px;
+  font: 11px var(--mono);
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.hall-tomb__data b { color: #f1f0e9; font-weight: 400; }
+
+.hall-tomb__badge {
+  justify-self: start;
+  padding: 3px 9px;
+  border: 1px solid rgba(215, 255, 63, .32);
+  color: var(--acid);
+  font: 8px var(--mono);
+  letter-spacing: .18em;
+}
+
+.hall-message {
+  padding-top: 40px;
+  padding-bottom: 40px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ── 页脚 ─────────────────────────────────────────── */
+.hall-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 84px;
+  padding-top: 26px;
+  padding-bottom: 46px;
+  border-top: 1px solid var(--line);
+  font: 9px var(--mono);
+  letter-spacing: .09em;
+  color: #7d827a;
+}
+
+.hall-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #b0b4ab;
+  transition: color .2s;
+}
+
+.hall-footer a:hover { color: var(--acid); }
+
+@media (max-width: 900px) {
+  .hall-tomb { grid-template-columns: 52px 240px minmax(0, 1fr); gap: 18px; }
+}
+
+@media (max-width: 720px) {
+  .hall-page > header,
+  .hall-page > section,
+  .hall-page > footer,
+  .hall-page > p { padding-inline: 22px; }
+
+  .hall-intro { padding-top: 56px; }
+  .hall-stats { margin-top: 32px; margin-bottom: 46px; }
+  .hall-stats div { padding: 18px 14px; }
+  .hall-tomb { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px 0; }
+  .hall-tomb__index { order: -1; }
+  .hall-tomb__body h2 { white-space: normal; }
+  .hall-footer { flex-direction: column; align-items: flex-start; gap: 12px; }
+  /* 玻璃在小屏上减到两片，避免遮挡 */
+  .hall-glass i:nth-child(n + 3) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall-glass i { animation: none; }
+  .hall-tomb { opacity: 1; transform: none; transition: none; }
+}
