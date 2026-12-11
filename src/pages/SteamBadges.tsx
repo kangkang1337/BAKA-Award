@@ -32,6 +32,9 @@ const API_ROOT = new URL(`${BASE_URL}v1/`, window.location.origin)
 const coverUrl = (appId: number) => new URL(`cover/${appId}`, API_ROOT).toString()
 
 const numberLabel = (value: number) => value.toLocaleString('zh-CN')
+// Steam CDN 在国内不稳，统一走 Worker 转发
+const proxied = (url: string | null) =>
+  url && /^https?:/i.test(url) ? API_ROOT.origin + '/v1/badge-icon?src=' + encodeURIComponent(url) : url
 
 export function SteamBadges({ onHome }: { onHome: () => void }) {
   const [payload, setPayload] = useState<BadgePayload | null>(null)
@@ -121,7 +124,7 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
           const name = appId ? names.get(appId) : undefined
           const coverId = appId ?? entry.badgeId
           const icon = appId ? iconMap['app:' + appId] : iconMap['badge:' + entry.badgeId]
-          const image = icon ?? entry.imageUrl ?? (appId ? coverUrl(appId) : null)
+          const image = proxied(icon ?? entry.imageUrl ?? null) ?? (appId ? coverUrl(appId) : null)
           return <figure className="badge-case" key={entry.badgeId}>
             <div className="badge-case__shot">
               <img className="badge-case__icon" src={image ?? coverUrl(coverId)} alt=""
@@ -145,6 +148,7 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
     </footer>
   </main>
 }
+
 
 
 

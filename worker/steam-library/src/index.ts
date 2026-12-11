@@ -482,6 +482,20 @@ async function badgesResponse(db: D1Database) {
     })),
   }
 }
+/** 代理 Steam 徽章图标：Worker 的网络能到 CDN，客户端不必直连。 */
+async function badgeIconResponse(src: string | null) {
+  if (!src || !/^https:\/\/[a-z0-9.-]+\.steamstatic\.com\//i.test(src)) {
+    return new Response(null, { status: 400 })
+  }
+  const upstream = await fetch(src)
+  if (!upstream.ok) return new Response(null, { status: 502 })
+  return new Response(upstream.body, {
+    headers: {
+      'content-type': upstream.headers.get('content-type') ?? 'image/png',
+      'cache-control': 'public, max-age=2592000, immutable',
+    },
+  })
+}
 async function route(request: Request, env: Env) {
   const url = new URL(request.url)
   const path = url.pathname.replace(/\/+$/, '') || '/'
@@ -493,6 +507,7 @@ async function route(request: Request, env: Env) {
   }
   if (request.method === 'GET' && path === '/v1/library') return json(await libraryResponse(env.DB))
   if (request.method === 'GET' && path === '/v1/badges') return json(await badgesResponse(env.DB))
+  if (request.method === 'GET' && path === '/v1/badge-icon') return badgeIconResponse(url.searchParams.get('src'))
   if (request.method === 'GET' && path === '/v1/monthly') {
     const requested = url.searchParams.get('month') ?? currentMonth()
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(requested)) throw new HttpError(400, 'invalid_month')
@@ -545,6 +560,7 @@ export default {
     })())
   },
 }
+
 
 
 
