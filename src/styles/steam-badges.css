@@ -1,0 +1,247 @@
+/* 徽章陈列：等级卡 + 玻璃罩展柜，沿用 hall / panorama 的深色酸绿语言 */
+
+.badges-page {
+  position: relative;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(80% 50% at 50% -10%, rgba(215, 255, 63, .045), transparent 62%),
+    #101310;
+  color: #f1f0e9;
+}
+
+.badges-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 52px 52px;
+  opacity: .24;
+  pointer-events: none;
+}
+
+.badges-page > header,
+.badges-page > section,
+.badges-page > footer,
+.badges-page > p {
+  position: relative;
+  z-index: 1;
+  max-width: min(1400px, 94vw);
+  margin: 0 auto;
+  padding-inline: 40px;
+}
+
+.badges-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  border-bottom: 1px solid var(--line);
+}
+
+.badges-brand { display: inline-flex; align-items: center; }
+
+.badges-topbar__note {
+  font: 9px var(--mono);
+  letter-spacing: .09em;
+  color: #8b9088;
+}
+
+.badges-intro { padding-top: 72px; padding-bottom: 30px; }
+
+.badges-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 9px var(--mono);
+  letter-spacing: .16em;
+  color: var(--acid);
+}
+
+.badges-kicker span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acid);
+}
+
+.badges-intro h1 {
+  margin: 22px 0 0;
+  font: 400 clamp(42px, 6vw, 76px)/1 Georgia, "Noto Serif SC", serif;
+  letter-spacing: -.01em;
+}
+
+.badges-intro h1 em { font-style: normal; color: var(--acid); }
+
+.badges-intro p {
+  max-width: 54ch;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+/* ── 等级卡 ───────────────────────────────────────── */
+.badges-level {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+  margin: 26px 0 44px;
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  background: linear-gradient(150deg, #171b17, #101310);
+}
+
+.badges-level__num {
+  font: 400 clamp(48px, 6vw, 72px)/1 var(--mono);
+  color: var(--acid);
+}
+
+.badges-level__body { display: grid; gap: 9px; min-width: 0; }
+.badges-level__body > span { font: 9px var(--mono); letter-spacing: .18em; color: #8b9088; }
+
+.badges-level__bar {
+  height: 4px;
+  border-radius: 999px;
+  background: #232a1f;
+  overflow: hidden;
+}
+
+.badges-level__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a8d63a, #d7ff3f);
+}
+
+.badges-level__body small { color: var(--muted); font: 10px var(--mono); letter-spacing: .03em; }
+
+.badges-level__count { display: grid; justify-items: end; gap: 3px; }
+.badges-level__count b { font: 400 26px/1 var(--mono); color: #f1f0e9; }
+.badges-level__count span { font: 9px var(--mono); letter-spacing: .12em; color: var(--muted); }
+
+/* ── 展柜 ─────────────────────────────────────────── */
+.badges-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 14px;
+  padding-bottom: 12px;
+}
+
+.badge-case {
+  margin: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.badge-case__shot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #eee7d614;
+  background:
+    radial-gradient(70% 60% at 50% 32%, rgba(215, 255, 63, .07), transparent 70%),
+    #151a15;
+}
+
+/* 徽章本体：悬停放大并发光 */
+.badge-case__icon {
+  position: relative;
+  z-index: 1;
+  width: 58%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transition: transform .32s ease, filter .32s ease;
+}
+
+.badge-case__fallback {
+  position: absolute;
+  z-index: 0;
+  color: #3b4a33;
+  font: 400 34px/1 var(--mono);
+}
+
+/* 玻璃罩：默认贴着，悬停时向上浮起 */
+.badge-case__glass {
+  position: absolute;
+  inset: 6px;
+  z-index: 2;
+  border: 1px solid rgba(241, 240, 233, .16);
+  background: linear-gradient(168deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .015) 42%, rgba(255, 255, 255, .04));
+  box-shadow: inset 0 0 22px rgba(255, 255, 255, .05);
+  transition: transform .34s cubic-bezier(.22, .8, .3, 1), border-color .34s;
+  pointer-events: none;
+}
+
+.badge-case:hover .badge-case__glass {
+  transform: translateY(-9px);
+  border-color: rgba(215, 255, 63, .38);
+}
+
+.badge-case:hover .badge-case__icon {
+  transform: scale(1.16);
+  filter: brightness(1.15) drop-shadow(0 0 16px rgba(215, 255, 63, .55));
+}
+
+.badge-case figcaption { display: grid; gap: 3px; padding: 0 2px; }
+
+.badge-case figcaption b {
+  overflow: hidden;
+  color: #e6e0d1;
+  font-size: 11px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge-case figcaption span { color: #8b9088; font: 9px var(--mono); letter-spacing: .03em; }
+
+.badges-message {
+  padding-top: 30px;
+  padding-bottom: 30px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.badges-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 40px;
+  padding-top: 22px;
+  padding-bottom: 40px;
+  border-top: 1px solid var(--line);
+  font: 9px var(--mono);
+  letter-spacing: .09em;
+  color: #7d827a;
+}
+
+.badges-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #b0b4ab;
+  transition: color .2s;
+}
+
+.badges-footer a:hover { color: var(--acid); }
+
+@media (max-width: 720px) {
+  .badges-page > header,
+  .badges-page > section,
+  .badges-page > footer,
+  .badges-page > p { padding-inline: 22px; }
+
+  .badges-intro { padding-top: 48px; }
+  .badges-level { grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 18px; }
+  .badges-level__count { grid-column: 1 / -1; justify-items: start; }
+  .badges-wall { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; }
+  .badges-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+}

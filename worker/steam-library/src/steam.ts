@@ -173,6 +173,70 @@ function apiUrl(endpoint: string, env: Env, appId: number) {
   return url.toString()
 }
 
+const STEAM_BADGES_URL = 'https://api.steampowered.com/IPlayerService/GetBadges/v1/'
+
+export interface SteamBadge {
+  badgeId: number
+  level: number
+  xp: number
+  scarcity: number | null
+  completionTime: string | null
+}
+
+export interface SteamBadgeSummary {
+  playerXp: number
+  playerLevel: number
+  xpNeeded: number
+  badges: SteamBadge[]
+}
+
+/**
+ * IPlayerService/GetBadges：公开接口，不需要登录态。
+ * 游戏徽章的 badgeId 通常等于 appid，活动徽章是别的编号，页面上按这个区分。
+ */
+export async function getBadges(env: Env): Promise<SteamBadgeSummary> {
+  validateSteamSecrets(env)
+  const url = new URL(STEAM_BADGES_URL)
+  url.searchParams.set('key', env.STEAM_API_KEY!)
+  url.searchParams.set('steamid', env.STEAM_ID64!)
+  const payload = await fetchJson(url.toString(), 'badges')
+  const response = object(payload.response)
+  if (!response) throw new SteamFailure('steam-response-invalid')
+
+  const playerXp = Number(response.player_xp ?? 0)
+  const playerLevel = Number(response.player_level ?? 0)
+  const nextLevel = Number(response.player_xp_needed_to_level_up ?? 0)
+  if (!Number.isFinite(playerXp) || !Number.isFinite(playerLevel)) throw new SteamFailure('steam-data-invalid')
+
+  const badges: SteamBadge[] = []
+  for (const item of Array.isArray(response.badges) ? response.badges : []) {
+    const entry = object(item)
+    const badgeId = entry?.badgeid
+    if (!Number.isSafeInteger(badgeId)) continue
+    const xp = Number(entry?.xp ?? 0)
+    const level = Number(entry?.level ?? 0)
+    const scarcity = entry?.scarcity
+    const completion = entry?.completion_time
+    badges.push({
+      badgeId: Number(badgeId),
+      level: Number.isFinite(level) ? level : 0,
+      xp: Number.isFinite(xp) ? xp : 0,
+      scarcity: Number.isFinite(Number(scarcity)) && Number(scarcity) > 0 ? Number(scarcity) : null,
+      completionTime: Number.isFinite(Number(completion)) && Number(completion) > 0
+        ? new Date(Number(completion) * 1000).toISOString()
+        : null,
+    })
+  }
+
+  return {
+    playerXp,
+    playerLevel,
+    // player_xp_needed_to_level_up 是「升到下一级所需的累计经验」，减去当前经验就是还差多少
+    xpNeeded: Number.isFinite(nextLevel) ? Math.max(0, nextLevel - playerXp) : 0,
+    badges,
+  }
+}
+
 export async function getAchievementProgress(env: Env, appId: number, cachedSchema?: { total: number | null; status: 'ready' | 'unsupported' | 'failed'; checkedAt: string } | null, forceSchemaRefresh = false): Promise<AchievementResult> {
   let total: number | null = null
   let schemaStatus: 'ready' | 'unsupported' | 'failed'
@@ -538,3 +602,4 @@ export async function getStoreEstimate(appId: number, exchange: { rate: number; 
     return { status: 'failed', region: null, currency: null, initial: null, final: null, headerImage, exchangeRate: null, exchangeRateAt: null, checkedAt }
   }
 }
+

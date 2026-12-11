@@ -450,6 +450,27 @@ async function monthlyCached(db: D1Database, month: string) {
   return response
 }
 
+/** Steam 徽章：等级、经验、每个徽章的等级与稀有度。 */
+async function badgesResponse(db: D1Database) {
+  const state = await db.prepare(`SELECT player_xp, player_level, xp_needed, badge_count, synced_at
+    FROM steam_badge_state WHERE singleton_id=1`).first<Record<string, unknown>>()
+  const result = await db.prepare(`SELECT badgeid, level, xp, scarcity, completion_time
+    FROM steam_badges ORDER BY xp DESC, badgeid`).all<Record<string, unknown>>()
+  return {
+    playerXp: Number(state?.player_xp ?? 0),
+    playerLevel: Number(state?.player_level ?? 0),
+    xpNeeded: Number(state?.xp_needed ?? 0),
+    badgeCount: Number(state?.badge_count ?? 0),
+    syncedAt: state?.synced_at ?? null,
+    badges: (result.results ?? []).map(row => ({
+      badgeId: Number(row.badgeid),
+      level: Number(row.level),
+      xp: Number(row.xp),
+      scarcity: row.scarcity === null ? null : Number(row.scarcity),
+      completionTime: row.completion_time ?? null,
+    })),
+  }
+}
 async function route(request: Request, env: Env) {
   const url = new URL(request.url)
   const path = url.pathname.replace(/\/+$/, '') || '/'
@@ -460,6 +481,7 @@ async function route(request: Request, env: Env) {
     return coverResponse(env.DB, appId)
   }
   if (request.method === 'GET' && path === '/v1/library') return json(await libraryResponse(env.DB))
+  if (request.method === 'GET' && path === '/v1/badges') return json(await badgesResponse(env.DB))
   if (request.method === 'GET' && path === '/v1/monthly') {
     const requested = url.searchParams.get('month') ?? currentMonth()
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(requested)) throw new HttpError(400, 'invalid_month')
@@ -512,3 +534,4 @@ export default {
     })())
   },
 }
+

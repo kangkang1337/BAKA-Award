@@ -1,7 +1,7 @@
 import { WorkflowEntrypoint } from 'cloudflare:workers'
 import type { AchievementResult, D1PreparedStatement, Env, OwnedGame, PriceResult, StagedGame, WorkflowEvent, WorkflowStep } from './types'
 import { achievementNeedsRefresh, ownedFieldsChanged, priceNeedsRefresh } from './queue-policy'
-import { getAchievementProgress, getExchangeRate, getOwnedGames, getStoreEstimate, resetSteamRequestState, steamRequestsBlocked, SteamFailure } from './steam'
+import { getAchievementProgress, getBadges, getExchangeRate, getOwnedGames, getStoreEstimate, resetSteamRequestState, steamRequestsBlocked, SteamFailure } from './steam'
 
 interface PreviousGameRow {
   steam_app_id: number
@@ -428,6 +428,29 @@ async function pruneOldRuns(env: Env, now: string) {
   return results.map(result => result.meta?.changes ?? 0)
 }
 
+/**
+ * Steam 徽章：等级、经验，以及每个徽章的等级/稀有度。
+ * 变化很慢，6 小时拉一次就够，避免占用 Steam 的请求预算。
+ */
+async function syncBadges(env: Env, capturedAt: string) {
+  const state = await env.DB.prepare('SELECT synced_at FROM steam_badge_state WHERE singleton_id=1')
+    .first<{ synced_at: string }>()
+  const last = Date.parse(state?.synced_at ?? '')
+  if (Number.isFinite(last) && Date.now() - last < 6 * 3_600_000) return { skipped: true }
+
+  const summary = await getBadges(env)
+  const statements: D1PreparedStatement[] = [env.DB.prepare('DELETE FROM steam_badges')]
+  for (const badge of summary.badges) {
+    statements.push(env.DB.prepare(`INSERT INTO steam_badges (badgeid, level, xp, scarcity, completion_time, synced_at)
+      VALUES (?, ?, ?, ?, ?, ?)`).bind(
+      badge.badgeId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt))
+  }
+  statements.push(env.DB.prepare(`INSERT OR REPLACE INTO steam_badge_state
+    (singleton_id, player_xp, player_level, xp_needed, badge_count, synced_at) VALUES (1, ?, ?, ?, ?, ?)`)
+    .bind(summary.playerXp, summary.playerLevel, summary.xpNeeded, summary.badges.length, capturedAt))
+  for (const group of chunk(statements, 90)) await env.DB.batch(group)
+  return { count: summary.badges.length }
+}
 async function failRun(env: Env, runId: string, error: unknown) {
   const code = error instanceof SteamFailure ? error.category : 'sync-internal-error'
   await env.DB.prepare(`UPDATE sync_runs SET status='failed', error_code=?, completed_at=?, current_stage='failed' WHERE id=?`)
@@ -576,6 +599,11 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     // 发布后的维护与已发布状态解耦：采样或清理失败只记录，不把 succeeded 的 run 改成 failed
     try {
       await step.do('record-daily-snapshot', () => recordDailySnapshot(this.env, runId, published.syncId, published.completedAt))
+    try {
+      await step.do('sync-badges', () => syncBadges(this.env, published.completedAt))
+    } catch (error) {
+      console.error('badges-failed', error instanceof Error ? error.message : 'unknown')
+    }
     } catch (error) {
       console.error('daily-snapshot-failed', error instanceof Error ? error.message : 'unknown')
     }
@@ -593,3 +621,4 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     }
   }
 }
+
