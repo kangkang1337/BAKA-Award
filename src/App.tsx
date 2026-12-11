@@ -25,5 +25,5 @@ export default function App() {
   if (path === '/hall' || path === '/hall/') return <Suspense fallback={<main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: '#d9d1c3', background: '#101310' }}>正在打开全成就长廊…</main>}><SteamHall onHome={() => go('/')}/></Suspense>
   if (path === '/2025' || path === '/2025/') return <Ceremony data={year2025} onHome={() => go('/')}/>
   if (path === '/2026' || path === '/2026/') return <Ceremony data={year2026} onHome={() => go('/')}/>
-  return <Home openCeremony={year => go(`/${year}`)} openMobileEx={() => go('/2026/ex/mobile')} openSteamFilm={() => go('/steam-film')} openHall={() => go('/hall')}/>
+  return <Home openCeremony={year => go(`/${year}`)} openMobileEx={() => go('/2026/ex/mobile')} openSteamFilm={() => go('/steam-film')} openHall={() => go('/hall')} openPanorama={() => go('/panorama')}/>
 }
