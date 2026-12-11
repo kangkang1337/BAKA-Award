@@ -44,6 +44,12 @@ Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时�
 
 数据直接读 `/v1/library` 并在浏览器里筛出 `achievementUnlocked === achievementTotal`，不需要新增接口。入口在主页 hero 区，与 FIRST PLAY TIMELINE 并排。
 
+## 时长全景
+
+`/panorama` 把每款玩过的游戏画成一块矩形，面积正比于游玩时长（treemap，二分切割实现，`src/data/treemap.ts`），全成就的块用酸绿描边。只统计游玩时长大于 0 的游戏，零时长不占面积。窄屏切换到竖版画布并隐藏块内文字，避免整体缩放后文字小到不可读。
+
+导航里有四个 tab：时间轴 / 我的 / 月报 / 全景。
+
 ## 项目结构
 
 ```text
