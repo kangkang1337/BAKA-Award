@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { SteamFilmNav } from '../components/SteamFilmNav'
 import '../styles/steam-panorama.css'
@@ -36,42 +37,23 @@ function tileWidth(minutes: number) {
 }
 
 /**
- * 逐行铺满的布局。
- *
- * 每一行的卡片数量逐渐变多（3、4、5…），行内卡片同高、宽度 = 行高 × 460/215，
- * 所以每行正好铺满容器宽度；越靠后卡片越小，但至少还有八九十像素。
- * 用二分调整「每行增长的速度」让总高度贴合可用高度。
+ * 网格镶嵌：每个单元本身就是 460:215 的比例，卡片占 n×n 个单元。
+ * 占几格由时长决定，所以大的铺开、小的密排，但所有边都落在同一套网格线上。
  */
-function planRows(games: LibraryGame[], width: number, height: number) {
-  if (!games.length || width <= 0 || height <= 0) return [] as { games: LibraryGame[]; rowHeight: number }[]
+function sizeOf(minutes: number) {
+  if (minutes >= 100 * 60) return 3
+  if (minutes >= 20 * 60) return 2
+  return 1
+}
 
-  const build = (grow: number) => {
-    const rows: { games: LibraryGame[]; rowHeight: number }[] = []
-    let index = 0
-    let row = 0
-    while (index < games.length) {
-      const count = Math.max(2, Math.round(3 + row * grow))
-      const slice = games.slice(index, index + count)
-      rows.push({ games: slice, rowHeight: width / (slice.length * RATIO) })
-      index += count
-      row += 1
-    }
-    return rows
-  }
-
-  const totalHeight = (rows: { rowHeight: number }[]) => rows.reduce((sum, row) => sum + row.rowHeight, 0)
-
-  let low = 0.02
-  let high = 3
-  let best = build(low)
-  for (let step = 0; step < 26; step += 1) {
-    const mid = (low + high) / 2
-    const rows = build(mid)
-    best = rows
-    if (totalHeight(rows) > height) low = mid
-    else high = mid
-  }
-  return best
+function planGrid(games: LibraryGame[], width: number, height: number) {
+  if (!games.length || width <= 0 || height <= 0) return null
+  const cells = games.reduce((sum, game) => sum + sizeOf(game.playtimeMinutes) ** 2, 0)
+  // 需要的总格数 ≈ cells；dense 填充会浪费一些，留 30% 余量
+  const ideal = Math.sqrt((cells * 1.3 * width) / (height * RATIO))
+  const cols = Math.max(12, Math.min(48, Math.ceil(ideal)))
+  const cellWidth = width / cols
+  return { cols, cellWidth, cellHeight: cellWidth / RATIO }
 }
 
 export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNavigate: (path: string) => void }) {
@@ -130,14 +112,13 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
     return () => observer.disconnect()
   }, [desktop, state])
 
-  const rows = useMemo(
-    () => (desktop && wallSize.w > 0 && wallSize.h > 0 ? planRows(played, wallSize.w, wallSize.h) : []),
+  const grid = useMemo(
+    () => (desktop && wallSize.w > 0 && wallSize.h > 0 ? planGrid(played, wallSize.w, wallSize.h) : null),
     [desktop, played, wallSize],
   )
 
-  const renderTile = (game: LibraryGame, width: number, rowHeight?: number) => {
+  const renderTile = (game: LibraryGame, style: CSSProperties) => {
     const perfect = isPerfect(game)
-    const style = rowHeight ? { width: `${width}px`, height: `${rowHeight}px` } : { width: `${width}px` }
     return <figure key={game.steamAppId} className={`panorama-tile${perfect ? ' is-perfect' : ''}`}
       style={style}
       title={`${game.name} · ${hoursLabel(game.playtimeMinutes)}${perfect ? ' · 全成就' : ''}`}>
@@ -169,12 +150,16 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
 
     {state === 'ready' && played.length > 0 && <section ref={wallRef} className={`panorama-wall${desktop ? ' is-fit' : ''}`}>
       {desktop
-        ? <div className="panorama-rows">
-            {rows.map((row, index) => <div key={index} className="panorama-row" style={{ height: `${row.rowHeight}px` }}>
-              {row.games.map(game => renderTile(game, row.rowHeight * RATIO, row.rowHeight))}
-            </div>)}
+        ? grid && <div className="panorama-grid" style={{
+            gridTemplateColumns: `repeat(${grid.cols}, ${grid.cellWidth}px)`,
+            gridAutoRows: `${grid.cellHeight}px`,
+          }}>
+            {played.map(game => {
+              const size = sizeOf(game.playtimeMinutes)
+              return renderTile(game, { gridColumn: `span ${size}`, gridRow: `span ${size}` })
+            })}
           </div>
-        : played.map(game => renderTile(game, tileWidth(game.playtimeMinutes)))}
+        : played.map(game => renderTile(game, { width: `${tileWidth(game.playtimeMinutes)}px` }))}
     </section>}
 
     <footer className="panorama-footer">
