@@ -20,3 +20,11 @@
   .steam-section-tabs>a[aria-current="page"]::after { right: 7px; left: 7px; }
   .steam-section-folio { display: none; }
 }
+
+/* 四个 tab 在 320-360px 的机器上会和品牌字挤在一起，只留 B. 图标 */
+@media (max-width: 380px) {
+  .steam-section-header { gap: 4px; }
+  .steam-section-brand>b { display: none; }
+  .steam-section-tabs>a { min-width: 42px; padding: 0 4px; font-size: 9px; }
+  .steam-section-tabs>a[aria-current="page"]::after { right: 4px; left: 4px; }
+}

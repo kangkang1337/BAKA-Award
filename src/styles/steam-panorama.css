@@ -1,0 +1,176 @@
+/* 时长全景：沿用 hall 的深色 + acid 语言，SVG 按 viewBox 自适应 */
+
+.panorama-page {
+  position: relative;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(80% 50% at 50% -10%, rgba(215, 255, 63, .04), transparent 60%),
+    #101310;
+  color: #f1f0e9;
+}
+
+.panorama-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 52px 52px;
+  opacity: .22;
+  pointer-events: none;
+}
+
+.panorama-page > header,
+.panorama-page > section,
+.panorama-page > footer,
+.panorama-page > p {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-inline: 40px;
+}
+
+.panorama-intro { padding-top: 64px; padding-bottom: 28px; }
+
+.panorama-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 9px var(--mono);
+  letter-spacing: .16em;
+  color: var(--acid);
+}
+
+.panorama-kicker span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acid);
+}
+
+.panorama-intro h1 {
+  margin: 22px 0 0;
+  font: 400 clamp(40px, 6vw, 72px)/1 Georgia, "Noto Serif SC", serif;
+  letter-spacing: -.01em;
+}
+
+.panorama-intro h1 em { font-style: normal; color: var(--acid); }
+
+.panorama-intro p {
+  max-width: 54ch;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.panorama-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px;
+  margin-top: 22px;
+  font: 10px var(--mono);
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.panorama-stats b {
+  margin-right: 5px;
+  color: #f1f0e9;
+  font-weight: 400;
+  font-size: 15px;
+}
+
+/* ── 画布 ─────────────────────────────────────────── */
+.panorama-canvas { padding-bottom: 8px; }
+
+.panorama-canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  background: #0b0e10;
+}
+
+.panorama-cell rect {
+  fill: #1a2328;
+  stroke: #0a0d0f;
+  stroke-width: 1;
+  transition: fill .18s ease;
+}
+
+.panorama-cell:nth-child(3n) rect { fill: #1d262c; }
+.panorama-cell:nth-child(5n) rect { fill: #172026; }
+
+.panorama-cell:hover rect { fill: #2b3a41; }
+
+.panorama-cell.is-perfect rect {
+  fill: #26351f;
+  stroke: rgba(215, 255, 63, .45);
+  stroke-width: 1.5;
+}
+
+.panorama-cell.is-perfect:hover rect { fill: #35491f; }
+
+.panorama-cell__name {
+  fill: #ece6d6;
+  font: 12px Georgia, "Noto Serif SC", serif;
+  pointer-events: none;
+}
+
+.panorama-cell__time {
+  fill: #93a09a;
+  font: 9px var(--mono);
+  letter-spacing: .04em;
+  pointer-events: none;
+}
+
+.panorama-cell.is-perfect .panorama-cell__time { fill: #b6d98a; }
+
+.panorama-message {
+  padding-top: 30px;
+  padding-bottom: 30px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.panorama-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 30px;
+  padding-top: 22px;
+  padding-bottom: 40px;
+  border-top: 1px solid var(--line);
+  font: 9px var(--mono);
+  letter-spacing: .09em;
+  color: #7d827a;
+}
+
+.panorama-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #b0b4ab;
+  transition: color .2s;
+}
+
+.panorama-footer a:hover { color: var(--acid); }
+
+/* 小屏：viewBox 整体缩放会把 SVG 文字压到 3px 以下，直接隐藏，靠色块和 title 辨认 */
+@media (max-width: 720px) {
+  .panorama-page > header,
+  .panorama-page > section,
+  .panorama-page > footer,
+  .panorama-page > p { padding-inline: 22px; }
+
+  .panorama-intro { padding-top: 44px; }
+  .panorama-cell__name,
+  .panorama-cell__time { display: none; }
+  .panorama-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
