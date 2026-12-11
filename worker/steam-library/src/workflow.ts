@@ -469,7 +469,7 @@ async function syncBadges(env: Env, capturedAt: string) {
         (badgeid, appid, level, xp, scarcity, completion_time, synced_at, image_url)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(
         badge.badgeId, badge.appId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt,
-        badge.appId ? icons.get(pp:) ?? null : icons.get(adge:) ?? null))
+        badge.appId ? (icons.get('app:' + badge.appId) ?? null) : (icons.get('badge:' + badge.badgeId) ?? null)))
     }
     for (const group of chunk(statements, 90)) await env.DB.batch(group)
     await trace(`details:${summary.badges.length}`)
