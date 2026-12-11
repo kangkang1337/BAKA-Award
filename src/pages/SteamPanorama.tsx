@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { SteamFilmNav } from '../components/SteamFilmNav'
@@ -47,12 +47,15 @@ function sizeOf(minutes: number) {
 }
 
 function planGrid(games: LibraryGame[], width: number, height: number) {
-  if (!games.length || width <= 0 || height <= 0) return null
+  if (!games.length || !(width > 0) || !(height > 0)) return null
   const cells = games.reduce((sum, game) => sum + sizeOf(game.playtimeMinutes) ** 2, 0)
+  if (!cells) return null
   // 需要的总格数 ≈ cells；dense 填充会浪费一些，留 30% 余量
   const ideal = Math.sqrt((cells * 1.3 * width) / (height * RATIO))
+  if (!Number.isFinite(ideal) || ideal <= 0) return null
   const cols = Math.max(12, Math.min(48, Math.ceil(ideal)))
   const cellWidth = width / cols
+  if (!Number.isFinite(cellWidth) || cellWidth <= 0) return null
   return { cols, cellWidth, cellHeight: cellWidth / RATIO }
 }
 
@@ -61,8 +64,6 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
   // 桌面端要一屏装下，所以得知道可用区域；窄屏仍然允许滚动
   const [viewport, setViewport] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }))
-  const wallRef = useRef<HTMLElement | null>(null)
-  const [wallSize, setWallSize] = useState({ w: 0, h: 0 })
 
   useEffect(() => {
     const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight })
@@ -97,25 +98,14 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
   // 桌面：可用宽高 → 反推缩放系数，让整墙刚好铺满一屏；窄屏退回固定 px 宽度并允许滚动
   const desktop = viewport.w >= 900
 
-  // 墙的高度由 flex 撑满剩余视口，实测后才知道；卡片尺寸反过来依赖它
-  useEffect(() => {
-    const element = wallRef.current
-    if (!desktop || !element) return
-    const measure = () => setWallSize({
-      // clientWidth 包含左右 padding（40px × 2），可排布宽度要减掉
-      w: Math.max(0, element.clientWidth - 80),
-      h: element.clientHeight,
-    })
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [desktop, state])
-
-  const grid = useMemo(
-    () => (desktop && wallSize.w > 0 && wallSize.h > 0 ? planGrid(played, wallSize.w, wallSize.h) : null),
-    [desktop, played, wallSize],
-  )
+  // 直接用视口尺寸估算，不依赖 DOM 测量：
+  // header 76 + 压缩后的标题区约 174 + 页脚约 62
+  const grid = useMemo(() => {
+    if (!desktop || !played.length) return null
+    const wallWidth = Math.max(320, Math.min(1120, viewport.w) - 80)
+    const wallHeight = Math.max(220, viewport.h - 76 - 174 - 62)
+    return planGrid(played, wallWidth, wallHeight)
+  }, [desktop, played, viewport])
 
   const renderTile = (game: LibraryGame, style: CSSProperties) => {
     const perfect = isPerfect(game)
@@ -148,7 +138,7 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
     {state === 'loading' && <p className="panorama-message">正在读取游戏库…</p>}
     {state === 'error' && <p className="panorama-message">暂时读不到游戏库，稍后再试</p>}
 
-    {state === 'ready' && played.length > 0 && <section ref={wallRef} className={`panorama-wall${desktop ? ' is-fit' : ''}`}>
+    {state === 'ready' && played.length > 0 && <section className={`panorama-wall${desktop ? ' is-fit' : ''}`}>
       {desktop
         ? grid && <div className="panorama-grid" style={{
             gridTemplateColumns: `repeat(${grid.cols}, ${grid.cellWidth}px)`,
@@ -169,3 +159,4 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
     </footer>
   </main>
 }
+
