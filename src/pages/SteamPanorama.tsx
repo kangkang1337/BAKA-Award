@@ -46,17 +46,40 @@ function sizeOf(minutes: number) {
   return 1
 }
 
+/** 用 skyline 模拟 dense 排布后的行数，sizes 需要从大到小传入 */
+function simulateRows(sizes: number[], cols: number) {
+  const heights = new Array<number>(cols).fill(0)
+  for (const size of sizes) {
+    let bestLevel = Infinity
+    let bestCol = 0
+    for (let col = 0; col + size <= cols; col += 1) {
+      let level = 0
+      for (let offset = 0; offset < size; offset += 1) level = Math.max(level, heights[col + offset] ?? 0)
+      if (level < bestLevel) { bestLevel = level; bestCol = col }
+    }
+    for (let offset = 0; offset < size; offset += 1) heights[bestCol + offset] = bestLevel + size
+  }
+  return heights.length ? Math.max(...heights) : 0
+}
+
 function planGrid(games: LibraryGame[], width: number, height: number) {
   if (!games.length || !(width > 0) || !(height > 0)) return null
-  const cells = games.reduce((sum, game) => sum + sizeOf(game.playtimeMinutes) ** 2, 0)
+  const sizes = games.map(game => sizeOf(game.playtimeMinutes))
+  const cells = sizes.reduce((sum, size) => sum + size * size, 0)
   if (!cells) return null
-  // 让内容高度正好贴合可用高度：cells/cols 行 × 每行高 ≈ height
-  const ideal = Math.sqrt((cells * width) / (height * RATIO))
-  if (!Number.isFinite(ideal) || ideal <= 0) return null
-  const cols = Math.max(10, Math.min(44, Math.round(ideal)))
-  const cellWidth = width / cols
-  if (!Number.isFinite(cellWidth) || cellWidth <= 0) return null
-  return { cols, cellWidth, cellHeight: cellWidth / RATIO }
+
+  // 先给一个理论列数，再逐列加大直到模拟出来的行数真的装得下
+  const ideal = Math.round(Math.sqrt((cells * width) / (height * RATIO)))
+  for (let cols = Math.max(8, ideal); cols <= 64; cols += 1) {
+    const cellWidth = width / cols
+    if (!Number.isFinite(cellWidth) || cellWidth <= 0) return null
+    const cellHeight = cellWidth / RATIO
+    if (simulateRows(sizes, cols) * cellHeight <= height) return { cols, cellWidth, cellHeight }
+  }
+
+  // 极端情况：按 64 列铺，反正会被裁一点
+  const cellWidth = width / 64
+  return { cols: 64, cellWidth, cellHeight: cellWidth / RATIO }
 }
 
 export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNavigate: (path: string) => void }) {
