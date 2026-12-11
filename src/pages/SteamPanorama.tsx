@@ -50,10 +50,10 @@ function planGrid(games: LibraryGame[], width: number, height: number) {
   if (!games.length || !(width > 0) || !(height > 0)) return null
   const cells = games.reduce((sum, game) => sum + sizeOf(game.playtimeMinutes) ** 2, 0)
   if (!cells) return null
-  // 需要的总格数 ≈ cells；dense 填充会浪费一些，留 30% 余量
-  const ideal = Math.sqrt((cells * 1.3 * width) / (height * RATIO))
+  // 让内容高度正好贴合可用高度：cells/cols 行 × 每行高 ≈ height
+  const ideal = Math.sqrt((cells * width) / (height * RATIO))
   if (!Number.isFinite(ideal) || ideal <= 0) return null
-  const cols = Math.max(12, Math.min(48, Math.ceil(ideal)))
+  const cols = Math.max(10, Math.min(44, Math.round(ideal)))
   const cellWidth = width / cols
   if (!Number.isFinite(cellWidth) || cellWidth <= 0) return null
   return { cols, cellWidth, cellHeight: cellWidth / RATIO }
@@ -102,7 +102,7 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
   // header 76 + 压缩后的标题区约 174 + 页脚约 62
   const grid = useMemo(() => {
     if (!desktop || !played.length) return null
-    const wallWidth = Math.max(320, Math.min(1120, viewport.w) - 80)
+    const wallWidth = Math.max(320, Math.min(1400, viewport.w * 0.94) - 80)
     const wallHeight = Math.max(220, viewport.h - 76 - 174 - 62)
     return planGrid(played, wallWidth, wallHeight)
   }, [desktop, played, viewport])

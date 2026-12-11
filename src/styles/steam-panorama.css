@@ -98,6 +98,13 @@
    用 height 而不是 min-height——否则内容一旦超过视口，flex 容器会跟着长高，
    墙就分不到高度，overflow:hidden 会把整面墙裁成 0 像素（表现为全黑） */
 @media (min-width: 900px) {
+  .panorama-page > header,
+  .panorama-page > section,
+  .panorama-page > footer,
+  .panorama-page > p {
+    max-width: min(1400px, 94vw);
+    padding-inline: 40px;
+  }
   .panorama-page {
     display: flex;
     flex-direction: column;
@@ -237,6 +244,7 @@
   .panorama-tile figcaption span { font-size: 8px; }
   .panorama-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
+
 
 
 
