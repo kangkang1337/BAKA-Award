@@ -460,7 +460,7 @@ async function syncBadges(env: Env, capturedAt: string) {
     await trace(`fetched:${summary.badges.length}`)
 
     // 特殊徽章的图标从社区页抓，抓不到就退回封面/占位，不影响主流程
-    const icons = await fetchBadgeIcons(env).catch(() => new Map<number, string>())
+    const icons = await fetchBadgeIcons(env).catch(() => new Map<string, string>())
     await trace(`icons:${icons.size}`)
 
     const statements: D1PreparedStatement[] = [env.DB.prepare('DELETE FROM steam_badges')]
@@ -469,7 +469,7 @@ async function syncBadges(env: Env, capturedAt: string) {
         (badgeid, appid, level, xp, scarcity, completion_time, synced_at, image_url)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(
         badge.badgeId, badge.appId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt,
-        badge.appId ? null : icons.get(badge.badgeId) ?? null))
+        badge.appId ? icons.get(pp:) ?? null : icons.get(adge:) ?? null))
     }
     for (const group of chunk(statements, 90)) await env.DB.batch(group)
     await trace(`details:${summary.badges.length}`)
@@ -656,6 +656,7 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     }
   }
 }
+
 
 
 

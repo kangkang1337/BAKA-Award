@@ -611,8 +611,8 @@ export async function getStoreEstimate(appId: number, exchange: { rate: number; 
  * 特殊徽章（活动 / 年限）的图标只能从社区徽章页抓。
  * 游戏徽章的 badgeid 固定是 1，跳过以免错配——那类用游戏封面代替。
  */
-export async function fetchBadgeIcons(env: Env): Promise<Map<number, string>> {
-  const icons = new Map<number, string>()
+export async function fetchBadgeIcons(env: Env): Promise<Map<string, string>> {
+  const icons = new Map<string, string>()
   const steamid = env.STEAM_ID64
   if (!steamid) return icons
   for (let page = 1; page <= 3; page += 1) {
@@ -622,12 +622,14 @@ export async function fetchBadgeIcons(env: Env): Promise<Map<number, string>> {
       })
       if (!response.ok) break
       const html = await response.text()
-      for (const match of html.matchAll(/badges\/(\d+)\/([a-f0-9]{16,})\.(jpg|png)/g)) {
-        const id = Number(match[1])
-        if (!Number.isSafeInteger(id) || id <= 1) continue
-        if (!icons.has(id)) {
-          icons.set(id, `https://cdn.akamai.steamstatic.com/steamcommunity/public/images/badges/${match[1]}/${match[2]}.${match[3]}`)
-        }
+      for (const match of html.matchAll(/data-delayed-image="([^"]+)"/g)) {
+        const url = match[1]
+        // 游戏徽章：community_assets/images/items/<appid>/<hash>.png
+        const byApp = url.match(/\/items\/(\d+)\//)
+        if (byApp) { icons.set(`app:${byApp[1]}`, url); continue }
+        // 活动 / 年限徽章：public/images/badges/<badgeid>_<name>/level_XX.png
+        const byBadge = url.match(/\/badges\/(\d+)_/)
+        if (byBadge) icons.set(`badge:${byBadge[1]}`, url)
       }
     } catch {
       break
@@ -635,3 +637,4 @@ export async function fetchBadgeIcons(env: Env): Promise<Map<number, string>> {
   }
   return icons
 }
+
