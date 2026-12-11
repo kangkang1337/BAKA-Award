@@ -1,4 +1,4 @@
-/* 时长全景：沿用 hall 的深色 + acid 语言，SVG 按 viewBox 自适应 */
+/* 时长全景：头图卡片墙，卡片宽度表达时长权重，图片保持 460:215 原始比例 */
 
 .panorama-page {
   position: relative;
@@ -34,7 +34,7 @@
   padding-inline: 40px;
 }
 
-.panorama-intro { padding-top: 64px; padding-bottom: 28px; }
+.panorama-intro { padding-top: 64px; padding-bottom: 30px; }
 
 .panorama-kicker {
   display: flex;
@@ -85,51 +85,77 @@
   font-size: 15px;
 }
 
-/* ── 画布 ─────────────────────────────────────────── */
-.panorama-canvas { padding-bottom: 8px; }
+/* ── 卡片墙 ───────────────────────────────────────── */
+.panorama-wall {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+}
 
-.panorama-canvas svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.panorama-tile {
+  position: relative;
+  flex: 0 0 auto;
+  margin: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
   background: #0b0e10;
+  transition: border-color .2s;
 }
 
-.panorama-cell rect {
-  fill: #1a2328;
-  stroke: #0a0d0f;
-  stroke-width: 1;
-  transition: fill .18s ease;
+/* 头图原始比例，不裁不拉伸 */
+.panorama-tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+  transition: transform .45s ease;
 }
 
-.panorama-cell:nth-child(3n) rect { fill: #1d262c; }
-.panorama-cell:nth-child(5n) rect { fill: #172026; }
+.panorama-tile:hover { border-color: rgba(215, 255, 63, .38); }
+.panorama-tile:hover img { transform: scale(1.04); }
 
-.panorama-cell:hover rect { fill: #2b3a41; }
+.panorama-tile.is-xl { width: calc(30% - 8px); }
+.panorama-tile.is-l { width: calc(22% - 8px); }
+.panorama-tile.is-m { width: calc(15.5% - 8px); }
+.panorama-tile.is-s { width: calc(11% - 8px); }
 
-.panorama-cell.is-perfect rect {
-  fill: #26351f;
-  stroke: rgba(215, 255, 63, .45);
-  stroke-width: 1.5;
+/* 全成就：只用描边区分，不加发光 */
+.panorama-tile.is-perfect {
+  border-color: rgba(215, 255, 63, .55);
+  box-shadow: inset 0 0 0 1px rgba(215, 255, 63, .22);
 }
 
-.panorama-cell.is-perfect:hover rect { fill: #35491f; }
-
-.panorama-cell__name {
-  fill: #ece6d6;
-  font: 12px Georgia, "Noto Serif SC", serif;
+.panorama-tile figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 20px 8px 6px;
+  background: linear-gradient(180deg, transparent, #080b0de6 68%);
   pointer-events: none;
 }
 
-.panorama-cell__time {
-  fill: #93a09a;
+.panorama-tile figcaption b {
+  overflow: hidden;
+  color: #f1ede0;
+  font-size: 10px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panorama-tile figcaption span {
+  flex: 0 0 auto;
+  color: #b9c4b3;
   font: 9px var(--mono);
-  letter-spacing: .04em;
-  pointer-events: none;
+  letter-spacing: .02em;
 }
 
-.panorama-cell.is-perfect .panorama-cell__time { fill: #b6d98a; }
+/* 极小的格子不显示文字，避免糊成一团 */
+.panorama-tile.is-s figcaption { display: none; }
 
 .panorama-message {
   padding-top: 30px;
@@ -143,7 +169,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  margin-top: 30px;
+  margin-top: 34px;
   padding-top: 22px;
   padding-bottom: 40px;
   border-top: 1px solid var(--line);
@@ -162,7 +188,13 @@
 
 .panorama-footer a:hover { color: var(--acid); }
 
-/* 小屏：viewBox 整体缩放会把 SVG 文字压到 3px 以下，直接隐藏，靠色块和 title 辨认 */
+@media (max-width: 900px) {
+  .panorama-tile.is-xl { width: calc(44% - 8px); }
+  .panorama-tile.is-l { width: calc(30% - 8px); }
+  .panorama-tile.is-m { width: calc(22% - 8px); }
+  .panorama-tile.is-s { width: calc(16% - 8px); }
+}
+
 @media (max-width: 720px) {
   .panorama-page > header,
   .panorama-page > section,
@@ -170,7 +202,14 @@
   .panorama-page > p { padding-inline: 22px; }
 
   .panorama-intro { padding-top: 44px; }
-  .panorama-cell__name,
-  .panorama-cell__time { display: none; }
+  .panorama-wall { gap: 6px; }
+  .panorama-tile.is-xl { width: calc(62% - 6px); }
+  .panorama-tile.is-l { width: calc(47% - 6px); }
+  .panorama-tile.is-m { width: calc(31% - 6px); }
+  .panorama-tile.is-s { width: calc(23% - 6px); }
+  .panorama-tile.is-s figcaption { display: flex; }
+  .panorama-tile figcaption { padding: 12px 5px 4px; }
+  .panorama-tile figcaption b { font-size: 8px; }
+  .panorama-tile figcaption span { font-size: 7px; }
   .panorama-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
