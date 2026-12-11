@@ -103,7 +103,7 @@ function renderEntries() {
     }
     return `<article class="entry-card" data-entry-id="${escapeHtml(entry.id)}">
       ${cover}
-      <div class="entry-copy"><b>${escapeHtml(entry.gameName)}</b><small>${escapeHtml(entryDate(entry))} · ${escapeHtml(sourceLabel(entry.source))} · ${entry.steamAppId ? `AppID ${entry.steamAppId}` : '自定义游戏'}</small>${entry.originalFirstPlaytime ? `<small class="entry-raw-time">原始时间戳 ${entry.originalFirstPlaytime}（Unix 秒）</small>` : ''}${entry.personalNote ? `<p>${escapeHtml(entry.personalNote)}</p>` : ''}</div>
+      <div class="entry-copy"><b>${escapeHtml(entry.gameName)}</b><small>${escapeHtml(entryDate(entry))} · ${escapeHtml(sourceLabel(entry.source))} · ${entry.steamAppId ? `AppID ${escapeHtml(entry.steamAppId)}` : '自定义游戏'}</small>${entry.originalFirstPlaytime ? `<small class="entry-raw-time">原始时间戳 ${escapeHtml(entry.originalFirstPlaytime)}（Unix 秒）</small>` : ''}${entry.personalNote ? `<p>${escapeHtml(entry.personalNote)}</p>` : ''}</div>
       <div class="entry-card__actions"><button class="button button-quiet" data-action="edit" data-id="${escapeHtml(entry.id)}">编辑</button><button class="button danger" data-action="delete" data-id="${escapeHtml(entry.id)}">删除</button></div>
     </article>`
   }).join('')
@@ -130,8 +130,8 @@ function renderCandidates() {
   }
   candidateList.innerHTML = currentCandidates.map(candidate => `<article class="candidate-card">
     ${coverMarkup(candidate.headerImage, candidate.gameName)}
-    <div class="candidate-copy"><b>${escapeHtml(candidate.gameName)}</b><small>Steam AppID ${candidate.steamAppId}${candidate.playtimeMinutes !== null ? ` · 累计 ${Math.floor(candidate.playtimeMinutes / 60)} 小时` : ''}</small></div>
-    <button class="button button-quiet" type="button" data-action="choose-candidate" data-id="${candidate.steamAppId}">选这款</button>
+    <div class="candidate-copy"><b>${escapeHtml(candidate.gameName)}</b><small>Steam AppID ${escapeHtml(candidate.steamAppId)}${candidate.playtimeMinutes !== null ? ` · 累计 ${escapeHtml(Math.floor(candidate.playtimeMinutes / 60))} 小时` : ''}</small></div>
+    <button class="button button-quiet" type="button" data-action="choose-candidate" data-id="${escapeHtml(candidate.steamAppId)}">选这款</button>
   </article>`).join('')
 }
 
@@ -241,14 +241,14 @@ function renderImportPreview(data) {
     nameMatchCandidateCount: '名称候选', missingDateCount: '缺少日期', duplicateCount: '重复记录',
     dateConflictCount: '日期冲突', unrecognizedCount: '待处理',
   }
-  importSummary.innerHTML = Object.entries(summaryLabels).map(([key, label]) => `<div class="summary-item"><b>${Number(data.summary[key] || 0)}</b><span>${label}</span></div>`).join('')
+  importSummary.innerHTML = Object.entries(summaryLabels).map(([key, label]) => `<div class="summary-item"><b>${escapeHtml(Number(data.summary[key] || 0))}</b><span>${label}</span></div>`).join('')
   importPreview.innerHTML = data.rows.map(row => {
     const defaultAction = ['duplicate', 'conflict', 'invalid', 'name-candidate'].includes(row.status) ? 'skip' : 'insert'
     const isExistingConflict = row.status === 'conflict' && row.message.includes('时间轴中已有')
     const appId = row.appId ?? row.candidateAppId
-    return `<article class="preview-row" data-row="${row.rowNumber}" data-source="${escapeHtml(row.source)}">
-      <div class="preview-row__top"><span>第 ${row.rowNumber} 条 · ${escapeHtml(row.status)}</span><b>${escapeHtml(row.message)}</b></div>
-      <div class="preview-row__top"><span>来源 ${escapeHtml(sourceLabel(row.source))}</span><b>${row.originalFirstPlaytime ? `原始时间戳 ${row.originalFirstPlaytime}（Unix 秒）` : '没有原始时间戳'}</b></div>
+    return `<article class="preview-row" data-row="${escapeHtml(row.rowNumber)}" data-source="${escapeHtml(row.source)}">
+      <div class="preview-row__top"><span>第 ${escapeHtml(row.rowNumber)} 条 · ${escapeHtml(row.status)}</span><b>${escapeHtml(row.message)}</b></div>
+      <div class="preview-row__top"><span>来源 ${escapeHtml(sourceLabel(row.source))}</span><b>${row.originalFirstPlaytime ? `原始时间戳 ${escapeHtml(row.originalFirstPlaytime)}（Unix 秒）` : '没有原始时间戳'}</b></div>
       <div class="preview-edit-grid">
         <label class="wide">游戏名称<input data-field="gameName" value="${escapeHtml(row.gameName)}" maxlength="200" /></label>
         <label>AppID<input data-field="steamAppId" inputmode="numeric" value="${escapeHtml(appId ?? '')}" placeholder="留空为自定义游戏" /></label>
@@ -304,3 +304,4 @@ confirmImportButton.addEventListener('click', async () => {
 document.querySelector('#date-precision').value = 'day'
 document.querySelector('#first-played-on').value = localToday()
 void Promise.all([loadEntries(), loadCandidates()])
+
