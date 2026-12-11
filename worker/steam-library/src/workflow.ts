@@ -430,13 +430,13 @@ async function pruneOldRuns(env: Env, now: string) {
 
 /**
  * Steam 徽章：等级、经验，以及每个徽章的等级/稀有度。
- * 变化很慢，6 小时拉一次就够，避免占用 Steam 的请求预算。
+ * 变化很慢，24 小时拉一次就够，避免占用 Steam 的请求预算。
  */
 async function syncBadges(env: Env, capturedAt: string) {
   const state = await env.DB.prepare('SELECT synced_at FROM steam_badge_state WHERE singleton_id=1')
     .first<{ synced_at: string }>()
   const last = Date.parse(state?.synced_at ?? '')
-  if (Number.isFinite(last) && Date.now() - last < 6 * 3_600_000) return { skipped: true }
+  if (Number.isFinite(last) && Date.now() - last < 24 * 3_600_000) return { skipped: true }
 
   const summary = await getBadges(env)
   const statements: D1PreparedStatement[] = [env.DB.prepare('DELETE FROM steam_badges')]
@@ -621,4 +621,5 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     }
   }
 }
+
 
