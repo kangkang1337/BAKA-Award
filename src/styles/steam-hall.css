@@ -51,38 +51,38 @@
 
 .hall-glass i:nth-child(1) {
   top: 9%; left: -7%;
-  --w: 240px; --h: 360px; --dur: 46s; --delay: -4s;
+  --w: 240px; --h: 360px; --dur: 34s; --delay: -4s;
   --shape: polygon(16% 0, 100% 7%, 84% 100%, 0 79%);
 }
 .hall-glass i:nth-child(2) {
   top: 34%; right: -9%;
-  --w: 320px; --h: 250px; --dur: 54s; --delay: -14s;
+  --w: 320px; --h: 250px; --dur: 40s; --delay: -14s;
   --shape: polygon(0 12%, 78% 0, 100% 64%, 22% 100%);
 }
 .hall-glass i:nth-child(3) {
   bottom: 16%; left: -5%;
-  --w: 200px; --h: 280px; --dur: 41s; --delay: -9s;
+  --w: 200px; --h: 280px; --dur: 31s; --delay: -9s;
   --shape: polygon(24% 0, 100% 22%, 76% 100%, 0 74%);
 }
 .hall-glass i:nth-child(4) {
   top: 62%; right: 4%;
-  --w: 130px; --h: 190px; --dur: 35s; --delay: -20s;
+  --w: 130px; --h: 190px; --dur: 27s; --delay: -20s;
   --shape: polygon(30% 0, 100% 18%, 82% 100%, 0 68%);
 }
 .hall-glass i:nth-child(5) {
   top: 4%; right: 22%;
-  --w: 110px; --h: 150px; --dur: 39s; --delay: -6s;
+  --w: 110px; --h: 150px; --dur: 29s; --delay: -6s;
   --shape: polygon(10% 6%, 92% 0, 100% 84%, 0 100%);
 }
 .hall-glass i:nth-child(6) {
   bottom: 6%; right: 30%;
-  --w: 170px; --h: 120px; --dur: 48s; --delay: -24s;
+  --w: 170px; --h: 120px; --dur: 36s; --delay: -24s;
   --shape: polygon(0 20%, 84% 0, 100% 72%, 16% 100%);
 }
 
 @keyframes hall-drift {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -7px, 0) rotate(0.6deg); }
+  50% { transform: translate3d(0, -14px, 0) rotate(1.2deg); }
 }
 
 /* ── 内容容器 ─────────────────────────────────────── */
@@ -233,7 +233,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  padding: 1.5px;
+  padding: 10px;
   background: linear-gradient(90deg,
     #ff9c9c, #ffd58a, #9be8cf, #9dc0ff, #d7a8ff, #ff9c9c);
   background-size: 300% 100%;
@@ -241,7 +241,7 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: .7;
+  opacity: .9;
   pointer-events: none;
   transition: opacity .3s;
 }
@@ -352,4 +352,5 @@
   .hall-glass i { animation: none; }
   .hall-tomb { opacity: 1; transform: none; transition: none; }
 }
+
 
