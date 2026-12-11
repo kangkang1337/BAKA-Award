@@ -132,7 +132,8 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
 
   const widthFor = (minutes: number) => {
     if (!desktop) return tileWidth(minutes)
-    if (!scale) return 24
+    // 首帧还没量到墙的尺寸，先给一个能看见的宽度，量完立刻替换
+    if (!scale) return 64
     return Math.max(18, scale * Math.sqrt(minutes))
   }
 

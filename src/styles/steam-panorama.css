@@ -94,12 +94,23 @@
   gap: 0;
 }
 
-/* 桌面端：整页撑满一屏，墙吃光剩余高度，不产生纵向滚动 */
+/* 桌面端：强制一屏，墙吃光剩余高度。
+   用 height 而不是 min-height——否则内容一旦超过视口，flex 容器会跟着长高，
+   墙就分不到高度，overflow:hidden 会把整面墙裁成 0 像素（表现为全黑） */
 @media (min-width: 900px) {
-  .panorama-page { display: flex; flex-direction: column; min-height: 100svh; }
-  .panorama-intro { flex: 0 0 auto; padding-bottom: 20px; }
-  .panorama-wall.is-fit { flex: 1 1 auto; min-height: 0; overflow: hidden; }
-  .panorama-footer { flex: 0 0 auto; margin-top: 12px; }
+  .panorama-page {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .panorama-intro { flex: 0 0 auto; padding-top: 34px; padding-bottom: 12px; }
+  .panorama-intro h1 { font-size: clamp(28px, 3.2vw, 42px); }
+  .panorama-intro p { display: none; }
+  .panorama-stats { margin-top: 14px; }
+  .panorama-wall.is-fit { flex: 1 1 auto; min-height: 140px; overflow: hidden; }
+  .panorama-footer { flex: 0 0 auto; margin-top: 8px; padding-top: 10px; padding-bottom: 14px; }
 }
 
 .panorama-tile {
@@ -206,6 +217,7 @@
   .panorama-tile figcaption span { font-size: 8px; }
   .panorama-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
+
 
 
 
