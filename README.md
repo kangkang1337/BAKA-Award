@@ -42,13 +42,33 @@ Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时�
 
 `/hall` 按游玩时长从长到短排列所有「成就全部解锁」的游戏，视觉沿用主页的深黑 + 荧光酸绿 + 网格语言，四周叠低对比度的漂浮玻璃碎片，内容区不受干扰。
 
-数据直接读 `/v1/library` 并在浏览器里筛出 `achievementUnlocked === achievementTotal`，不需要新增接口。入口在主页 hero 区，与 FIRST PLAY TIMELINE 并排。
+数据直接读 `/v1/library` 并在浏览器里筛出 `achievementUnlocked === achievementTotal`，不需要新增接口。入口在主页 hero 区。
 
 ## 时长全景
 
-`/panorama` 把每款玩过的游戏画成一块矩形，面积正比于游玩时长（treemap，二分切割实现，`src/data/treemap.ts`），全成就的块用酸绿描边。只统计游玩时长大于 0 的游戏，零时长不占面积。窄屏切换到竖版画布并隐藏块内文字，避免整体缩放后文字小到不可读。
+`/panorama` 把每款玩过的游戏铺成一整面镶嵌墙。每个网格单元本身就是一张头图的比例（460:215），卡片占 `n×n` 格时比例仍然精确，所以大小差异和不变形可以同时成立。
 
-导航里有四个 tab：时间轴 / 我的 / 月报 / 全景。
+占几格由时长决定：100 小时以上 `3×3`，20–100 小时 `2×2`，其余 `1×1`；`grid-auto-flow: dense` 负责把空隙补齐，列数由总格数需求反推，保证装进一屏。桌面端整页不滚动，窄屏退回按√时长定宽的流式排布并允许滚动。
+
+全成就的格子用酸绿内描边，悬停显示游戏名和时长。
+
+## 徽章陈列
+
+`/badges` 分两块：顶部的等级卡（Steam 等级、经验、距下一级还差多少、徽章总数）和下面的展柜墙。每个徽章一个玻璃罩，悬停时罩子整体升到展品上方，徽章放大并发光。
+
+数据分两条路：
+
+- **等级、经验、徽章列表**：Worker 每 24 小时调一次 `IPlayerService/GetBadges`，写入 `steam_badge_state` 和 `steam_badges`。
+- **徽章图标**：Steam 社区页对 Cloudflare 出口 IP 有保护，Worker 抓不到，所以改成本地手动抓取并生成静态 JSON：
+
+```bash
+node var/tmp/sync-badges-local.mjs    # 抓 steamcommunity.com 的徽章页
+npm run ship                          # 连同 public/data/steam-film/badges.v1.json 一起发布
+```
+
+游戏徽章的 `badgeid` 固定是 1，靠响应里的 `appid` 区分；活动与年限徽章没有 appid。图标在 JSON 里以 `app:<appid>` / `badge:<badgeid>` 为键。抓到的图标走 `/v1/badge-icon?src=` 由 Worker 转发，避免访客直连 Steam CDN；没匹配上的徽章显示等级数字占位。
+
+导航里有四个 tab：时间轴 / 我的 / 月报 / 全景。主页 hero 另有四个入口：时间轴、全成就长廊、时长全景、徽章陈列。
 
 ## 项目结构
 
