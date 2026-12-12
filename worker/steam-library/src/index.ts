@@ -493,6 +493,8 @@ async function badgeIconResponse(src: string | null) {
     headers: {
       'content-type': upstream.headers.get('content-type') ?? 'image/png',
       'cache-control': 'public, max-age=2592000, immutable',
+      // 和封面一样的限制：只允许站内引用，避免被别人热链消耗 Worker 流量
+      'cross-origin-resource-policy': 'same-site',
     },
   })
 }
