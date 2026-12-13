@@ -53,7 +53,7 @@ test('two boundaries produce playtime deltas and a ranking', () => {
   assert.equal(report.activeDays, 3)
 })
 
-test('games added mid-month are counted but never ranked', () => {
+test('games added mid-month are ranked by what was played since they arrived', () => {
   const first = new Map([[1, game(1, 'Portal 2', 100)]])
   const last = new Map([
     [1, game(1, 'Portal 2', 150)],
@@ -67,8 +67,27 @@ test('games added mid-month are counted but never ranked', () => {
   })
   assert.equal(report.totals.addedGames, 1)
   assert.equal(report.totals.removedGames, 0)
-  assert.deepEqual(report.active.map((entry) => entry.appId), [1], '新加入的游戏没有月初基线，不能参与排名')
+  // 月初没有这款游戏，等同于月初时长 0，本月玩的 40 分钟就是它的增量
+  assert.deepEqual(report.active.map((entry) => entry.appId), [1, 9], '新买的游戏也参与排名')
+  assert.equal(report.active.find((entry) => entry.appId === 9)?.minutes, 40)
+  assert.equal(report.totals.comparedGames, 1, '对比数仍然只算两端都在库里的游戏')
   assert.ok(report.notes.some((note) => note.includes('移出')))
+})
+
+test('a game bought and played this month can top the ranking', () => {
+  const first = new Map([[1, game(1, 'Old Favorite', 100)]])
+  const last = new Map([
+    [1, game(1, 'Old Favorite', 110)],
+    [9, game(9, 'Impulse Buy', 600)],
+  ])
+  const report = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 100, 1), day('2026-12-31', 710, 2)],
+    first: { date: '2026-12-06', games: first },
+    last: { date: '2026-12-31', games: last },
+  })
+  assert.equal(report.active[0]?.appId, 9, '月内新买且玩得最多，应当成为本月之最')
+  assert.equal(report.active[0]?.minutes, 600)
 })
 
 test('a regression in cumulative playtime is skipped, not counted as zero', () => {

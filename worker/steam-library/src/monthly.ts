@@ -155,14 +155,15 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
 
   for (const [appId, end] of input.last.games) {
     const start = input.first.games.get(appId)
-    // 中途加入的游戏没有月初基线，不参与排名
-    if (!start) continue
-    const delta = end.minutes - start.minutes
+    // 月内新买的游戏没有月初基线，但月初时长等价于 0，
+    // 所以本月玩了多少增量就是多少，可以照常参与排名。
+    const startMinutes = start ? start.minutes : 0
+    const delta = end.minutes - startMinutes
     if (delta < 0) { regressions += 1; continue }
-    compared += 1
+    if (start) compared += 1
     if (delta > 0) gaps.push({ appId, name: end.name, minutes: delta })
     // 成就只在两端都拿到 ready 时才算
-    if (start.achievementStatus === 'ready' && end.achievementStatus === 'ready'
+    if (start && start.achievementStatus === 'ready' && end.achievementStatus === 'ready'
       && start.achievementUnlocked !== null && end.achievementUnlocked !== null) {
       achievementCompared += 1
       unlockedDelta += Math.max(0, end.achievementUnlocked - start.achievementUnlocked)
@@ -219,7 +220,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
   const acquired = newcomers
 
   const playtimeMinutes = sumMinutes(input.last.games) - sumMinutes(input.first.games)
-  if (addedGames || removedGames) notes.push('月初到月末有游戏新增或移出，这部分不计入时长排名')
+  if (addedGames || removedGames) notes.push('月初到月末有游戏新增或移出，新增的按本月实际游玩计入排名')
   if (regressions) notes.push(`${regressions} 款游戏的累计时长出现倒退，已跳过`)
   if (daily.length < 2) notes.push('记录天数太少，趋势仅供参考')
 
