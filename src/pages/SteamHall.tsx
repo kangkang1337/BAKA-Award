@@ -84,7 +84,16 @@ export function SteamHall({ onHome }: { onHome: () => void }) {
   }, [games])
 
   const totalAchievements = games.reduce((sum, game) => sum + (game.achievementTotal ?? 0), 0)
-  const longest = games[0]
+
+  // 平均几天达成一个全成就：首尾达成时间之间的跨度 ÷ 间隔数
+  const completionTimes = games
+    .map(game => (game.achievementCompletedAt ? Date.parse(game.achievementCompletedAt) : Number.NaN))
+    .filter(Number.isFinite)
+  let averageDays: number | null = null
+  if (completionTimes.length > 1) {
+    const span = Math.max(...completionTimes) - Math.min(...completionTimes)
+    averageDays = span / (completionTimes.length - 1) / 86_400_000
+  }
 
   return <main className="hall-page">
     {/* 四周漂浮的不规则玻璃：纯装饰、低对比，不参与布局 */}
@@ -108,7 +117,10 @@ export function SteamHall({ onHome }: { onHome: () => void }) {
     {state === 'ready' && games.length > 0 && <section className="hall-stats">
       <div><b>{games.length}</b><span>座全成就</span></div>
       <div><b>{totalAchievements.toLocaleString('zh-CN')}</b><span>枚成就</span></div>
-      <div><b>{longest ? hoursLabel(longest.playtimeMinutes) : '—'}</b><span>最长单款</span></div>
+      <div>
+        <b>{averageDays === null ? '—' : averageDays.toFixed(1)}</b>
+        <span>{averageDays === null ? '达成间隔' : '天 / 一个全成就'}</span>
+      </div>
     </section>}
 
     {state === 'loading' && <p className="hall-message">正在读取档案…</p>}
