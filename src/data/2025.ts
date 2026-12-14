@@ -10,7 +10,7 @@ const award = (
   layout: Award['layout'],
   gameName: string,
   guestComment: string,
-  assets: { cover?: string; screenshots?: string[]; guestImage?: string } = {},
+  assets: { cover?: string; screenshots?: string[]; guestImage?: string; reason?: string } = {},
 ): Award => ({
   id,
   number,
@@ -19,6 +19,7 @@ const award = (
   description,
   layout,
   winner: { name: gameName, cover: assets.cover, screenshots: assets.screenshots ?? [] },
+  reason: assets.reason,
   guestComment,
   guestImage: assets.guestImage,
 })
@@ -388,3 +389,4 @@ export const year2025: YearData = {
       },
   ),
 }
+

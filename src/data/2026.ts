@@ -288,6 +288,8 @@ Latent Power 又是一套。
 下次再聚。`,
 }
 
+const reasonsByAward: Record<string, string> = {}
+
 const plannedAward = (
   id: string,
   number: string,
@@ -305,6 +307,7 @@ const plannedAward = (
     english,
     description,
     layout,
+    reason: reasonsByAward[number],
     guestComment: guestCommentsByAward[number],
     guestImage: `${imageRoot}/guest/${number}.webp`,
     winner: {
@@ -353,3 +356,4 @@ export const year2026: YearData = {
     'special',
   ),
 }
+

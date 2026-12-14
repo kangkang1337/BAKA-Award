@@ -23,6 +23,8 @@ export interface Award {
   description: string
   layout: AwardLayout
   winner: Game | null
+  /** 获奖理由：由本人写的那段判断，区别于嘉宾短评的情感表达 */
+  reason?: string
   guestComment?: string
   guestImage?: string
 }

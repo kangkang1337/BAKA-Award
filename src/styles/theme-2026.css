@@ -399,3 +399,26 @@
   .ceremony-page--2026 .judge-note { transform: none; }
   .ceremony-page--2026 .finale-scene--voyage:before { width: 90vw; right: -35%; top: 32%; }
 }
+
+/* 获奖理由：本人写的判断，排在嘉宾短评之前 */
+.award-reason {
+  padding: 14px 18px;
+  border-left: 2px solid var(--accent, #d7ff3f);
+  background: color-mix(in srgb, var(--accent, #d7ff3f) 5%, transparent);
+}
+
+.award-reason .eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 8px;
+  letter-spacing: .16em;
+  color: var(--accent, #d7ff3f);
+}
+
+.award-reason p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--fg, #f1f0e9);
+  white-space: pre-line;
+}
