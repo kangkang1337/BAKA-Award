@@ -422,3 +422,14 @@
   color: var(--fg, #f1f0e9);
   white-space: pre-line;
 }
+
+/* 获奖理由和嘉宾短评相邻时给足间距：layout-special 把 judge-note 的
+   margin-top 压到 8px，两者会贴在一起 */
+.award-reason + .judge-note,
+.award-story .award-reason + .judge-note {
+  margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .award-reason + .judge-note { margin-top: 12px; }
+}
