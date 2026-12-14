@@ -14,6 +14,7 @@ interface PreviousGameRow {
   achievement_total: number | null
   achievement_status: 'ready' | 'unsupported' | 'unavailable' | 'failed' | 'pending'
   achievement_updated_at: string | null
+  achievement_completed_at: string | null
   price_status: PriceResult['status']
   price_region: PriceResult['region']
   price_currency: PriceResult['currency']
@@ -183,10 +184,13 @@ function achievementStatements(env: Env, runId: string, syncId: string, game: St
   // 失败也记下「本次尝试时间」，否则退避窗口算不出来，失败记录会一直插队；
   // 成功时用这次请求的时间，unsupported 没有进度但也要标记已处理。
   const updatedAt = ['failed', 'unavailable'].includes(result.status) ? capturedAt : result.updatedAt
+  // 达成时间只在本次拿到 ready 且确实全成就时写，否则保留上一次已知的值
+  const completedAt = result.status === 'ready' ? result.completedAt ?? null : previous?.achievement_completed_at ?? null
   const statements: D1PreparedStatement[] = [prepared(env, `UPDATE steam_games SET
-    achievement_unlocked=?, achievement_total=?, achievement_status=?, achievement_updated_at=?, updated_at=?
+    achievement_unlocked=?, achievement_total=?, achievement_status=?, achievement_updated_at=?,
+    achievement_completed_at=?, updated_at=?
     WHERE sync_id=? AND steam_app_id=? AND EXISTS (SELECT 1 FROM sync_lock WHERE singleton_id=1 AND run_id=?)`,
-  [unlocked, total, result.status, updatedAt, capturedAt, syncId, game.appId, runId])]
+  [unlocked, total, result.status, updatedAt, completedAt, capturedAt, syncId, game.appId, runId])]
   if (result.schemaStatus && result.schemaCheckedAt) {
     const cacheStatus = result.schemaStatus === 'unsupported' ? 'unsupported' : result.schemaStatus
     statements.push(prepared(env, `INSERT INTO game_achievement_schema_cache (steam_app_id, achievement_total, status, last_checked_at)
@@ -239,7 +243,7 @@ async function loadAllPreviousGames(env: Env) {
   if (!previousRun) return map
   const result = await env.DB.prepare(`SELECT steam_app_id, name, last_played_at, playtime_minutes,
       playtime_recent_minutes, header_image, achievement_unlocked, achievement_total,
-      achievement_status, achievement_updated_at, price_status, price_region, price_currency, price_initial,
+      achievement_status, achievement_updated_at, achievement_completed_at, price_status, price_region, price_currency, price_initial,
       price_final, price_exchange_rate, price_exchange_rate_at, price_checked_at
     FROM steam_games WHERE sync_id=?`).bind(previousRun).all<PreviousGameRow>()
   for (const row of result.results ?? []) map.set(Number(row.steam_app_id), row)
@@ -259,7 +263,7 @@ function carryOverStatements(env: Env, runId: string, games: StagedGame[], previ
       statements.push(prepared(env, `UPDATE steam_games SET
         achievement_unlocked=?, achievement_total=?, achievement_status=?, achievement_updated_at=?, updated_at=?
         WHERE sync_id=? AND steam_app_id=?`,
-      [row.achievement_unlocked, row.achievement_total, row.achievement_status, row.achievement_updated_at, capturedAt, runId, game.appId]))
+      [row.achievement_unlocked, row.achievement_total, row.achievement_status, row.achievement_updated_at, row.achievement_completed_at, capturedAt, runId, game.appId]))
     }
     if (!priceHandled.has(game.appId)) {
       statements.push(prepared(env, `UPDATE steam_games SET
@@ -277,7 +281,7 @@ function copyAchievementStatement(env: Env, runId: string, syncId: string, game:
   return prepared(env, `UPDATE steam_games SET
     achievement_unlocked=?, achievement_total=?, achievement_status=?, achievement_updated_at=?, updated_at=?
     WHERE sync_id=? AND steam_app_id=? AND EXISTS (SELECT 1 FROM sync_lock WHERE singleton_id=1 AND run_id=?)`,
-  [row.achievement_unlocked, row.achievement_total, row.achievement_status, row.achievement_updated_at, capturedAt, syncId, game.appId, runId])
+  [row.achievement_unlocked, row.achievement_total, row.achievement_status, row.achievement_updated_at, row.achievement_completed_at, capturedAt, syncId, game.appId, runId])
 }
 
 async function updateAchievementGroup(env: Env, runId: string, syncId: string, group: StagedGame[], capturedAt: string, completed: number, total: number, writeSnapshot: boolean) {
@@ -662,6 +666,7 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     }
   }
 }
+
 
 
 

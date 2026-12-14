@@ -11,6 +11,7 @@ interface LibraryGame {
   achievementUnlocked: number | null
   achievementTotal: number | null
   achievementStatus: string
+  achievementCompletedAt: string | null
 }
 
 const BASE_URL = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`
@@ -29,6 +30,24 @@ const isPerfect = (game: LibraryGame) =>
   && (game.achievementTotal ?? 0) > 0
   && game.achievementUnlocked === game.achievementTotal
 
+/** 达成时间：有就按时间倒序，没有日期的排在后面 */
+const byCompletion = (left: LibraryGame, right: LibraryGame) => {
+  const leftTime = left.achievementCompletedAt ? Date.parse(left.achievementCompletedAt) : Number.NaN
+  const rightTime = right.achievementCompletedAt ? Date.parse(right.achievementCompletedAt) : Number.NaN
+  if (Number.isFinite(leftTime) && Number.isFinite(rightTime)) return rightTime - leftTime
+  if (Number.isFinite(leftTime)) return -1
+  if (Number.isFinite(rightTime)) return 1
+  return right.playtimeMinutes - left.playtimeMinutes
+}
+
+function completedLabel(value: string | null) {
+  if (!value) return null
+  const time = Date.parse(value)
+  if (!Number.isFinite(time)) return null
+  const date = new Date(time)
+  return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`
+}
+
 export function SteamHall({ onHome }: { onHome: () => void }) {
   const [games, setGames] = useState<LibraryGame[]>([])
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -43,7 +62,7 @@ export function SteamHall({ onHome }: { onHome: () => void }) {
       })
       .then((data) => {
         if (cancelled) return
-        setGames((data.games ?? []).filter(isPerfect).sort((left, right) => right.playtimeMinutes - left.playtimeMinutes))
+        setGames((data.games ?? []).filter(isPerfect).sort(byCompletion))
         setState('ready')
       })
       .catch(() => { if (!cancelled) setState('error') })
@@ -83,7 +102,7 @@ export function SteamHall({ onHome }: { onHome: () => void }) {
     <section className="hall-intro">
       <div className="hall-kicker"><span/>01 / COMPLETION ARCHIVE</div>
       <h1>全成就<br/><em>长廊</em></h1>
-      <p>每一座碑都是一款被玩到 100% 的游戏，按时长从长到短排列。它们不是奖杯，只是时间留下来的痕迹。</p>
+      <p>每一座碑都是一款被玩到 100% 的游戏，按达成时间从近到远排列。它们不是奖杯，只是时间留下来的痕迹。</p>
     </section>
 
     {state === 'ready' && games.length > 0 && <section className="hall-stats">
@@ -106,7 +125,9 @@ export function SteamHall({ onHome }: { onHome: () => void }) {
           <h2 title={game.name}>{game.name}</h2>
           <div className="hall-tomb__data">
             <span><b>{game.achievementTotal}</b> / {game.achievementTotal} 成就</span>
-            <span><b>{hoursLabel(game.playtimeMinutes)}</b></span>
+            {completedLabel(game.achievementCompletedAt)
+              ? <span>达成 <b>{completedLabel(game.achievementCompletedAt)}</b></span>
+              : <span><b>{hoursLabel(game.playtimeMinutes)}</b></span>}
           </div>
           <span className="hall-tomb__badge">COMPLETION</span>
         </div>

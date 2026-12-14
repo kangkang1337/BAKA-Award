@@ -71,7 +71,8 @@ async function libraryResponse(db: D1Database) {
     .first<{ completed_at: string | null; game_count: number }>()
   const result = await db.prepare(`SELECT steam_app_id, name, header_image, last_played_at,
       playtime_minutes, playtime_recent_minutes, achievement_unlocked, achievement_total,
-      achievement_status, achievement_updated_at, price_status, price_region, price_currency,
+      achievement_status, achievement_updated_at, achievement_completed_at,
+      price_status, price_region, price_currency,
       price_initial, price_final, price_exchange_rate, price_exchange_rate_at, price_checked_at
     FROM steam_games WHERE sync_id=?`).bind(runId).all<Record<string, unknown>>()
   const games = (result.results ?? []).map(game => ({
@@ -85,6 +86,7 @@ async function libraryResponse(db: D1Database) {
     achievementTotal: game.achievement_total === null ? null : Number(game.achievement_total),
     achievementStatus: String(game.achievement_status),
     achievementUpdatedAt: typeof game.achievement_updated_at === 'string' ? game.achievement_updated_at : null,
+    achievementCompletedAt: typeof game.achievement_completed_at === 'string' ? game.achievement_completed_at : null,
     priceStatus: String(game.price_status),
     priceRegion: typeof game.price_region === 'string' ? game.price_region : null,
     priceCurrency: typeof game.price_currency === 'string' ? game.price_currency : null,

@@ -53,6 +53,8 @@ export interface AchievementResult {
   unlocked: number | null
   total: number | null
   updatedAt: string | null
+  /** 全成就达成时间：最后一个成就的 unlocktime；未全成就时为 null */
+  completedAt?: string | null
   schemaStatus?: 'ready' | 'unsupported' | 'failed'
   schemaCheckedAt?: string
 }

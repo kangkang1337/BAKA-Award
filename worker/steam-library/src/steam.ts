@@ -173,6 +173,19 @@ function apiUrl(endpoint: string, env: Env, appId: number) {
   return url.toString()
 }
 
+
+/** 全成就时取最后一个成就的解锁时间；没全成就或数据异常时返回 null */
+function completionTime(achievements: unknown[], unlocked: number, total: number): string | null {
+  if (unlocked <= 0 || unlocked !== total) return null
+  let latest = 0
+  for (const entry of achievements) {
+    const item = object(entry)
+    if (item?.achieved !== 1) continue
+    const time = Number(item.unlocktime)
+    if (Number.isFinite(time) && time > latest) latest = time
+  }
+  return latest > 0 ? new Date(latest * 1000).toISOString() : null
+}
 const STEAM_BADGES_URL = 'https://api.steampowered.com/IPlayerService/GetBadges/v1/'
 
 export interface SteamBadge {
@@ -300,14 +313,16 @@ export async function getAchievementProgress(env: Env, appId: number, cachedSche
     }
     const unlocked = playerstats.achievements.reduce((count: number, entry) => count + (object(entry)!.achieved === 1 ? 1 : 0), 0)
     const reportedTotal = playerstats.achievements.length
+    // 全成就时，达成时间 = 最后一个解锁的成就的时间
+    const completedAt = completionTime(playerstats.achievements, unlocked, reportedTotal)
     if (reportedTotal !== total) {
       // 缓存里的 schema 可能已过期（游戏后来新增了成就），先强制刷新一次
       if (cacheFresh && !forceSchemaRefresh) return getAchievementProgress(env, appId, null, true)
       // 仍然不一致时以玩家数据为准：Steam 的 schema 条数与玩家成就条数偶尔天然不同，
       // 不该因此把整款游戏判成 failed（这类失败会表现为「一个成就都没有」）
-      return { status: 'ready', unlocked, total: reportedTotal, updatedAt: new Date().toISOString(), schemaStatus, schemaCheckedAt }
+      return { status: 'ready', unlocked, total: reportedTotal, updatedAt: new Date().toISOString(), completedAt, schemaStatus, schemaCheckedAt }
     }
-    return { status: 'ready', unlocked, total, updatedAt: new Date().toISOString(), schemaStatus, schemaCheckedAt }
+    return { status: 'ready', unlocked, total, updatedAt: new Date().toISOString(), completedAt, schemaStatus, schemaCheckedAt }
   } catch (error) {
     if (error instanceof SteamFailure) {
       // 404：这款游戏在成就服务里没有条目，是终态
@@ -637,4 +652,5 @@ export async function fetchBadgeIcons(env: Env): Promise<Map<string, string>> {
   }
   return icons
 }
+
 
