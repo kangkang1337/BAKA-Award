@@ -1,0 +1,213 @@
+/* 获奖名单：节目单式总览，和典礼页同一套深色 + 强调色语言 */
+
+.lineup-page {
+  position: relative;
+  min-height: 100svh;
+  padding-bottom: 60px;
+  background: var(--bg, #101310);
+  color: var(--fg, #f1f0e9);
+  overflow-x: hidden;
+}
+
+.lineup-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--grid, rgba(241, 240, 233, .14)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid, rgba(241, 240, 233, .14)) 1px, transparent 1px);
+  background-size: 52px 52px;
+  opacity: .18;
+  pointer-events: none;
+}
+
+.lineup-page > header,
+.lineup-page > section,
+.lineup-page > footer {
+  position: relative;
+  z-index: 1;
+  max-width: min(1200px, 94vw);
+  margin: 0 auto;
+  padding-inline: 40px;
+}
+
+.lineup-topbar {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 76px;
+  border-bottom: 1px solid var(--grid, rgba(241, 240, 233, .14));
+}
+
+.lineup-edition {
+  font: 9px var(--mono);
+  letter-spacing: .12em;
+  color: var(--muted, #9a9e95);
+}
+
+.lineup-back {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted, #9a9e95);
+  font: 10px var(--mono);
+  letter-spacing: .06em;
+  cursor: pointer;
+  transition: color .2s;
+}
+
+.lineup-back:hover { color: var(--accent, #d7ff3f); }
+
+.lineup-intro { padding-top: 64px; padding-bottom: 34px; }
+
+.lineup-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 9px var(--mono);
+  letter-spacing: .16em;
+  color: var(--accent, #d7ff3f);
+}
+
+.lineup-kicker span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent, #d7ff3f);
+}
+
+.lineup-intro h1 {
+  margin: 20px 0 0;
+  font: 400 clamp(36px, 5vw, 64px)/1 Georgia, "Noto Serif SC", serif;
+  letter-spacing: -.01em;
+}
+
+.lineup-intro h1 em { font-style: normal; color: var(--accent, #d7ff3f); }
+
+.lineup-intro p {
+  max-width: 52ch;
+  margin: 16px 0 0;
+  color: var(--muted, #9a9e95);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.lineup-table {
+  display: grid;
+  margin-top: 14px;
+}
+
+.lineup-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  padding: 18px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--grid, rgba(241, 240, 233, .14));
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .2s, padding .2s;
+}
+
+.lineup-row:hover { background: color-mix(in srgb, var(--accent, #d7ff3f) 7%, transparent); }
+
+.lineup-row--head {
+  padding-top: 0;
+  padding-bottom: 12px;
+  cursor: default;
+  color: var(--muted, #9a9e95);
+  font: 9px var(--mono);
+  letter-spacing: .14em;
+  border-bottom-color: var(--grid, rgba(241, 240, 233, .14));
+}
+
+.lineup-row--head:hover { background: none; }
+
+.lineup-row__title {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
+}
+
+.lineup-row__title b {
+  font: 400 11px var(--mono);
+  color: var(--accent, #d7ff3f);
+}
+
+.lineup-row__title span { display: grid; gap: 2px; min-width: 0; }
+
+.lineup-row__title strong {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--fg, #f1f0e9);
+}
+
+.lineup-row__title small {
+  font: 8px var(--mono);
+  letter-spacing: .1em;
+  color: var(--muted, #9a9e95);
+}
+
+.lineup-row__winner {
+  font-size: 15px;
+  color: var(--muted, #c9c6bb);
+  overflow-wrap: anywhere;
+}
+
+.lineup-row:hover .lineup-row__winner { color: var(--fg, #f1f0e9); }
+
+.lineup-row__go {
+  display: grid;
+  place-items: center;
+  color: var(--muted, #9a9e95);
+  opacity: 0;
+  transition: opacity .2s, color .2s;
+}
+
+.lineup-row:hover .lineup-row__go { opacity: 1; color: var(--accent, #d7ff3f); }
+
+.lineup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px solid var(--grid, rgba(241, 240, 233, .14));
+  font: 9px var(--mono);
+  letter-spacing: .09em;
+  color: var(--muted, #9a9e95);
+}
+
+.lineup-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted, #c9c6bb);
+  transition: color .2s;
+}
+
+.lineup-footer a:hover { color: var(--accent, #d7ff3f); }
+
+@media (max-width: 720px) {
+  .lineup-page > header,
+  .lineup-page > section,
+  .lineup-page > footer { padding-inline: 22px; }
+
+  .lineup-intro { padding-top: 40px; }
+  .lineup-edition { display: none; }
+  .lineup-row { grid-template-columns: minmax(0, 1fr) 24px; gap: 12px; }
+  .lineup-row__winner { grid-column: 1 / -1; font-size: 14px; }
+  .lineup-row--head span:nth-child(2) { display: none; }
+  .lineup-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+}

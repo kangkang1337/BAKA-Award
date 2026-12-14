@@ -10,7 +10,7 @@ import { CeremonyCurtain } from '../components/CeremonyCurtain'
 
 type Scene = 'opening' | 'guest' | 'award' | 'finale'
 
-export function Ceremony({ data, onHome }: { data: YearData; onHome: () => void }) {
+export function Ceremony({ data, onHome, openLineup }: { data: YearData; onHome: () => void; openLineup?: () => void }) {
   const [scene, setScene] = useState<Scene>('opening')
   const [curtainClosed, setCurtainClosed] = useState(false)
   const [awardIndex, setAwardIndex] = useState(0)
@@ -111,7 +111,7 @@ export function Ceremony({ data, onHome }: { data: YearData; onHome: () => void 
   return <main className={`ceremony-page ceremony-page--${data.year}`} style={{ '--bg': data.theme.background, '--fg': data.theme.foreground, '--accent': data.theme.accent, '--accent-soft': data.theme.accentSecondary ?? data.theme.accent, '--muted': data.theme.secondary, '--grid': data.theme.grid, '--type': data.theme.typography } as CSSProperties} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
     <div className="ceremony-grain" aria-hidden="true"/>
     {revealGameOfTheYear && (data.year === 2026 ? <Starfall key="goty-starfall"/> : <RibbonBurst key="goty-ribbon-burst"/>)}
-    <header className="ceremony-topbar"><Brand onHome={onHome}/><div className="ceremony-edition"><span>BAKA AWARD</span><i>/</i>{data.year} <span className="edition-state">{scene === 'opening' ? 'OPENING' : scene === 'guest' ? 'GUEST' : scene === 'finale' ? 'FINALE' : `AWARD ${String(awardIndex + 1).padStart(2, '0')}`}</span></div><button className="home-button" onClick={onHome}><HomeIcon size={15}/><span>ARCHIVE</span></button></header>
+    <header className="ceremony-topbar"><Brand onHome={onHome}/><div className="ceremony-edition"><span>BAKA AWARD</span><i>/</i>{data.year} <span className="edition-state">{scene === 'opening' ? 'OPENING' : scene === 'guest' ? 'GUEST' : scene === 'finale' ? 'FINALE' : `AWARD ${String(awardIndex + 1).padStart(2, '0')}`}</span></div><button className="home-button" onClick={() => openLineup?.()}><span>PROGRAM</span></button><button className="home-button" onClick={onHome}><HomeIcon size={15}/><span>ARCHIVE</span></button></header>
     <div className="ceremony-progress"><span>{data.year === 2025 ? 'THE FIRST CEREMONY' : 'THE SECOND CEREMONY'}</span><div className="progress-track"><i style={{ width: `${progress}%` }}/></div><span>{String(step).padStart(2, '0')}<i> / {String(totalAwards + 2).padStart(2, '0')}</i></span></div>
     <section className={`ceremony-stage ${scene === 'finale' ? 'ceremony-stage--closing' : ''}`} key={`${scene}-${awardIndex}-${direction}`}>
       {scene === 'opening' && (data.year === 2026
@@ -137,3 +137,4 @@ export function Ceremony({ data, onHome }: { data: YearData; onHome: () => void 
     </>}
   </main>
 }
+

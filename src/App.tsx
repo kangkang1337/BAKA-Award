@@ -1,6 +1,7 @@
 import { Suspense, lazy, useState } from 'react'
 import { Home } from './pages/Home'
 import { Ceremony } from './pages/Ceremony'
+import { CeremonyLineup } from './pages/CeremonyLineup'
 import { year2025 } from './data/2025'
 import { year2026 } from './data/2026'
 import { appHref, appPathFromLocation } from './data/app-path'
@@ -25,7 +26,10 @@ export default function App() {
   if (path === '/panorama' || path === '/panorama/') return <Suspense fallback={<main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: '#d9d1c3', background: '#101310' }}>正在铺开时长全景…</main>}><SteamPanorama onHome={() => go('/')} onNavigate={go}/></Suspense>
   if (path === '/badges' || path === '/badges/') return <Suspense fallback={<main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: '#d9d1c3', background: '#101310' }}>正在打开徽章陈列…</main>}><SteamBadges onHome={() => go('/')}/></Suspense>
   if (path === '/hall' || path === '/hall/') return <Suspense fallback={<main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: '#d9d1c3', background: '#101310' }}>正在打开全成就长廊…</main>}><SteamHall onHome={() => go('/')}/></Suspense>
-  if (path === '/2025' || path === '/2025/') return <Ceremony data={year2025} onHome={() => go('/')}/>
-  if (path === '/2026' || path === '/2026/') return <Ceremony data={year2026} onHome={() => go('/')}/>
+  if (path === '/2025/lineup' || path === '/2025/lineup/') return <CeremonyLineup data={year2025} onHome={() => go('/')} onNavigate={go}/>
+  if (path === '/2026/lineup' || path === '/2026/lineup/') return <CeremonyLineup data={year2026} onHome={() => go('/')} onNavigate={go}/>
+  if (path === '/2025' || path === '/2025/') return <Ceremony data={year2025} onHome={() => go('/')} openLineup={() => go('/2025/lineup')}/>
+  if (path === '/2026' || path === '/2026/') return <Ceremony data={year2026} onHome={() => go('/')} openLineup={() => go('/2026/lineup')}/>
   return <Home openCeremony={year => go(`/${year}`)} openMobileEx={() => go('/2026/ex/mobile')} openSteamFilm={() => go('/steam-film')} openHall={() => go('/hall')} openPanorama={() => go('/panorama')} openBadges={() => go('/badges')}/>
 }
+
