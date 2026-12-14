@@ -276,12 +276,18 @@
   }
 }
 
-/* award visual: shrink */
-/* The art block carries aspect-ratio, so it keeps its natural height and
-   spills past its grid row once the quote row grows (a long guest note).
-   Cap it to the row and clip, so the two rows can no longer overlap. */
-.ceremony-page .award-visual {
-  min-height: 0;
-  max-height: 100%;
-  overflow: hidden;
+/* quote row: cap the guest note instead of clipping the art.
+   The art keeps its aspect ratio; when the note is long it scrolls inside
+   its own block (the inner <p> may still scroll for 2025's long comments). */
+.ceremony-page .judge-note {
+  max-height: min(30svh, 240px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 640px) {
+  .ceremony-page .judge-note {
+    max-height: min(26svh, 200px);
+  }
 }
