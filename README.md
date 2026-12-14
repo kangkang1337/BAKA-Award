@@ -40,9 +40,24 @@ Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时�
 
 ## 全成就长廊
 
-`/hall` 按游玩时长从长到短排列所有「成就全部解锁」的游戏，视觉沿用主页的深黑 + 荧光酸绿 + 网格语言，四周叠低对比度的漂浮玻璃碎片，内容区不受干扰。
+`/hall` 按**全成就达成时间从近到远**排列所有「成就全部解锁」的游戏，视觉沿用主页的深黑 + 荧光酸绿 + 网格语言，四周叠低对比度的漂浮玻璃碎片，内容区不受干扰。
 
-数据直接读 `/v1/library` 并在浏览器里筛出 `achievementUnlocked === achievementTotal`，不需要新增接口。入口在主页 hero 区。
+达成时间取自 `GetPlayerAchievements` 里最后一个解锁成就的 `unlocktime`，存在 `steam_games.achievement_completed_at`（migration 0009）。历史数据靠 Workflow 的维护步骤每轮补 8 款，约一小时补完 59 款。碑文同时显示成就数、达成日期和游玩时长。
+
+数据直接读 `/v1/library`，不需要新增接口。入口在主页 hero 区。
+
+统计卡第三格是「平均 X 天 / 一个全成就」——首尾达成时间跨度 ÷ 间隔数。
+
+## 典礼档案
+
+每届典礼在 `/2025`、`/2026` 逐页推进，2026 还有 `/2026/lineup` 节目单视图（全部奖项一页看完，点任意一行跳对应颁奖幕）。
+
+- **独立链接**：`/2026#narrative`、`/2026#goty` 这类 hash 直达对应奖项；翻页时用 `replaceState` 同步地址，刷新/分享都能回到原处。
+- **获奖理由**：`Award.reason` 可选字段，颁奖页在嘉宾短评之上渲染（`WHY IT WON` 左侧酸绿竖线）。内容按届放在 `src/data/{year}.ts` 的 `reasonsByAward` 映射里。
+- **评选章程**：首页 `#charter` 区块，列出六个奖项的侧重点，行内链接跳到 2026 对应奖项。
+- **谢幕**：幕布关闭后停留，不自动跳回首页，访客自己点任意位置返回。
+
+内容位于 `src/data/2025.ts`、`2026.ts`；样式在 `theme-2025.css`、`theme-2026.css`、`responsive-ceremony.css`。未来计划见 [roadmap.md](roadmap.md)。
 
 ## 时长全景
 
@@ -86,7 +101,9 @@ docs/                开发、Steam Film 与部署说明
 
 ## 部署
 
-构建 `dist/` 并发布到 Cloudflare Pages。前端是手写路由的单页应用，`public/_redirects` 已写入 `/* /index.html 200`，直接打开 `/2025`、`/steam-film` 等路径不会 404；换成 Nginx 等其他静态托管时需要配上同样的回退规则，见[部署指南](docs/deployment.md)。Steam 收藏 API 需单独部署 Worker 并绑定 D1 与 Workflow；配置说明见[Steam 收藏页说明](docs/steam-library.md)。
+构建 `dist/` 并发布到 Cloudflare Pages。前端是手写路由的单页应用，`public/_redirects` 已写入 `/* /index.html 200`，直接打开 `/2025`、`/steam-film` 等路径不会 404；`public/_headers` 让 `index.html` 不缓存、`/assets/*` 长期缓存，避免发版后浏览器拿着旧 HTML 去请求已经换名的 chunk；换成 Nginx 等其他静态托管时需要配上同样的回退与缓存规则，见[部署指南](docs/deployment.md)。Steam 收藏 API 需单独部署 Worker 并绑定 D1 与 Workflow；配置说明见[Steam 收藏页说明](docs/steam-library.md)。
+
+GitHub Actions（`.github/workflows/ci.yml`）在每次 push 和 PR 上跑 `npm ci` → `npm run typecheck` → `npm test` → `npm run build`。
 
 ### 日常发版
 
