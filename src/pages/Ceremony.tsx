@@ -24,6 +24,33 @@ export function Ceremony({ data, onHome }: { data: YearData; onHome: () => void 
   ], [data.awards, data.specialAward])
   const gameOfTheYear = gameOfTheYearAward?.winner
   const revealGameOfTheYear = scene === 'award' && allAwards[awardIndex]?.id === 'goty'
+
+  // 进入时若 URL 带 hash，直接定位到对应阶段/奖项；#goty、#narrative 等地址可分享
+  useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, '')
+    if (!hash) return
+    if (hash === 'opening' || hash === 'guest' || hash === 'finale') {
+      setScene(hash)
+      return
+    }
+    const index = allAwards.findIndex(award => award.id === hash)
+    if (index >= 0) {
+      setAwardIndex(index)
+      setScene('award')
+    }
+    // 只在挂载时读一次地址，后续翻页由 hash 同步负责
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // 翻页时把当前阶段写进地址，刷新或分享都能回到这里；用 replaceState 不堆历史
+  useEffect(() => {
+    const slug = scene === 'award' ? allAwards[awardIndex]?.id : scene
+    if (!slug) return
+    const nextUrl = `${window.location.pathname}${window.location.search}#${slug}`
+    if (window.location.pathname + window.location.search + window.location.hash !== nextUrl) {
+      window.history.replaceState(window.history.state, '', nextUrl)
+    }
+  }, [scene, awardIndex, allAwards])
   const nextAwardToPreload = scene === 'award' ? allAwards[awardIndex + 1] : scene === 'finale' ? undefined : allAwards[0]
   const step = scene === 'opening' ? 0 : scene === 'guest' ? 1 : scene === 'award' ? awardIndex + 2 : totalAwards + 2
   const beginAwards = useCallback(() => { setAwardIndex(0); setScene('award') }, [])
