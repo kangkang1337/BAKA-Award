@@ -2,7 +2,7 @@
   "format": "baka-steam-film-monthly-reel",
   "schemaVersion": 1,
   "timezone": "Asia/Shanghai",
-  "generatedAt": "2026-12-07T05:40:08.578Z",
+  "generatedAt": "2026-12-13T13:34:22.082Z",
   "algorithmVersion": "snapshot-delta-v1",
   "status": "partial",
   "note": "月报只计算同一上海自然月内相邻成功批次都含该游戏、且累计时长未倒退的快照差值。跨月区间不分摊；中间批次缺失游戏、异常倒退和缺少基线均不补零。所有结果都是部分统计，不代表完整自然月总时长。",
@@ -15,7 +15,7 @@
       "sampledSyncCount": 1,
       "coverageStart": null,
       "coverageEnd": null,
-      "unallocatedBoundaryIntervals": 151,
+      "unallocatedBoundaryIntervals": 153,
       "unobservedSampleIntervals": 0,
       "excludedRegressionIntervals": 0
     },
@@ -695,6 +695,11 @@
           "minutes": 56
         },
         {
+          "steamAppId": 2622380,
+          "name": "ELDEN RING NIGHTREIGN",
+          "minutes": 0
+        },
+        {
           "steamAppId": 2644590,
           "name": "Global Magnates: Shipping Tycoon",
           "minutes": 0
@@ -727,6 +732,11 @@
         {
           "steamAppId": 3065800,
           "name": "Marathon",
+          "minutes": 0
+        },
+        {
+          "steamAppId": 3123410,
+          "name": "Atelier Yumia: The Alchemist of Memories & the Envisioned Land",
           "minutes": 0
         },
         {
@@ -808,14 +818,14 @@
       "sampledSyncCount": 3,
       "coverageStart": "2026-11-18T08:43:24.227Z",
       "coverageEnd": "2026-11-30T05:56:41.207Z",
-      "unallocatedBoundaryIntervals": 309,
+      "unallocatedBoundaryIntervals": 313,
       "unobservedSampleIntervals": 0,
       "excludedRegressionIntervals": 0
     },
     {
       "month": "2026-12",
       "status": "partial",
-      "totalPlaytimeMinutes": 1336,
+      "totalPlaytimeMinutes": 2718,
       "games": [
         {
           "steamAppId": 730,
@@ -1020,7 +1030,7 @@
         {
           "steamAppId": 579180,
           "name": "Ys VIII: Lacrimosa of Dana",
-          "minutes": 341
+          "minutes": 1355
         },
         {
           "steamAppId": 581320,
@@ -1240,7 +1250,7 @@
         {
           "steamAppId": 1329410,
           "name": "雀魂麻将(MahjongSoul)",
-          "minutes": 0
+          "minutes": 37
         },
         {
           "steamAppId": 1366540,
@@ -1500,7 +1510,12 @@
         {
           "steamAppId": 2508780,
           "name": "STORY OF SEASONS: Grand Bazaar",
-          "minutes": 9
+          "minutes": 27
+        },
+        {
+          "steamAppId": 2622380,
+          "name": "ELDEN RING NIGHTREIGN",
+          "minutes": 126
         },
         {
           "steamAppId": 2644590,
@@ -1536,6 +1551,11 @@
           "steamAppId": 3065800,
           "name": "Marathon",
           "minutes": 0
+        },
+        {
+          "steamAppId": 3123410,
+          "name": "Atelier Yumia: The Alchemist of Memories & the Envisioned Land",
+          "minutes": 187
         },
         {
           "steamAppId": 3124540,
@@ -1613,10 +1633,10 @@
           "minutes": 0
         }
       ],
-      "sampledSyncCount": 2,
+      "sampledSyncCount": 3,
       "coverageStart": "2026-12-05T04:47:03.219Z",
-      "coverageEnd": "2026-12-07T04:33:36.592Z",
-      "unallocatedBoundaryIntervals": 158,
+      "coverageEnd": "2026-12-13T13:31:39.222Z",
+      "unallocatedBoundaryIntervals": 160,
       "unobservedSampleIntervals": 0,
       "excludedRegressionIntervals": 0
     }

@@ -462,22 +462,29 @@ async function syncBadges(env: Env, capturedAt: string) {
     // 图标由本地脚本生成静态 JSON（Steam 社区页对 Worker IP 有保护），
     // 这里只同步等级、经验和徽章列表，image_url 不再写
 
-    const statements: D1PreparedStatement[] = [env.DB.prepare('DELETE FROM steam_badges')]
+    // 版本化发布：先把新版本整批写入，全部成功后才切换 current_version。
+    // 中途失败时旧的 current_version 仍然指向完整数据，访客不会看到残缺列表。
+    const version = Date.now()
+    const statements: D1PreparedStatement[] = []
     for (const badge of summary.badges) {
       statements.push(env.DB.prepare(`INSERT INTO steam_badges
-        (badgeid, appid, level, xp, scarcity, completion_time, synced_at, image_url)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(
-        badge.badgeId, badge.appId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt,
+        (version, badgeid, appid, level, xp, scarcity, completion_time, synced_at, image_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+        version, badge.badgeId, badge.appId, badge.level, badge.xp, badge.scarcity, badge.completionTime, capturedAt,
         null))
     }
     for (const group of chunk(statements, 90)) await env.DB.batch(group)
     await trace(`details:${summary.badges.length}`)
 
-    // 状态行单独写：REPLACE 会整行重建，和徽章明细混在一个 batch 里出问题时很难定位
+    // 指针切换：状态行和 current_version 在同一条语句里落定
     await env.DB.prepare(`INSERT OR REPLACE INTO steam_badge_state
-      (singleton_id, player_xp, player_level, xp_needed, badge_count, synced_at, last_error)
-      VALUES (1, ?, ?, ?, ?, ?, NULL)`)
-      .bind(summary.playerXp, summary.playerLevel, summary.xpNeeded, summary.badges.length, capturedAt).run()
+      (singleton_id, player_xp, player_level, xp_needed, badge_count, synced_at, last_error, current_version)
+      VALUES (1, ?, ?, ?, ?, ?, NULL, ?)`)
+      .bind(summary.playerXp, summary.playerLevel, summary.xpNeeded, summary.badges.length, capturedAt, version).run()
+
+    // 旧版本清理放在切换之后：即使这一步失败，当前版本也已经可用
+    await env.DB.prepare('DELETE FROM steam_badges WHERE version <> ?').bind(version).run()
+      .catch(() => undefined)
     return { count: summary.badges.length }
   } catch (error) {
     const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error)

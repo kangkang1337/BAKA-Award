@@ -1,12 +1,36 @@
 {
   "format": "baka-first-play-timeline",
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T05:40:08.578Z",
-  "lastSuccessfulSyncAt": "2026-12-07T04:33:36.592Z",
+  "generatedAt": "2026-12-13T13:34:22.082Z",
+  "lastSuccessfulSyncAt": "2026-12-13T13:31:39.222Z",
   "timezone": "Asia/Shanghai",
-  "entryCount": 159,
+  "entryCount": 161,
   "dataStatus": "ready",
   "entries": [
+    {
+      "id": "df3bb845-651a-4160-b8bf-ae730468de71",
+      "steamAppId": 3123410,
+      "customGameId": null,
+      "gameName": "Atelier Yumia: The Alchemist of Memories & the Envisioned Land",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/3123410/header.jpg",
+      "firstPlayedOn": "2026-12-12",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 187
+    },
+    {
+      "id": "33dc7f3f-de17-4688-b394-c83c15094d92",
+      "steamAppId": 2622380,
+      "customGameId": null,
+      "gameName": "ELDEN RING NIGHTREIGN",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/2622380/header.jpg",
+      "firstPlayedOn": "2026-12-12",
+      "datePrecision": "day",
+      "source": "steam-client-get-last-played-times",
+      "personalNote": null,
+      "playtimeMinutes": 126
+    },
     {
       "id": "5351ddff-7321-4f2b-969c-279486a087f5",
       "steamAppId": 960090,
@@ -41,7 +65,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 132
+      "playtimeMinutes": 150
     },
     {
       "id": "b82038f3-aca0-4acd-9334-239c8137cd50",
@@ -53,7 +77,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 964
+      "playtimeMinutes": 1978
     },
     {
       "id": "2543ccde-c8a7-4629-9470-7d0015146d4b",
@@ -1901,7 +1925,7 @@
       "datePrecision": "day",
       "source": "steam-client-get-last-played-times",
       "personalNote": null,
-      "playtimeMinutes": 4248
+      "playtimeMinutes": 4285
     },
     {
       "id": "6b59c920-62ae-45f5-bc5a-818ffbffe554",

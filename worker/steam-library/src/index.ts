@@ -458,12 +458,15 @@ async function monthlyCached(db: D1Database, month: string) {
   return response
 }
 
-/** Steam 徽章：等级、经验、每个徽章的等级与稀有度。 */
+/** Steam 徽章：等级、经验、每个徽章的等级与稀有度。只读已发布的版本。 */
 async function badgesResponse(db: D1Database) {
-  const state = await db.prepare(`SELECT player_xp, player_level, xp_needed, badge_count, synced_at, last_error
+  const state = await db.prepare(`SELECT player_xp, player_level, xp_needed, badge_count, synced_at, last_error, current_version
     FROM steam_badge_state WHERE singleton_id=1`).first<Record<string, unknown>>()
+  // 同步是版本化发布：current_version 指向最后一批完整写入的数据，
+  // 半途失败的写入不会被这里读到。
   const result = await db.prepare(`SELECT badgeid, appid, level, xp, scarcity, completion_time, image_url
-    FROM steam_badges ORDER BY xp DESC, badgeid`).all<Record<string, unknown>>()
+    FROM steam_badges WHERE version = ? ORDER BY xp DESC, badgeid`)
+    .bind(Number(state?.current_version ?? 0)).all<Record<string, unknown>>()
   return {
     playerXp: Number(state?.player_xp ?? 0),
     playerLevel: Number(state?.player_level ?? 0),
@@ -483,20 +486,61 @@ async function badgesResponse(db: D1Database) {
   }
 }
 /** 代理 Steam 徽章图标：Worker 的网络能到 CDN，客户端不必直连。 */
-async function badgeIconResponse(src: string | null) {
-  if (!src || !/^https:\/\/[a-z0-9.-]+\.steamstatic\.com\//i.test(src)) {
-    return new Response(null, { status: 400 })
+/**
+ * 徽章图标代理。安全策略与 coverResponse 对齐：
+ * 精确主机白名单、路径白名单、超时、MIME 校验、大小上限、重定向后的最终地址复检。
+ */
+const BADGE_ICON_HOSTS = [
+  'community.fastly.steamstatic.com', 'shared.fastly.steamstatic.com',
+  'community.cloudflare.steamstatic.com', 'shared.cloudflare.steamstatic.com',
+  'community.akamai.steamstatic.com', 'shared.akamai.steamstatic.com',
+]
+const BADGE_ICON_MAX_BYTES = 2_000_000
+const BADGE_ICON_TIMEOUT_MS = 4_000
+
+function isBadgeIconUrl(value: string) {
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+    if (!BADGE_ICON_HOSTS.includes(url.hostname)) return false
+    // 徽章图标只有这两种路径：活动/年限徽章与游戏徽章
+    const allowedPath = url.pathname.startsWith('/public/images/badges/')
+      || url.pathname.startsWith('/community_assets/images/items/')
+    return allowedPath && /\.(?:jpe?g|png|webp|gif)$/i.test(url.pathname)
+  } catch {
+    return false
   }
-  const upstream = await fetch(src)
-  if (!upstream.ok) return new Response(null, { status: 502 })
-  return new Response(upstream.body, {
-    headers: {
-      'content-type': upstream.headers.get('content-type') ?? 'image/png',
-      'cache-control': 'public, max-age=2592000, immutable',
-      // 和封面一样的限制：只允许站内引用，避免被别人热链消耗 Worker 流量
-      'cross-origin-resource-policy': 'same-site',
-    },
-  })
+}
+
+async function badgeIconResponse(src: string | null) {
+  if (!src || !isBadgeIconUrl(src)) return new Response(null, { status: 400 })
+  try {
+    const upstream = await fetch(src, {
+      headers: { Accept: 'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8' },
+      signal: AbortSignal.timeout(BADGE_ICON_TIMEOUT_MS),
+      cf: { cacheTtl: 2_592_000, cacheEverything: true },
+    } as RequestInit)
+    const finalUrl = upstream.url || src
+    const contentType = upstream.headers.get('Content-Type') ?? ''
+    const length = upstream.headers.get('Content-Length')
+    // 重定向之后的地址也要复检，避免跳出白名单
+    if (!upstream.ok || !contentType.toLowerCase().startsWith('image/')
+      || !isBadgeIconUrl(finalUrl)
+      || (length !== null && Number(length) > BADGE_ICON_MAX_BYTES)) {
+      await upstream.body?.cancel()
+      return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
+    }
+    const headers = new Headers({
+      'Content-Type': contentType,
+      'Cache-Control': 'public, max-age=2592000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+      'Cross-Origin-Resource-Policy': 'same-site',
+    })
+    if (length !== null) headers.set('Content-Length', length)
+    return new Response(upstream.body, { status: 200, headers })
+  } catch {
+    return new Response(null, { status: 502, headers: { 'Cache-Control': 'no-store' } })
+  }
 }
 async function route(request: Request, env: Env) {
   const url = new URL(request.url)
