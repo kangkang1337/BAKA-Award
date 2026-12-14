@@ -125,9 +125,8 @@ export function SteamHall({ onHome }: { onHome: () => void }) {
           <h2 title={game.name}>{game.name}</h2>
           <div className="hall-tomb__data">
             <span><b>{game.achievementTotal}</b> / {game.achievementTotal} 成就</span>
-            {completedLabel(game.achievementCompletedAt)
-              ? <span>达成 <b>{completedLabel(game.achievementCompletedAt)}</b></span>
-              : <span><b>{hoursLabel(game.playtimeMinutes)}</b></span>}
+            {completedLabel(game.achievementCompletedAt) && <span>达成 <b>{completedLabel(game.achievementCompletedAt)}</b></span>}
+            <span><b>{hoursLabel(game.playtimeMinutes)}</b></span>
           </div>
           <span className="hall-tomb__badge">COMPLETION</span>
         </div>

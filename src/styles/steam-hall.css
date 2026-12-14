@@ -278,7 +278,8 @@
 
 .hall-tomb__data {
   display: flex;
-  gap: 26px;
+  flex-wrap: wrap;
+  gap: 8px 26px;
   font: 11px var(--mono);
   letter-spacing: .04em;
   color: var(--muted);
@@ -352,5 +353,6 @@
   .hall-glass i { animation: none; }
   .hall-tomb { opacity: 1; transform: none; transition: none; }
 }
+
 
 
