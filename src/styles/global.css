@@ -33,7 +33,7 @@
 
 .charter-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   margin-top: 34px;
   background: var(--line);
@@ -70,8 +70,14 @@
   line-height: 1.8;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
+  .charter-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
   .charter-section { padding: 48px 22px; }
   .charter-list { grid-template-columns: 1fr; }
 }
+
+
 
