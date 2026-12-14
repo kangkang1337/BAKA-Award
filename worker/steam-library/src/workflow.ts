@@ -439,6 +439,38 @@ async function pruneOldRuns(env: Env, now: string) {
  * 整个流程包在一个 try 里，并把「走到了哪一步」写进 last_error：
  * 之前几次失败就是因为写入阶段的异常没人记，页面上只能看到全 0。
  */
+/**
+ * 逐步回填全成就达成时间。
+ * 历史数据没有 achievement_completed_at，一次性补完会瞬间打满 Steam 请求预算，
+ * 所以每轮只补几款，剩下的留给后续 cron。
+ */
+async function backfillCompletionDates(env: Env, limit = 8) {
+  const rows = await env.DB.prepare(`SELECT g.steam_app_id
+    FROM steam_games g
+    JOIN library_state s ON s.singleton_id = 1 AND g.sync_id = s.last_successful_run_id
+    WHERE g.achievement_completed_at IS NULL
+      AND g.achievement_status = 'ready'
+      AND g.achievement_total > 0
+      AND g.achievement_unlocked = g.achievement_total
+    LIMIT ?`).bind(limit).all<{ steam_app_id: number }>()
+
+  let filled = 0
+  for (const row of rows.results ?? []) {
+    const appId = Number(row.steam_app_id)
+    try {
+      const result = await getAchievementProgress(env, appId, null, true)
+      if (result.status !== 'ready' || !result.completedAt) continue
+      await env.DB.prepare(`UPDATE steam_games SET achievement_completed_at=?
+        WHERE steam_app_id=? AND sync_id=(SELECT last_successful_run_id FROM library_state WHERE singleton_id=1)`)
+        .bind(result.completedAt, appId).run()
+      filled += 1
+    } catch (error) {
+      console.error('backfill-completed-failed', appId, error instanceof Error ? error.message : 'unknown')
+    }
+  }
+  return { examined: (rows.results ?? []).length, filled }
+}
+
 async function syncBadges(env: Env, capturedAt: string) {
   const trace = (stage: string) =>
     env.DB.prepare('UPDATE steam_badge_state SET last_error=? WHERE singleton_id=1')
@@ -666,6 +698,8 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     }
   }
 }
+
+
 
 
 
