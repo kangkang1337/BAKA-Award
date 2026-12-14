@@ -685,6 +685,11 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
       console.error('badges-failed', error instanceof Error ? error.message : 'unknown')
     }
     try {
+      await step.do('backfill-completion-dates', () => backfillCompletionDates(this.env))
+    } catch (error) {
+      console.error('backfill-failed', error instanceof Error ? error.message : 'unknown')
+    }
+    try {
       await step.do('prune-old-runs', () => pruneOldRuns(this.env, published.completedAt))
     } catch (error) {
       console.error('retention-failed', error instanceof Error ? error.message : 'unknown')
