@@ -730,3 +730,12 @@
     grid-area: auto;
   }
 }
+
+/* award content: do not compress */
+/* 父级是 flex column，award-content 的 flex:1 会在高度不够时收缩，
+   但图片带 aspect-ratio 不跟着缩，结果溢出到下一行盖住嘉宾短评。
+   这里让内容按自身高度排，页面超出就滚动。 */
+.ceremony-page--2025 .award-content {
+  flex: 0 0 auto;
+  min-height: min-content;
+}
