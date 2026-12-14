@@ -739,3 +739,12 @@
   flex: 0 0 auto;
   min-height: min-content;
 }
+
+/* judge note: single scrollbar */
+/* 外层 .judge-note 已经有 max-height 和 overflow-y，内层 <p> 别再自己滚，
+   否则同一块里出现两条滚动条。文本照常换行，滚动统一交给外层。 */
+.ceremony-page--2025 .judge-note p {
+  max-height: none;
+  overflow-y: visible;
+  scrollbar-width: auto;
+}
