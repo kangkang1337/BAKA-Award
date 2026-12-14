@@ -257,3 +257,21 @@
     transition: none;
   }
 }
+
+/* story column: cap the height so a long reason scrolls inside the column
+   instead of spilling over the guest note row below. Declared globally
+   because the rule further up only applies inside one media query range. */
+.ceremony-page .award-story,
+.ceremony-page .layout-image .award-story {
+  max-height: min(46svh, 400px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 640px) {
+  .ceremony-page .award-story,
+  .ceremony-page .layout-image .award-story {
+    max-height: min(40svh, 320px);
+  }
+}
