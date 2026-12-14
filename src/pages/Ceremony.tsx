@@ -81,11 +81,6 @@ export function Ceremony({ data, onHome }: { data: YearData; onHome: () => void 
       setCurtainClosed(true)
     }
   }, [scene])
-  useEffect(() => {
-    if (scene !== 'finale' || !curtainClosed) return
-    const timer = window.setTimeout(onHome, 3000)
-    return () => window.clearTimeout(timer)
-  }, [scene, curtainClosed, onHome])
   return <main className={`ceremony-page ceremony-page--${data.year}`} style={{ '--bg': data.theme.background, '--fg': data.theme.foreground, '--accent': data.theme.accent, '--accent-soft': data.theme.accentSecondary ?? data.theme.accent, '--muted': data.theme.secondary, '--grid': data.theme.grid, '--type': data.theme.typography } as CSSProperties} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
     <div className="ceremony-grain" aria-hidden="true"/>
     {revealGameOfTheYear && (data.year === 2026 ? <Starfall key="goty-starfall"/> : <RibbonBurst key="goty-ribbon-burst"/>)}
