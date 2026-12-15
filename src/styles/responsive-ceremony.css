@@ -361,3 +361,12 @@
   }
 }
 
+
+/* story no longer scrolls */
+/* 之前为了防重叠让 award-story 自己限高滚动；现在舞台本身可滚、短评也
+   独立滚动，story 再滚就成了三条滚动条。这里让它自然展开。 */
+.ceremony-page .award-story,
+.ceremony-page .layout-image .award-story {
+  max-height: none;
+  overflow-y: visible;
+}
