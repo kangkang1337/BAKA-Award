@@ -52,7 +52,7 @@ Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时�
 
 每届典礼在 `/2025`、`/2026` 逐页推进，2026 还有 `/2026/lineup` 节目单视图（全部奖项一页看完，点任意一行跳对应颁奖幕）。
 
-- **结尾四个环节**：年度游戏 → 嘉宾的年度总结（`closingSummary`）→ 下一届嘉宾揭晓（`nextGuest`）→ 谢幕。后两个都可选：没写总结或还没定下一届嘉宾时直接跳过，进度条和阶段圆点会按实际存在的阶段算。揭晓只显示年份、立绘和姓名（`NextGuestReveal` 类型本身不带 theme / introduction）。
+- **结尾四个环节**：年度游戏 → 嘉宾的年度总结（`closingSummary`）→ 下一届嘉宾揭晓（`nextGuest`）→ 谢幕。后两个都可选：没写总结或还没定下一届嘉宾时直接跳过，进度条和阶段圆点会按实际存在的阶段算。揭晓只显示年份、立绘和姓名（`NextGuestReveal` 类型本身不带 theme / introduction）；进入时立绘和名字是模糊的，点击任意位置才变清晰（年份一直清晰）。总结的文字颜色跟随该届的 `--fg`，浅色届也能看清。
 - **独立链接**：`/2026#narrative`、`/2026#goty`、`#summary`、`#nextGuest` 这类 hash 直达对应阶段；翻页时用 `replaceState` 同步地址，刷新/分享都能回到原处。
 - **获奖理由**：`Award.reason` 可选字段，颁奖页在嘉宾短评之上渲染（`WHY IT WON` 左侧酸绿竖线）。内容按届放在 `src/data/{year}.ts` 的 `reasonsByAward` 映射里。
 - **评选章程**：首页 `#charter` 区块，列出六个奖项的侧重点，行内链接跳到 2026 对应奖项。
