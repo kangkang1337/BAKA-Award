@@ -421,3 +421,16 @@
   border: 3px solid transparent;
   background-clip: content-box;
 }
+
+/* main column owns the scroll */
+/* 舞台那边虽然设了 overflow-y:auto，但 grid 行高被 height:100% 卡住，内容并没有
+   从 stage 的滚动区域溢出，所以滚轮没反应。这里让 main 列自己可滚。 */
+.ceremony-page .award-stage__main {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  justify-content: flex-start;
+}
