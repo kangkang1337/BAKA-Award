@@ -17,7 +17,15 @@ const SteamBadges = lazy(() => import('./pages/SteamBadges').then(module => ({ d
 export default function App() {
   const baseUrl = import.meta.env.BASE_URL
   const [path, setPath] = useState(() => appPathFromLocation(window.location.pathname, baseUrl))
-  const go = (next: string) => { window.history.pushState({}, '', appHref(next, baseUrl)); setPath(next); window.scrollTo(0, 0) }
+  // 允许带 hash 跳转（/2026#narrative）：hash 交给 pushState 保留，path 只取路径部分，
+  // 否则 setPath('/2026#narrative') 匹配不到任何路由，会掉回首页。
+  const go = (next: string) => {
+    const [pathname, hash] = next.split('#')
+    const url = appHref(pathname, baseUrl) + (hash ? `#${hash}` : '')
+    window.history.pushState({}, '', url)
+    setPath(pathname)
+    window.scrollTo(0, 0)
+  }
   window.onpopstate = () => setPath(appPathFromLocation(window.location.pathname, baseUrl))
   if (path === '/2026/ex/mobile' || path === '/2026/ex/mobile/') return <Suspense fallback={<main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: '#626c6d', background: '#f5f2e9' }}>打开手机里的小日子…</main>}><MobileEx2026 onHome={() => go('/')}/></Suspense>
   if (path === '/steam-film/monthly' || path === '/steam-film/monthly/') return <Suspense fallback={<main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: '#d9d1c3', background: '#101217' }}>正在整理这个月的记录…</main>}><SteamMonthly onHome={() => go('/')} onNavigate={go}/></Suspense>
