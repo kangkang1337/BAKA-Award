@@ -472,3 +472,19 @@
     transform: none;
   }
 }
+
+/* 2026 wide: judge-note back in flow */
+/* 把 judge-note 改回普通流的那条规则只在 min-width:641 ~ max-width:1200 的
+   media 里，宽屏（>1200）仍旧用基础样式的 absolute，于是短评头像压在
+   WHY IT WON 的文字上。2026 的宽屏也放回文档流。 */
+@media (min-width: 1201px) {
+  .ceremony-page--2026 .judge-note {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    transform: none;
+  }
+}
