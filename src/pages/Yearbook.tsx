@@ -55,6 +55,7 @@ export function Yearbook({ years, onHome, onNavigate }: {
               <figcaption>
                 <span>{year.year} · GUEST</span>
                 <b>{year.guest.displayName}</b>
+                {year.guest.quote && <p className="yearbook-slot__quote">「{year.guest.quote}」</p>}
               </figcaption>
             </figure>
             <figure className="yearbook-slot yearbook-slot--goty">

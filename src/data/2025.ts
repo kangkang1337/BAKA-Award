@@ -66,6 +66,7 @@ export const year2025: YearData = {
     image: '/images/2025/guest/465aa92c08ad3d7b9444b1d24672fd60.webp',
     theme: '宅系 · 日常 · 偶尔吐槽',
     introduction: '一个宅宅决定，今年也要认真办场典礼。泉此方在旁边偶尔说两句。',
+    quote: '游戏嘛，能玩得开心，还能让人惦记着聊上好几天，这就值回票价啦！',
   },
   awards: [
     award(
@@ -421,5 +422,6 @@ export const year2025: YearData = {
       },
   ),
 }
+
 
 

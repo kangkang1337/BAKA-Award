@@ -13,6 +13,8 @@ export interface Guest {
   image?: string
   theme: string
   introduction: string
+  /** 年度印记里嘉宾的一句话 */
+  quote?: string
 }
 
 export interface Award {
