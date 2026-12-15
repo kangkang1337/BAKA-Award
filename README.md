@@ -58,7 +58,7 @@ Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时�
 - **评选章程**：首页 `#charter` 区块，列出六个奖项的侧重点，行内链接跳到 2026 对应奖项。
 - **谢幕**：幕布关闭后停留，不自动跳回首页，访客自己点任意位置返回。
 
-内容位于 `src/data/2025.ts`、`2026.ts`；样式在 `theme-2025.css`、`theme-2026.css`、`responsive-ceremony.css`。未来计划见 [roadmap.md](roadmap.md)。
+内容位于 `src/data/2025.ts`、`2026.ts`；样式在 `theme-2025.css`、`theme-2026.css`、`responsive-ceremony.css`。排版踩坑记录见 [docs/ceremony-layout-notes.md](docs/ceremony-layout-notes.md)。未来计划见 [roadmap.md](roadmap.md)。
 
 ## 年度印记
 
@@ -140,3 +140,4 @@ Worker 的 Steam 数据由定时任务每小时自行更新，**不需要**每�
 ## 许可
 
 项目目前没有附带开源许可证。公开仓库本身不授予复制、修改或再发布代码的许可；图片素材的使用权需由使用者自行确认。
+
