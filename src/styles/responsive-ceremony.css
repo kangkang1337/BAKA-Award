@@ -354,6 +354,10 @@
 
 @media (max-width: 640px) {
   .ceremony-page .judge-note {
-    max-height: none;
+    max-height: min(26svh, 200px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
 }
+
