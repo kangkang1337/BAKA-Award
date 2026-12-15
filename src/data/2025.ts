@@ -51,6 +51,11 @@ const award = (
 export const year2025: YearData = {
   year: 2025,
   edition: 'THE FIRST CEREMONY',
+  nextGuest: {
+    year: 2026,
+    displayName: '伊吹萃香 / Ibuki Suika',
+    image: '/images/2026/guest/00.webp',
+  },
   theme: theme2025,
   guest: {
     name: '泉此方',
@@ -413,4 +418,5 @@ export const year2025: YearData = {
       },
   ),
 }
+
 

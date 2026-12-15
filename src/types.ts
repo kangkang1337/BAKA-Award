@@ -39,10 +39,21 @@ export interface YearTheme {
   grid: string
 }
 
+/** 下一届嘉宾揭晓：只有年份、姓名和立绘，故意不带 theme / introduction，避免提前剧透 */
+export interface NextGuestReveal {
+  year: number
+  displayName: string
+  image: string
+}
+
 export interface YearData {
   year: number
   edition: string
   finaleNote?: string
+  /** 本届嘉宾的年度总结（可选，未写时典礼跳过该环节） */
+  closingSummary?: string
+  /** 下一届嘉宾揭晓（可选，未配置时跳过该环节） */
+  nextGuest?: NextGuestReveal
   guest: Guest
   theme: YearTheme
   awards: Award[]
