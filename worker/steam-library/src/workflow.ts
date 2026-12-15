@@ -261,7 +261,7 @@ function carryOverStatements(env: Env, runId: string, games: StagedGame[], previ
     if (!row) continue
     if (!achievementHandled.has(game.appId)) {
       statements.push(prepared(env, `UPDATE steam_games SET
-        achievement_unlocked=?, achievement_total=?, achievement_status=?, achievement_updated_at=?, updated_at=?
+        achievement_unlocked=?, achievement_total=?, achievement_status=?, achievement_updated_at=?, achievement_completed_at=?, updated_at=?
         WHERE sync_id=? AND steam_app_id=?`,
       [row.achievement_unlocked, row.achievement_total, row.achievement_status, row.achievement_updated_at, row.achievement_completed_at, capturedAt, runId, game.appId]))
     }
@@ -279,7 +279,7 @@ function carryOverStatements(env: Env, runId: string, games: StagedGame[], previ
 
 function copyAchievementStatement(env: Env, runId: string, syncId: string, game: StagedGame, row: PreviousGameRow, capturedAt: string) {
   return prepared(env, `UPDATE steam_games SET
-    achievement_unlocked=?, achievement_total=?, achievement_status=?, achievement_updated_at=?, updated_at=?
+    achievement_unlocked=?, achievement_total=?, achievement_status=?, achievement_updated_at=?, achievement_completed_at=?, updated_at=?
     WHERE sync_id=? AND steam_app_id=? AND EXISTS (SELECT 1 FROM sync_lock WHERE singleton_id=1 AND run_id=?)`,
   [row.achievement_unlocked, row.achievement_total, row.achievement_status, row.achievement_updated_at, row.achievement_completed_at, capturedAt, syncId, game.appId, runId])
 }
@@ -706,6 +706,7 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     }
   }
 }
+
 
 
 
