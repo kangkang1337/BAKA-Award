@@ -309,3 +309,13 @@
 .ceremony-page .award-stage {
   align-items: safe center;
 }
+
+/* 真正让内容上下溢出的是 award-stage__main 的 flex column + center：
+   基础规则是 height:100% / justify-content:center，而之前那条 flex-start
+   只写在一个 media query 里，宽屏上不生效。这里全局改成 safe center。 */
+.ceremony-page .award-stage__main {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  justify-content: safe center;
+}
