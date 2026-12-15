@@ -106,7 +106,7 @@
 }
 .summary-scene h1 em { font-style: normal; color: var(--accent); }
 .summary-scene__body { max-width: 62ch; display: grid; gap: 14px; }
-.summary-scene__body p { margin: 0; font-size: 14px; line-height: 1.95; color: #c9cdc2; }
+.summary-scene__body p { margin: 0; font-size: 14px; line-height: 1.95; color: color-mix(in srgb, var(--fg, #c9cdc2) 85%, transparent); }
 .summary-scene__sign { margin-top: 16px; font: 9px var(--mono); letter-spacing: .12em; color: var(--accent); }
 
 .next-guest-scene {
@@ -140,3 +140,4 @@
   .next-guest-scene { padding: 3vh 22px; }
   .next-guest-scene__art { width: min(180px, 52vw); }
 }
+
