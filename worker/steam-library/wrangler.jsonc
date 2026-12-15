@@ -22,7 +22,7 @@
     }
   ],
   "triggers": {
-    "crons": ["*/10 * * * *"]
+    "crons": ["*/30 * * * *"]
   },
   "vars": {
     "ENVIRONMENT": "production"
