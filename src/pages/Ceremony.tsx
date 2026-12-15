@@ -8,7 +8,7 @@ import { AwardStage } from '../layouts/AwardStage'
 import { Starfall } from '../components/Starfall'
 import { CeremonyCurtain } from '../components/CeremonyCurtain'
 
-type Scene = 'opening' | 'guest' | 'award' | 'finale'
+type Scene = 'opening' | 'guest' | 'award' | 'summary' | 'nextGuest' | 'finale'
 
 export function Ceremony({ data, onHome, openLineup }: { data: YearData; onHome: () => void; openLineup?: () => void }) {
   const [scene, setScene] = useState<Scene>('opening')
@@ -24,12 +24,19 @@ export function Ceremony({ data, onHome, openLineup }: { data: YearData; onHome:
   ], [data.awards, data.specialAward])
   const gameOfTheYear = gameOfTheYearAward?.winner
   const revealGameOfTheYear = scene === 'award' && allAwards[awardIndex]?.id === 'goty'
+  // 结尾两个可选环节：总结没写 / 下一届没定就跳过，进度条和圆点按实际存在的阶段算
+  const hasSummary = Boolean(data.closingSummary)
+  const hasNextGuest = Boolean(data.nextGuest)
+  const summaryStep = 2 + totalAwards
+  const nextGuestStep = summaryStep + (hasSummary ? 1 : 0)
+  const finaleStep = nextGuestStep + (hasNextGuest ? 1 : 0)
+  const totalSteps = finaleStep + 1
 
   // 进入时若 URL 带 hash，直接定位到对应阶段/奖项；#goty、#narrative 等地址可分享
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, '')
     if (!hash) return
-    if (hash === 'opening' || hash === 'guest' || hash === 'finale') {
+    if (hash === 'opening' || hash === 'guest' || hash === 'summary' || hash === 'nextGuest' || hash === 'finale') {
       setScene(hash)
       return
     }
@@ -52,24 +59,36 @@ export function Ceremony({ data, onHome, openLineup }: { data: YearData; onHome:
     }
   }, [scene, awardIndex, allAwards])
   const nextAwardToPreload = scene === 'award' ? allAwards[awardIndex + 1] : scene === 'finale' ? undefined : allAwards[0]
-  const step = scene === 'opening' ? 0 : scene === 'guest' ? 1 : scene === 'award' ? awardIndex + 2 : totalAwards + 2
+  const step = scene === 'opening' ? 0 : scene === 'guest' ? 1 : scene === 'award' ? awardIndex + 2
+    : scene === 'summary' ? summaryStep : scene === 'nextGuest' ? nextGuestStep : finaleStep
   const beginAwards = useCallback(() => { setAwardIndex(0); setScene('award') }, [])
   const next = useCallback(() => {
     setDirection(1)
     if (scene === 'opening') setScene('guest')
     else if (scene === 'guest') beginAwards()
     else if (scene === 'award' && awardIndex < allAwards.length - 1) setAwardIndex(i => i + 1)
-    else if (scene === 'award') setScene('finale')
+    else if (scene === 'award') setScene(hasSummary ? 'summary' : hasNextGuest ? 'nextGuest' : 'finale')
+    else if (scene === 'summary') setScene(hasNextGuest ? 'nextGuest' : 'finale')
+    else if (scene === 'nextGuest') setScene('finale')
     else onHome()
-  }, [scene, awardIndex, allAwards.length, beginAwards, onHome])
+  }, [scene, awardIndex, allAwards.length, beginAwards, onHome, hasSummary, hasNextGuest])
   const previous = useCallback(() => {
     setDirection(-1)
     if (scene === 'guest') setScene('opening')
     else if (scene === 'award' && awardIndex > 0) setAwardIndex(i => i - 1)
     else if (scene === 'award') setScene('guest')
-    else if (scene === 'finale') { setScene('award'); setAwardIndex(allAwards.length - 1) }
+    else if (scene === 'summary') { setScene('award'); setAwardIndex(allAwards.length - 1) }
+    else if (scene === 'nextGuest') {
+      if (hasSummary) setScene('summary')
+      else { setScene('award'); setAwardIndex(allAwards.length - 1) }
+    }
+    else if (scene === 'finale') {
+      if (hasNextGuest) setScene('nextGuest')
+      else if (hasSummary) setScene('summary')
+      else { setScene('award'); setAwardIndex(allAwards.length - 1) }
+    }
     else onHome()
-  }, [scene, awardIndex, allAwards.length, onHome])
+  }, [scene, awardIndex, allAwards.length, onHome, hasSummary, hasNextGuest])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') { e.preventDefault(); next() }
@@ -101,7 +120,7 @@ export function Ceremony({ data, onHome, openLineup }: { data: YearData; onHome:
     if (Math.abs(delta) > 55) delta < 0 ? next() : previous()
     touchStart.current = null
   }
-  const progress = scene === 'finale' ? 100 : Math.round((step / (totalAwards + 2)) * 100)
+  const progress = scene === 'finale' ? 100 : Math.round((step / finaleStep) * 100)
   useEffect(() => {
     setCurtainClosed(false)
     if (scene === 'finale' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -111,8 +130,8 @@ export function Ceremony({ data, onHome, openLineup }: { data: YearData; onHome:
   return <main className={`ceremony-page ceremony-page--${data.year}`} style={{ '--bg': data.theme.background, '--fg': data.theme.foreground, '--accent': data.theme.accent, '--accent-soft': data.theme.accentSecondary ?? data.theme.accent, '--muted': data.theme.secondary, '--grid': data.theme.grid, '--type': data.theme.typography } as CSSProperties} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
     <div className="ceremony-grain" aria-hidden="true"/>
     {revealGameOfTheYear && (data.year === 2026 ? <Starfall key="goty-starfall"/> : <RibbonBurst key="goty-ribbon-burst"/>)}
-    <header className="ceremony-topbar"><Brand onHome={onHome}/><div className="ceremony-edition"><span>BAKA AWARD</span><i>/</i>{data.year} <span className="edition-state">{scene === 'opening' ? 'OPENING' : scene === 'guest' ? 'GUEST' : scene === 'finale' ? 'FINALE' : `AWARD ${String(awardIndex + 1).padStart(2, '0')}`}</span></div><button className="home-button" onClick={() => openLineup?.()}><span>PROGRAM</span></button><button className="home-button" onClick={onHome}><HomeIcon size={15}/><span>ARCHIVE</span></button></header>
-    <div className="ceremony-progress"><span>{data.year === 2025 ? 'THE FIRST CEREMONY' : 'THE SECOND CEREMONY'}</span><div className="progress-track"><i style={{ width: `${progress}%` }}/></div><span>{String(step).padStart(2, '0')}<i> / {String(totalAwards + 2).padStart(2, '0')}</i></span></div>
+    <header className="ceremony-topbar"><Brand onHome={onHome}/><div className="ceremony-edition"><span>BAKA AWARD</span><i>/</i>{data.year} <span className="edition-state">{scene === 'opening' ? 'OPENING' : scene === 'guest' ? 'GUEST' : scene === 'summary' ? 'SUMMARY' : scene === 'nextGuest' ? 'NEXT GUEST' : scene === 'finale' ? 'FINALE' : `AWARD ${String(awardIndex + 1).padStart(2, '0')}`}</span></div><button className="home-button" onClick={() => openLineup?.()}><span>PROGRAM</span></button><button className="home-button" onClick={onHome}><HomeIcon size={15}/><span>ARCHIVE</span></button></header>
+    <div className="ceremony-progress"><span>{data.year === 2025 ? 'THE FIRST CEREMONY' : 'THE SECOND CEREMONY'}</span><div className="progress-track"><i style={{ width: `${progress}%` }}/></div><span>{String(step).padStart(2, '0')}<i> / {String(finaleStep).padStart(2, '0')}</i></span></div>
     <section className={`ceremony-stage ${scene === 'finale' ? 'ceremony-stage--closing' : ''}`} key={`${scene}-${awardIndex}-${direction}`}>
       {scene === 'opening' && (data.year === 2026
         ? <article className="voyage-cover scene-enter" aria-label="2026 BAKA AWARD 星空宴会开场">
@@ -123,11 +142,29 @@ export function Ceremony({ data, onHome, openLineup }: { data: YearData; onHome:
             <div className="voyage-cover__margin-note">TRAVEL NOTE № 026<br/><span>THE NIGHT IS WIDE.<br/>THIS MOMENT IS OURS.</span></div><span className="voyage-cover__folio">02 <i>—</i> 16</span>
           </article>
         : <article className="opening-scene scene-enter"><div className="opening-watermark">FIRST<br/>EDITION</div><div className="opening-main"><div className="eyebrow"><span className="live-dot"/> A PERSONAL CEREMONY · {data.year}</div><p className="opening-pretitle">THE YEAR IN GAMES</p><h1>BAKA<br/><span>AWARD</span></h1><div className="opening-year">{String(data.year).slice(0, 2)}<span>{String(data.year).slice(-2)}</span><b>{data.edition}</b></div><p className="opening-caption">个人年度游戏颁奖典礼。<br/>泉此方：「今年也玩了不少嘛。」</p></div><div className="opening-seal"><span>BAKA<br/>AWARD</span><i>✳</i><small>VOL. 01</small></div><div className="opening-coordinates">ARCHIVE NO. 001<br/>PERSONAL PICKS / {data.year}</div></article>)}
-      {scene === 'guest' && <article className="guest-scene scene-enter"><div className="guest-scene__text"><div className="eyebrow">STAGE 02 / THE FACE OF THIS YEAR</div><p className="guest-overline">MEET THE GUEST</p><h1>本届<br/><em>Guest</em></h1><p>{data.guest.introduction}</p><div className="guest-status">{data.year} GUEST <b>·</b> {data.guest.displayName}</div></div><GuestCard guest={data.guest} year={data.year}/><span className="guest-scene__index">02 <i>/ {totalAwards + 2}</i></span></article>}
+      {scene === 'guest' && <article className="guest-scene scene-enter"><div className="guest-scene__text"><div className="eyebrow">STAGE 02 / THE FACE OF THIS YEAR</div><p className="guest-overline">MEET THE GUEST</p><h1>本届<br/><em>Guest</em></h1><p>{data.guest.introduction}</p><div className="guest-status">{data.year} GUEST <b>·</b> {data.guest.displayName}</div></div><GuestCard guest={data.guest} year={data.year}/><span className="guest-scene__index">02 <i>/ {finaleStep}</i></span></article>}
       {scene === 'award' && <AwardStage award={allAwards[awardIndex]!} guest={data.guest} year={data.year} awardCount={totalAwards} active/>}
+      {scene === 'summary' && data.closingSummary && <article className="summary-scene scene-enter">
+        <div className="eyebrow"><span className="live-dot"/> GUEST SUMMARY · {data.year}</div>
+        <h1>这一年的<br/><em>最后一句话</em></h1>
+        <div className="summary-scene__body">
+          {data.closingSummary.split(/\n+/).filter(line => line.trim()).map((line, index) => <p key={index}>{line}</p>)}
+        </div>
+        <span className="summary-scene__sign">{data.guest.displayName}</span>
+      </article>}
+      {scene === 'nextGuest' && data.nextGuest && <article className="next-guest-scene scene-enter">
+        <div className="eyebrow">NEXT YEAR'S GUEST</div>
+        <div className="next-guest-scene__year">{data.nextGuest.year}</div>
+        <div className="next-guest-scene__label">THE NEXT ARRIVAL</div>
+        <figure className="next-guest-scene__art">
+          <img src={data.nextGuest.image} alt={data.nextGuest.displayName} loading="lazy" decoding="async"/>
+        </figure>
+        <div className="next-guest-scene__name">{data.nextGuest.displayName}</div>
+        <div className="next-guest-scene__note">SEE YOU NEXT YEAR</div>
+      </article>}
       {scene === 'finale' && <article className={`finale-scene scene-enter ${data.year === 2026 ? 'finale-scene--voyage' : ''}`}><div className="finale-lines" aria-hidden="true"/><div className="eyebrow"><span className="live-dot"/> END OF CEREMONY · {data.year}</div><p>AND THE YEAR'S BIGGEST AWARD GOES TO...</p><h1>BAKA<br/><span>GAME OF<br/>THE YEAR</span></h1><div className="finale-winner">{gameOfTheYear?.name ?? '获奖名单待揭晓'}</div><p className="finale-note">{data.finaleNote ?? <>这一年的游戏旅程暂告一段落。<br/>档案留存，下一届再见。</>}</p><button className="finale-home" onClick={onHome}>返回年度档案馆 <ArrowUpRight size={16}/></button></article>}
     </section>
-    <nav className="award-nav" aria-label="颁奖典礼导航"><button className="nav-arrow" onClick={previous} aria-label="上一个阶段"><ArrowLeft/></button><div className="nav-middle"><span>{scene === 'award' ? allAwards[awardIndex]?.title : scene === 'opening' ? 'OPENING' : scene === 'guest' ? 'INTRODUCING THE GUEST' : 'THE FINALE'}</span><div className="nav-dots">{Array.from({ length: totalAwards + 3 }, (_, i) => <button key={i} aria-label={`跳转至第 ${i + 1} 阶段`} className={i === step ? 'is-current' : i < step ? 'is-past' : ''} onClick={() => { if (i === 0) setScene('opening'); else if (i === 1) setScene('guest'); else if (i < totalAwards + 2) { setAwardIndex(i - 2); setScene('award') } else setScene('finale') }}/>)}</div></div><button className="nav-arrow nav-arrow--next" onClick={next} aria-label="下一个阶段"><ArrowRight/></button><span className="nav-key-hint"><SkipBack size={12}/> <SkipForward size={12}/> USE ← →</span></nav>
+    <nav className="award-nav" aria-label="颁奖典礼导航"><button className="nav-arrow" onClick={previous} aria-label="上一个阶段"><ArrowLeft/></button><div className="nav-middle"><span>{scene === 'award' ? allAwards[awardIndex]?.title : scene === 'opening' ? 'OPENING' : scene === 'guest' ? 'INTRODUCING THE GUEST' : scene === 'summary' ? 'THE YEAR IN CLOSING' : scene === 'nextGuest' ? "NEXT YEAR'S GUEST" : 'THE FINALE'}</span><div className="nav-dots">{Array.from({ length: totalSteps }, (_, i) => <button key={i} aria-label={`跳转至第 ${i + 1} 阶段`} className={i === step ? 'is-current' : i < step ? 'is-past' : ''} onClick={() => { if (i === 0) setScene('opening'); else if (i === 1) setScene('guest'); else if (i < 2 + totalAwards) { setAwardIndex(i - 2); setScene('award') } else if (hasSummary && i === summaryStep) setScene('summary'); else if (hasNextGuest && i === nextGuestStep) setScene('nextGuest'); else setScene('finale') }}/>)}</div></div><button className="nav-arrow nav-arrow--next" onClick={next} aria-label="下一个阶段"><ArrowRight/></button><span className="nav-key-hint"><SkipBack size={12}/> <SkipForward size={12}/> USE ← →</span></nav>
     {scene === 'opening' && <CeremonyCurtain mode="opening"/>}
     {scene === 'finale' && <>
       <CeremonyCurtain mode="closing" onComplete={() => setCurtainClosed(true)}/>
