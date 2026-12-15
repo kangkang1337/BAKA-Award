@@ -141,3 +141,39 @@
   .next-guest-scene__art { width: min(180px, 52vw); }
 }
 
+
+/* 下一届嘉宾：先模糊，点击后清晰 */
+.next-guest-scene { cursor: pointer; }
+.next-guest-scene__art img {
+  filter: blur(22px) saturate(.8);
+  transform: scale(1.06);
+  transition: filter .7s ease, transform .7s ease;
+}
+.next-guest-scene__name {
+  filter: blur(8px);
+  opacity: .55;
+  transition: filter .7s ease, opacity .7s ease;
+}
+.next-guest-scene.is-revealed .next-guest-scene__art img {
+  filter: blur(0) saturate(1);
+  transform: scale(1);
+}
+.next-guest-scene.is-revealed .next-guest-scene__name {
+  filter: blur(0);
+  opacity: 1;
+}
+.next-guest-scene__hint {
+  margin-top: 6px;
+  font: 9px var(--mono);
+  letter-spacing: .18em;
+  color: var(--muted);
+  animation: hint-pulse 2.2s ease-in-out infinite;
+}
+@keyframes hint-pulse {
+  50% { opacity: .35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .next-guest-scene__art img,
+  .next-guest-scene__name { filter: none; opacity: 1; transform: none; }
+  .next-guest-scene__hint { display: none; }
+}

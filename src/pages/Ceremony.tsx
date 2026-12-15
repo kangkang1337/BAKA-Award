@@ -16,6 +16,7 @@ export function Ceremony({ data, onHome, openLineup, openYearbook }: { data: Yea
   const [awardIndex, setAwardIndex] = useState(0)
   const [direction, setDirection] = useState(1)
   const touchStart = useRef<number | null>(null)
+  const [nextGuestRevealed, setNextGuestRevealed] = useState(false)
   const totalAwards = data.awards.length + (data.specialAward ? 1 : 0)
   const gameOfTheYearAward = data.awards.find(award => award.id === 'goty')
   const allAwards = useMemo(() => [
@@ -127,6 +128,10 @@ export function Ceremony({ data, onHome, openLineup, openYearbook }: { data: Yea
       setCurtainClosed(true)
     }
   }, [scene])
+  // 每次进入下一届揭晓都是模糊状态，点一下才亮出来
+  useEffect(() => {
+    if (scene !== 'nextGuest') setNextGuestRevealed(false)
+  }, [scene])
   return <main className={`ceremony-page ceremony-page--${data.year}`} style={{ '--bg': data.theme.background, '--fg': data.theme.foreground, '--accent': data.theme.accent, '--accent-soft': data.theme.accentSecondary ?? data.theme.accent, '--muted': data.theme.secondary, '--grid': data.theme.grid, '--type': data.theme.typography } as CSSProperties} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
     <div className="ceremony-grain" aria-hidden="true"/>
     {revealGameOfTheYear && (data.year === 2026 ? <Starfall key="goty-starfall"/> : <RibbonBurst key="goty-ribbon-burst"/>)}
@@ -152,7 +157,7 @@ export function Ceremony({ data, onHome, openLineup, openYearbook }: { data: Yea
         </div>
         <span className="summary-scene__sign">{data.guest.displayName}</span>
       </article>}
-      {scene === 'nextGuest' && data.nextGuest && <article className="next-guest-scene scene-enter">
+      {scene === 'nextGuest' && data.nextGuest && <article className={`next-guest-scene scene-enter${nextGuestRevealed ? ' is-revealed' : ''}`} onClick={() => setNextGuestRevealed(true)}>
         <div className="eyebrow">NEXT YEAR'S GUEST</div>
         <div className="next-guest-scene__year">{data.nextGuest.year}</div>
         <div className="next-guest-scene__label">THE NEXT ARRIVAL</div>
@@ -161,6 +166,7 @@ export function Ceremony({ data, onHome, openLineup, openYearbook }: { data: Yea
         </figure>
         <div className="next-guest-scene__name">{data.nextGuest.displayName}</div>
         <div className="next-guest-scene__note">SEE YOU NEXT YEAR</div>
+        {!nextGuestRevealed && <span className="next-guest-scene__hint">点击揭晓</span>}
       </article>}
       {scene === 'finale' && <article className={`finale-scene scene-enter ${data.year === 2026 ? 'finale-scene--voyage' : ''}`}><div className="finale-lines" aria-hidden="true"/><div className="eyebrow"><span className="live-dot"/> END OF CEREMONY · {data.year}</div><p>AND THE YEAR'S BIGGEST AWARD GOES TO...</p><h1>BAKA<br/><span>GAME OF<br/>THE YEAR</span></h1><div className="finale-winner">{gameOfTheYear?.name ?? '获奖名单待揭晓'}</div><p className="finale-note">{data.finaleNote ?? <>这一年的游戏旅程暂告一段落。<br/>档案留存，下一届再见。</>}</p><button className="finale-home" onClick={onHome}>返回年度档案馆 <ArrowUpRight size={16}/></button><button className="finale-home" onClick={() => openYearbook?.()}>查看历年年度印记 <ArrowUpRight size={16}/></button></article>}
     </section>
