@@ -371,3 +371,16 @@
   overflow-y: visible;
 }
 
+
+/* mobile: let the award column grow */
+/* 移动端内容是上下堆叠的，天然比桌面高：主列不再限高、自己也不滚，
+   整块交给可滚动的 .ceremony-stage，短评仍保留自己的 200px 滚动窗。 */
+@media (max-width: 640px) {
+  .ceremony-page .award-stage__main {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    justify-content: flex-start;
+    overflow-y: visible;
+  }
+}
