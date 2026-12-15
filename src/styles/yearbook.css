@@ -1,0 +1,229 @@
+/* 年度印记：每届一张纪念册页，沿用各届自己的配色 */
+
+.yearbook-page {
+  position: relative;
+  min-height: 100svh;
+  padding-bottom: 60px;
+  background: #101310;
+  color: #f1f0e9;
+}
+
+.yearbook-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(241, 240, 233, .14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(241, 240, 233, .14) 1px, transparent 1px);
+  background-size: 52px 52px;
+  opacity: .18;
+  pointer-events: none;
+}
+
+.yearbook-page > header,
+.yearbook-page > section,
+.yearbook-page > footer {
+  position: relative;
+  z-index: 1;
+  max-width: min(1180px, 94vw);
+  margin: 0 auto;
+  padding-inline: 40px;
+}
+
+.yearbook-topbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 76px;
+  border-bottom: 1px solid rgba(241, 240, 233, .14);
+}
+
+.yearbook-note {
+  font: 9px var(--mono);
+  letter-spacing: .12em;
+  color: #9a9e95;
+}
+
+.yearbook-back {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #9a9e95;
+  font: 10px var(--mono);
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: color .2s;
+}
+
+.yearbook-back:hover { color: var(--acid); }
+
+.yearbook-intro { padding-top: 60px; padding-bottom: 30px; }
+
+.yearbook-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 9px var(--mono);
+  letter-spacing: .16em;
+  color: var(--acid);
+}
+
+.yearbook-kicker span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acid);
+}
+
+.yearbook-intro h1 {
+  margin: 18px 0 0;
+  font: 400 clamp(38px, 5.4vw, 68px)/1 Georgia, "Noto Serif SC", serif;
+  letter-spacing: -.01em;
+}
+
+.yearbook-intro h1 em { font-style: normal; color: var(--acid); }
+
+.yearbook-intro p {
+  margin: 16px 0 0;
+  font: 9px var(--mono);
+  letter-spacing: .16em;
+  color: #9a9e95;
+}
+
+.yearbook-list { display: grid; gap: 2px; }
+
+.yearbook-year {
+  position: relative;
+  padding: 26px 28px 22px;
+  border: 1px solid rgba(241, 240, 233, .12);
+  background: linear-gradient(150deg, var(--year-bg, #171b17) 0%, #101310 82%);
+  color: var(--year-fg, #f1f0e9);
+}
+
+.yearbook-year__index {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.yearbook-year__index span {
+  font: 400 clamp(34px, 4.6vw, 58px)/1 var(--mono);
+  letter-spacing: -.05em;
+  color: var(--year-accent, var(--acid));
+}
+
+.yearbook-year__index i {
+  font: 8px var(--mono);
+  font-style: normal;
+  letter-spacing: .16em;
+  color: #9a9e95;
+}
+
+.yearbook-year__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.yearbook-slot {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.yearbook-slot__art {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--year-grid, rgba(241, 240, 233, .14));
+  background: #14161f;
+}
+
+.yearbook-slot--guest .yearbook-slot__art { aspect-ratio: 4 / 3; }
+
+.yearbook-slot__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.yearbook-slot figcaption { display: grid; gap: 3px; }
+
+.yearbook-slot figcaption span {
+  font: 8px var(--mono);
+  letter-spacing: .14em;
+  color: #9a9e95;
+}
+
+.yearbook-slot figcaption b {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--year-fg, #f1f0e9);
+}
+
+.yearbook-year__links {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.yearbook-year__links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--year-grid, rgba(241, 240, 233, .14));
+  background: transparent;
+  color: var(--year-fg, #f1f0e9);
+  font: 8px var(--mono);
+  letter-spacing: .12em;
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+
+.yearbook-year__links button:hover {
+  color: var(--year-accent, var(--acid));
+  border-color: var(--year-accent, var(--acid));
+}
+
+.yearbook-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(241, 240, 233, .14);
+  font: 9px var(--mono);
+  letter-spacing: .09em;
+  color: #9a9e95;
+}
+
+.yearbook-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #c9c6bb;
+  transition: color .2s;
+}
+
+.yearbook-footer a:hover { color: var(--acid); }
+
+@media (max-width: 640px) {
+  .yearbook-page > header,
+  .yearbook-page > section,
+  .yearbook-page > footer { padding-inline: 22px; }
+
+  .yearbook-intro { padding-top: 40px; }
+  .yearbook-note { display: none; }
+  .yearbook-year { padding: 18px 16px; }
+  .yearbook-year__grid { grid-template-columns: 1fr; gap: 14px; }
+  .yearbook-year__links { flex-direction: column; align-items: stretch; }
+  .yearbook-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+}

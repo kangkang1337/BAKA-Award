@@ -10,7 +10,7 @@ import { CeremonyCurtain } from '../components/CeremonyCurtain'
 
 type Scene = 'opening' | 'guest' | 'award' | 'summary' | 'nextGuest' | 'finale'
 
-export function Ceremony({ data, onHome, openLineup }: { data: YearData; onHome: () => void; openLineup?: () => void }) {
+export function Ceremony({ data, onHome, openLineup, openYearbook }: { data: YearData; onHome: () => void; openLineup?: () => void; openYearbook?: () => void }) {
   const [scene, setScene] = useState<Scene>('opening')
   const [curtainClosed, setCurtainClosed] = useState(false)
   const [awardIndex, setAwardIndex] = useState(0)
@@ -162,7 +162,7 @@ export function Ceremony({ data, onHome, openLineup }: { data: YearData; onHome:
         <div className="next-guest-scene__name">{data.nextGuest.displayName}</div>
         <div className="next-guest-scene__note">SEE YOU NEXT YEAR</div>
       </article>}
-      {scene === 'finale' && <article className={`finale-scene scene-enter ${data.year === 2026 ? 'finale-scene--voyage' : ''}`}><div className="finale-lines" aria-hidden="true"/><div className="eyebrow"><span className="live-dot"/> END OF CEREMONY · {data.year}</div><p>AND THE YEAR'S BIGGEST AWARD GOES TO...</p><h1>BAKA<br/><span>GAME OF<br/>THE YEAR</span></h1><div className="finale-winner">{gameOfTheYear?.name ?? '获奖名单待揭晓'}</div><p className="finale-note">{data.finaleNote ?? <>这一年的游戏旅程暂告一段落。<br/>档案留存，下一届再见。</>}</p><button className="finale-home" onClick={onHome}>返回年度档案馆 <ArrowUpRight size={16}/></button></article>}
+      {scene === 'finale' && <article className={`finale-scene scene-enter ${data.year === 2026 ? 'finale-scene--voyage' : ''}`}><div className="finale-lines" aria-hidden="true"/><div className="eyebrow"><span className="live-dot"/> END OF CEREMONY · {data.year}</div><p>AND THE YEAR'S BIGGEST AWARD GOES TO...</p><h1>BAKA<br/><span>GAME OF<br/>THE YEAR</span></h1><div className="finale-winner">{gameOfTheYear?.name ?? '获奖名单待揭晓'}</div><p className="finale-note">{data.finaleNote ?? <>这一年的游戏旅程暂告一段落。<br/>档案留存，下一届再见。</>}</p><button className="finale-home" onClick={onHome}>返回年度档案馆 <ArrowUpRight size={16}/></button><button className="finale-home" onClick={() => openYearbook?.()}>查看历年年度印记 <ArrowUpRight size={16}/></button></article>}
     </section>
     <nav className="award-nav" aria-label="颁奖典礼导航"><button className="nav-arrow" onClick={previous} aria-label="上一个阶段"><ArrowLeft/></button><div className="nav-middle"><span>{scene === 'award' ? allAwards[awardIndex]?.title : scene === 'opening' ? 'OPENING' : scene === 'guest' ? 'INTRODUCING THE GUEST' : scene === 'summary' ? 'THE YEAR IN CLOSING' : scene === 'nextGuest' ? "NEXT YEAR'S GUEST" : 'THE FINALE'}</span><div className="nav-dots">{Array.from({ length: totalSteps }, (_, i) => <button key={i} aria-label={`跳转至第 ${i + 1} 阶段`} className={i === step ? 'is-current' : i < step ? 'is-past' : ''} onClick={() => { if (i === 0) setScene('opening'); else if (i === 1) setScene('guest'); else if (i < 2 + totalAwards) { setAwardIndex(i - 2); setScene('award') } else if (hasSummary && i === summaryStep) setScene('summary'); else if (hasNextGuest && i === nextGuestStep) setScene('nextGuest'); else setScene('finale') }}/>)}</div></div><button className="nav-arrow nav-arrow--next" onClick={next} aria-label="下一个阶段"><ArrowRight/></button><span className="nav-key-hint"><SkipBack size={12}/> <SkipForward size={12}/> USE ← →</span></nav>
     {scene === 'opening' && <CeremonyCurtain mode="opening"/>}
