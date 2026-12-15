@@ -529,7 +529,10 @@ async function syncBadges(env: Env, capturedAt: string) {
   }
 }
 async function failRun(env: Env, runId: string, error: unknown) {
-  const code = error instanceof SteamFailure ? error.category : 'sync-internal-error'
+  // SteamFailure 保留原有分类；其余错误把 message 也带上，否则只看到 sync-internal-error 没法查
+  const code = error instanceof SteamFailure
+    ? error.category
+    : `sync-internal-error: ${error instanceof Error ? error.message : String(error)}`.slice(0, 300)
   await env.DB.prepare(`UPDATE sync_runs SET status='failed', error_code=?, completed_at=?, current_stage='failed' WHERE id=?`)
     .bind(code, new Date().toISOString(), runId).run()
   await env.DB.prepare('DELETE FROM sync_lock WHERE singleton_id=1 AND run_id=?').bind(runId).run()
