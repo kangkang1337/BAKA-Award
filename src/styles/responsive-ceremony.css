@@ -444,3 +444,31 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+
+/* mobile: judge-note back in flow */
+/* 桌面版 judge-note 是 absolute 定位贴在 story 右下；响应式里把它改回普通
+   流的规则只在 min-width:641px 的 media 里，窄屏仍然拿到 absolute，于是盖住
+   了上面的 WHY IT WON 文字。这里在 640 以下把它放回文档流。 */
+@media (max-width: 640px) {
+  .ceremony-page .judge-note,
+  .ceremony-page .judge-note--hero,
+  .ceremony-page .judge-note--split,
+  .ceremony-page .judge-note--editorial,
+  .ceremony-page .judge-note--image,
+  .ceremony-page .judge-note--minimal,
+  .ceremony-page .judge-note--gallery,
+  .ceremony-page .judge-note--chaos,
+  .ceremony-page .judge-note--time,
+  .ceremony-page .judge-note--reveal,
+  .ceremony-page .judge-note--warm,
+  .ceremony-page .judge-note--special {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    transform: none;
+  }
+}
