@@ -497,3 +497,21 @@
   .ceremony-page--2026 .award-stage .award-visual { max-height: min(29svh, 200px); }
   .ceremony-page--2026 .judge-note p { max-height: min(11svh, 88px); }
 }
+
+/* 2026: subtle tilt */
+/* 2025 的随性来自一整套小角度旋转；2026 的 compositions 把 transform 归一成
+   none，于是整页显得死板。这里补回一点，角度按 layout 略有差别，不追求
+   「随机」，只求看起来不像排得笔直的表格。 */
+.ceremony-page--2026 .award-visual { transform: rotate(.45deg); }
+.ceremony-page--2026 .award-story { transform: rotate(-.2deg); }
+.ceremony-page--2026 .judge-note { transform: rotate(-.4deg); }
+.ceremony-page--2026 .award-heading { transform: rotate(-.15deg); }
+.ceremony-page--2026 .guest-rail { transform: rotate(.35deg); }
+
+.ceremony-page--2026 .layout-gallery .award-visual { transform: rotate(-.6deg); }
+.ceremony-page--2026 .layout-chaos .award-visual { transform: rotate(.8deg); }
+.ceremony-page--2026 .layout-editorial .award-story { transform: rotate(.3deg); }
+.ceremony-page--2026 .layout-minimal .award-visual { transform: rotate(.3deg); }
+.ceremony-page--2026 .layout-time .award-visual { transform: rotate(-.35deg); }
+.ceremony-page--2026 .layout-warm .judge-note { transform: rotate(.35deg); }
+.ceremony-page--2026 .layout-special .award-visual { transform: rotate(-.5deg); }
