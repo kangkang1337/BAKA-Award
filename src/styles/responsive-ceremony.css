@@ -384,3 +384,30 @@
     overflow-y: visible;
   }
 }
+
+/* note: natural height */
+/* 桌面端那 150px 的窗口让短评只能看到开头。舞台本身已可滚，
+   短评不再自己限高，整段自然展开，滚舞台就能读完。 */
+.ceremony-page .judge-note,
+.ceremony-page .judge-note--hero,
+.ceremony-page .judge-note--split,
+.ceremony-page .judge-note--editorial,
+.ceremony-page .judge-note--image,
+.ceremony-page .judge-note--minimal,
+.ceremony-page .judge-note--gallery,
+.ceremony-page .judge-note--chaos,
+.ceremony-page .judge-note--time,
+.ceremony-page .judge-note--reveal,
+.ceremony-page .judge-note--warm,
+.ceremony-page .judge-note--special {
+  max-height: none;
+  overflow-y: visible;
+  overscroll-behavior: auto;
+}
+
+@media (max-width: 640px) {
+  .ceremony-page .judge-note {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
