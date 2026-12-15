@@ -434,3 +434,13 @@
   scrollbar-width: thin;
   justify-content: flex-start;
 }
+
+/* 2026: story needs its own cap */
+/* 去掉全局的 story 限高之后，2026 的 award-story（description + winner + reason）
+   撑出了自己的区域，盖到了下面的 judge-note 上。2026 保留自己的限高滚动。 */
+.ceremony-page--2026 .award-story {
+  max-height: min(46svh, 400px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
