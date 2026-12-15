@@ -288,6 +288,17 @@
 
 @media (max-width: 640px) {
   .ceremony-page .judge-note {
-    max-height: min(26svh, 200px);
+    /* 移动端外层 .award-stage__main 已经在滚，再套一层限高会卡在中间走不到底 */
+    max-height: none;
+    overflow-y: visible;
   }
+}
+
+/* award stage: allow the stage itself to scroll when the content is taller
+   than the fixed viewport height (2025's content no longer compresses, so a
+   long award can overflow and get its heading clipped by ceremony-page). */
+.ceremony-page .ceremony-stage {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
