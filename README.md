@@ -66,6 +66,8 @@ Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时�
 
 每块有两个动作：`WATCH CEREMONY` 进当年典礼、`VIEW WINNER` 用 `/<year>#goty` 直达年度游戏那一幕。最新一届排在最前，手机端上下堆叠。
 
+嘉宾立绘按原始比例显示（不裁切、限高 460px），名字下方是 `guest.quote` 那句「…」（可选字段）。`closingSummary`（年度总结）和 `nextGuest`（下一届揭晓）在 `src/data/{year}.ts` 里按届填写。
+
 入口在首页 hero 的 YEARBOOK 链接和典礼结束页的「查看历年年度印记」按钮。
 
 ## 时长全景

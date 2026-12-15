@@ -45,8 +45,9 @@
 - 典礼结尾四环节：年度游戏 → 嘉宾年度总结 → 下一届嘉宾揭晓 → 谢幕（总结/揭晓都可选，缺省自动跳过）
 - 年度印记 `/yearbook`：每届的嘉宾和 GOTY 一页看完，带 WATCH CEREMONY / VIEW WINNER
 - 嘉宾年度总结与下一届揭晓的数据字段（`closingSummary` / `nextGuest`），2025 → 2026 已试点
+- 两届的 `closingSummary`、`guest.quote` 已填；2025 的 `nextGuest` 已指向 2026
+- 年度印记嘉宾立绘保持原比例、名字放大、下方显示嘉宾的一句话
 
 ## 待写内容
 
-- `2026.ts` 的 `closingSummary`（萃香的年度总结）
-- 下一届（2027）嘉宾确定后，往 `2026.ts` 加 `nextGuest`；2025 已有的 `closingSummary` 也可以补
+- 下一届（2027）嘉宾确定后，往 `2026.ts` 加 `nextGuest`（只有 year / displayName / image 三个字段）
