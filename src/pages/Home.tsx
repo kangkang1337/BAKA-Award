@@ -43,7 +43,7 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, open
       <div className="section-kicker"><span>02 / THE CHARTER</span><span>HOW BAKA AWARD IS JUDGED</span></div>
       <div className="charter-intro">
         <div className="eyebrow">THE RULES, SUCH AS THEY ARE</div>
-        <h2>我想怎么评<br/><em>谁就是谁</em></h2>
+        <h2>我想怎么评<br/><em>奖就是谁的</em></h2>
         <p>没有评委席，没有评分表，没有量化指标。这一页只是把评选的逻辑摊开——为什么这个奖归这款游戏。</p>
       </div>
       <div className="charter-list">
