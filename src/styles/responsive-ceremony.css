@@ -319,3 +319,20 @@
   max-height: none;
   justify-content: safe center;
 }
+
+/* 舞台必须保持固定高度才能滚动：之前有一条 height:auto / overflow:visible
+   把它放开，结果内容超出后被 .ceremony-page 的 overflow:hidden 裁掉。 */
+.ceremony-page .ceremony-stage {
+  height: calc(100svh - 178px);
+  min-height: 570px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 640px) {
+  .ceremony-page .ceremony-stage {
+    height: calc(100svh - 162px);
+    min-height: 550px;
+  }
+}
