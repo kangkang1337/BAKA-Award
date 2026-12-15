@@ -302,3 +302,10 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+
+/* when the content is taller than the stage, "align-items: center" pushes the
+   top of it out of the container (and the heading gets clipped). safe center
+   behaves like center while it fits and falls back to start when it doesn't. */
+.ceremony-page .award-stage {
+  align-items: safe center;
+}
