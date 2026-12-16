@@ -356,6 +356,11 @@ export const year2026: YearData = {
 
 能遇上这么多有意思的家伙，去这么多地方转一圈，这一年过得还真是痛快！好了，酒也喝得差不多了，宴席总有散场的时候。明年再找个新地方去，咱们接着热闹！`,
   finaleNote: '今年就到这里。\n该记下来的都记下来了。\n宴会总会散。\n下次见。',
+  nextGuest: {
+    year: 2027,
+    displayName: '山田凉 / Ryo Yamada',
+    image: '/images/2027/guest/00.png',
+  },
   theme: theme2026,
   guest: {
     name: '伊吹萃香',

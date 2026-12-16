@@ -1,5 +1,5 @@
 /* Each 2026 award gets its own editorial image composition. Keep source frames whole. */
-.ceremony-page--2026 .award-visual {
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-visual {
   height: clamp(270px, 40svh, 440px);
   min-height: 0;
   aspect-ratio: auto;
@@ -9,8 +9,8 @@
   transform: none;
 }
 
-.ceremony-page--2026 .winner-art > img,
-.ceremony-page--2026 .winner-gallery img {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-art > img,
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery img {
   display: block;
   width: 100%;
   height: 100%;
@@ -25,22 +25,22 @@
   background: #0d111a;
 }
 
-.ceremony-page--2026 .winner-gallery img.gallery-image {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery img.gallery-image {
   transform: none;
 }
 
-.ceremony-page--2026 .guest-art img {
+:is(.ceremony-page--2026, .ceremony-page--2027) .guest-art img {
   object-fit: contain;
   background: #0d111a;
 }
 
-.ceremony-page--2026 .judge-note__label {
+:is(.ceremony-page--2026, .ceremony-page--2027) .judge-note__label {
   display: flex;
   align-items: center;
   gap: 7px;
 }
 
-.ceremony-page--2026 .judge-note__portrait {
+:is(.ceremony-page--2026, .ceremony-page--2027) .judge-note__portrait {
   display: block;
   width: clamp(32px, 3.4vw, 48px);
   height: clamp(40px, 4.8vw, 64px);
@@ -51,30 +51,30 @@
   background: #0d111a;
 }
 
-.ceremony-page--2026 .winner-gallery {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery {
   overflow: hidden;
   padding: clamp(5px, .8vw, 11px);
   gap: clamp(5px, .8vw, 11px);
   background: linear-gradient(145deg, #1a1f30, #0c1019 68%);
 }
 
-.ceremony-page--2026 .winner-name,
-.ceremony-page--2026 .winner-time-mark {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-name,
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-time-mark {
   display: none;
 }
 
 /* 01 — one navigational panorama with two quiet scene notes. */
-.ceremony-page--2026 .winner-gallery--gameplay {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--gameplay {
   grid-template: 1fr 1fr / minmax(0, 1.32fr) minmax(0, .68fr);
   grid-template-areas: "lead side-a" "lead side-b";
 }
 .winner-gallery--gameplay .gallery-image--1 { grid-area: lead; }
 .winner-gallery--gameplay .gallery-image--2 { grid-area: side-a; }
 .winner-gallery--gameplay .gallery-image--3 { grid-area: side-b; }
-.ceremony-page--2026 .award-gameplay .award-visual { height: clamp(300px, 38svh, 410px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-gameplay .award-visual { height: clamp(300px, 38svh, 410px); }
 
 /* 02 — narrative: a full-width establishing scene over two character moments. */
-.ceremony-page--2026 .winner-gallery--narrative {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--narrative {
   grid-template: minmax(0, 1.35fr) minmax(0, .8fr) / 1fr 1fr;
   grid-template-areas: "lead lead" "detail-a detail-b";
   background: linear-gradient(180deg, #141a28, #090d15);
@@ -82,10 +82,10 @@
 .winner-gallery--narrative .gallery-image--1 { grid-area: lead; }
 .winner-gallery--narrative .gallery-image--2 { grid-area: detail-a; }
 .winner-gallery--narrative .gallery-image--3 { grid-area: detail-b; }
-.ceremony-page--2026 .award-narrative .award-visual { height: clamp(320px, 43svh, 450px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-narrative .award-visual { height: clamp(320px, 43svh, 450px); }
 
 /* 03 — a true portrait poster beside its wide in-game view. */
-.ceremony-page--2026 .winner-gallery--art {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--art {
   grid-template: 1fr / minmax(0, .76fr) minmax(0, 1.24fr);
   grid-template-areas: "poster scene";
   padding: clamp(8px, 1.4vw, 18px);
@@ -93,10 +93,10 @@
 }
 .winner-gallery--art .gallery-image--1 { grid-area: poster; }
 .winner-gallery--art .gallery-image--2 { grid-area: scene; }
-.ceremony-page--2026 .award-art .award-visual { height: clamp(290px, 35.5svh, 320px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-art .award-visual { height: clamp(290px, 35.5svh, 320px); }
 
 /* 04 — music: two wide frames read from the title screen into the game. */
-.ceremony-page--2026 .winner-gallery--music {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--music {
   grid-template: minmax(0, 1fr) minmax(0, 1fr) / 1fr;
   grid-template-areas: "upper" "lower";
   padding: clamp(7px, 1.2vw, 16px) clamp(10px, 2vw, 26px);
@@ -104,10 +104,10 @@
 }
 .winner-gallery--music .gallery-image--1 { grid-area: upper; }
 .winner-gallery--music .gallery-image--2 { grid-area: lower; }
-.ceremony-page--2026 .award-music .award-visual { height: clamp(300px, 39svh, 420px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-music .award-visual { height: clamp(300px, 39svh, 420px); }
 
 /* 05 — independent-game spread: a broad playable space with a narrow companion view. */
-.ceremony-page--2026 .winner-gallery--indie {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--indie {
   grid-template: 1fr / minmax(0, 1.46fr) minmax(0, .74fr);
   grid-template-areas: "play detail";
   padding: 0;
@@ -116,10 +116,10 @@
 }
 .winner-gallery--indie .gallery-image--1 { grid-area: play; }
 .winner-gallery--indie .gallery-image--2 { grid-area: detail; }
-.ceremony-page--2026 .award-indie .award-visual { height: clamp(270px, 35svh, 390px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-indie .award-visual { height: clamp(270px, 35svh, 390px); }
 
 /* 06 — performance: two beats, then a wide closing frame. */
-.ceremony-page--2026 .winner-gallery--performance {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--performance {
   grid-template: minmax(0, 1.05fr) minmax(0, .82fr) / minmax(0, 1.14fr) minmax(0, .86fr);
   grid-template-areas: "beat-a beat-b" "finale finale";
   padding: 6px 0;
@@ -128,10 +128,10 @@
 .winner-gallery--performance .gallery-image--1 { grid-area: beat-a; }
 .winner-gallery--performance .gallery-image--2 { grid-area: beat-b; }
 .winner-gallery--performance .gallery-image--3 { grid-area: finale; }
-.ceremony-page--2026 .award-performance .award-visual { height: clamp(270px, 34svh, 330px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-performance .award-visual { height: clamp(270px, 34svh, 330px); }
 
 /* 07 — guide: three full-frame chapters stacked like a field manual. */
-.ceremony-page--2026 .winner-gallery--guide {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--guide {
   grid-template: repeat(3, minmax(0, 1fr)) / 1fr;
   grid-template-areas: "chapter-a" "chapter-b" "chapter-c";
   padding: 3px 0;
@@ -141,10 +141,10 @@
 .winner-gallery--guide .gallery-image--1 { grid-area: chapter-a; }
 .winner-gallery--guide .gallery-image--2 { grid-area: chapter-b; }
 .winner-gallery--guide .gallery-image--3 { grid-area: chapter-c; }
-.ceremony-page--2026 .award-guide .award-visual { height: clamp(280px, 35svh, 330px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-guide .award-visual { height: clamp(280px, 35svh, 330px); }
 
 /* 08 — racing: a clean panoramic diptych. */
-.ceremony-page--2026 .winner-gallery--one-more-turn {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--one-more-turn {
   grid-template: 1fr / minmax(0, 1.36fr) minmax(0, .64fr);
   grid-template-areas: "track-a track-b";
   padding: 0;
@@ -153,10 +153,10 @@
 }
 .winner-gallery--one-more-turn .gallery-image--1 { grid-area: track-a; }
 .winner-gallery--one-more-turn .gallery-image--2 { grid-area: track-b; }
-.ceremony-page--2026 .award-one-more-turn .award-visual { height: clamp(250px, 33svh, 360px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-one-more-turn .award-visual { height: clamp(250px, 33svh, 360px); }
 
 /* 09 — the unexpected discovery takes the large panel; two scenes annotate it. */
-.ceremony-page--2026 .winner-gallery--surprise {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--surprise {
   grid-template: 1fr 1fr / minmax(0, .78fr) minmax(0, 1.22fr);
   grid-template-areas: "note-a discovery" "note-b discovery";
   padding: clamp(8px, 1.2vw, 16px);
@@ -165,10 +165,10 @@
 .winner-gallery--surprise .gallery-image--1 { grid-area: discovery; }
 .winner-gallery--surprise .gallery-image--2 { grid-area: note-a; }
 .winner-gallery--surprise .gallery-image--3 { grid-area: note-b; }
-.ceremony-page--2026 .award-surprise .award-visual { height: clamp(270px, 34svh, 330px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-surprise .award-visual { height: clamp(270px, 34svh, 330px); }
 
 /* 10 — three separate starfield windows, offset in a vertical column. */
-.ceremony-page--2026 .winner-gallery--just-like-it {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--just-like-it {
   grid-template: 1fr 1fr / minmax(0, .92fr) minmax(0, 1.08fr);
   grid-template-areas: "window-a window-b" "window-c window-b";
   padding: clamp(9px, 1.5vw, 20px);
@@ -178,10 +178,10 @@
 .winner-gallery--just-like-it .gallery-image--1 { grid-area: window-a; }
 .winner-gallery--just-like-it .gallery-image--2 { grid-area: window-b; }
 .winner-gallery--just-like-it .gallery-image--3 { grid-area: window-c; }
-.ceremony-page--2026 .award-just-like-it .award-visual { height: clamp(300px, 39svh, 420px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-just-like-it .award-visual { height: clamp(300px, 39svh, 420px); }
 
 /* 11 — one square illustration anchors two landscape receipts below it. */
-.ceremony-page--2026 .winner-gallery--most-loss {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--most-loss {
   grid-template: 1fr 1fr / minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas: "receipt record-a" "receipt record-b";
   padding: clamp(7px, 1vw, 13px);
@@ -190,10 +190,10 @@
 .winner-gallery--most-loss .gallery-image--1 { grid-area: receipt; }
 .winner-gallery--most-loss .gallery-image--2 { grid-area: record-a; }
 .winner-gallery--most-loss .gallery-image--3 { grid-area: record-b; }
-.ceremony-page--2026 .award-most-loss .award-visual { height: clamp(330px, 42svh, 450px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-most-loss .award-visual { height: clamp(330px, 42svh, 450px); }
 
 /* 12 — the elder's journey unfolds as a three-panel panorama. */
-.ceremony-page--2026 .winner-gallery--elder {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--elder {
   grid-template: 1fr / repeat(3, minmax(0, 1fr));
   grid-template-areas: "vista-a vista-b vista-c";
   padding: 0;
@@ -203,16 +203,16 @@
 .winner-gallery--elder .gallery-image--1 { grid-area: vista-a; }
 .winner-gallery--elder .gallery-image--2 { grid-area: vista-b; }
 .winner-gallery--elder .gallery-image--3 { grid-area: vista-c; }
-.ceremony-page--2026 .award-elder .award-content {
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-elder .award-content {
   grid-template-areas: "art art" "story quote";
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: clamp(170px, 20svh, 200px) minmax(0, 1fr);
   gap: 18px 26px;
 }
-.ceremony-page--2026 .award-elder .award-visual { height: clamp(170px, 20svh, 200px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-elder .award-visual { height: clamp(170px, 20svh, 200px); }
 
 /* 13 — the key character frame holds one side; gameplay moments line the other. */
-.ceremony-page--2026 .winner-gallery--touhou-intro {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--touhou-intro {
   grid-template: 1fr 1fr / minmax(0, .78fr) minmax(0, 1.22fr);
   grid-template-areas: "awakening portrait" "spell portrait";
   padding: clamp(8px, 1.2vw, 16px);
@@ -221,10 +221,10 @@
 .winner-gallery--touhou-intro .gallery-image--1 { grid-area: portrait; }
 .winner-gallery--touhou-intro .gallery-image--2 { grid-area: awakening; }
 .winner-gallery--touhou-intro .gallery-image--3 { grid-area: spell; }
-.ceremony-page--2026 .award-touhou-intro .award-visual { height: clamp(280px, 35svh, 335px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-touhou-intro .award-visual { height: clamp(280px, 35svh, 335px); }
 
 /* 14 — a long campfire scene leads into two distant-world notes. */
-.ceremony-page--2026 .winner-gallery--more-than-game {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--more-than-game {
   grid-template: 1fr 1fr / minmax(0, .68fr) minmax(0, 1.32fr);
   grid-template-areas: "world-a journey" "world-b journey";
   padding: clamp(6px, .9vw, 12px);
@@ -233,10 +233,10 @@
 .winner-gallery--more-than-game .gallery-image--1 { grid-area: journey; }
 .winner-gallery--more-than-game .gallery-image--2 { grid-area: world-a; }
 .winner-gallery--more-than-game .gallery-image--3 { grid-area: world-b; }
-.ceremony-page--2026 .award-more-than-game .award-visual { height: clamp(310px, 41svh, 440px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-more-than-game .award-visual { height: clamp(310px, 41svh, 440px); }
 
 /* 15 — the year closes on one large vista with two smaller memories beneath. */
-.ceremony-page--2026 .winner-gallery--goty {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--goty {
   grid-template: 1fr 1fr / minmax(0, .92fr) minmax(0, 1.08fr);
   grid-template-areas: "memory-a final-vista" "memory-b final-vista";
   padding: clamp(7px, 1vw, 14px);
@@ -245,10 +245,10 @@
 .winner-gallery--goty .gallery-image--1 { grid-area: final-vista; }
 .winner-gallery--goty .gallery-image--2 { grid-area: memory-a; }
 .winner-gallery--goty .gallery-image--3 { grid-area: memory-b; }
-.ceremony-page--2026 .award-goty .award-visual { height: clamp(340px, 45svh, 470px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-goty .award-visual { height: clamp(340px, 45svh, 470px); }
 
 /* 16 — four-panel last toast: one broad scene, three smaller complete frames. */
-.ceremony-page--2026 .winner-gallery--suika-pick {
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--suika-pick {
   grid-template: minmax(0, 1.38fr) minmax(0, .72fr) / repeat(3, minmax(0, 1fr));
   grid-template-areas: "toast toast toast" "memory-a memory-b memory-c";
   padding: clamp(6px, .9vw, 12px);
@@ -259,141 +259,141 @@
 .winner-gallery--suika-pick .gallery-image--2 { grid-area: memory-a; }
 .winner-gallery--suika-pick .gallery-image--3 { grid-area: memory-b; }
 .winner-gallery--suika-pick .gallery-image--4 { grid-area: memory-c; }
-.ceremony-page--2026 .award-suika-pick .award-visual { height: clamp(340px, 45svh, 470px); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-suika-pick .award-visual { height: clamp(340px, 45svh, 470px); }
 
 @media (max-width: 900px) and (min-width: 641px) {
-  .ceremony-page--2026 .award-visual { height: clamp(300px, 42svh, 460px); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-visual { height: clamp(300px, 42svh, 460px); }
 }
 
 @media (max-width: 640px) {
-  .ceremony-page--2026 .award-content { flex: 0 0 auto; }
-  .ceremony-page--2026 .award-visual {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-content { flex: 0 0 auto; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-visual {
     height: clamp(205px, 29svh, 270px);
     flex: 0 0 auto;
   }
-  .ceremony-page--2026 .judge-note__portrait { width: 27px; height: 34px; }
-  .ceremony-page--2026 .winner-gallery { padding: 5px; gap: 4px; }
-  .ceremony-page--2026 .winner-gallery--gameplay,
-  .ceremony-page--2026 .winner-gallery--surprise,
-  .ceremony-page--2026 .winner-gallery--just-like-it,
-  .ceremony-page--2026 .winner-gallery--touhou-intro {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .judge-note__portrait { width: 27px; height: 34px; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery { padding: 5px; gap: 4px; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--gameplay,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--surprise,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--just-like-it,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--touhou-intro {
     grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
   }
-  .ceremony-page--2026 .winner-gallery--gameplay {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--gameplay {
     grid-template: minmax(0, 1.15fr) minmax(0, .85fr) / minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "lead lead" "side-a side-b";
   }
-  .ceremony-page--2026 .winner-gallery--art { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
-  .ceremony-page--2026 .winner-gallery--art {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--art { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--art {
     grid-template: minmax(0, 1fr) minmax(0, .86fr) / minmax(0, 1fr);
     grid-template-areas: "poster" "scene";
   }
-  .ceremony-page--2026 .winner-gallery--music { grid-template-rows: 1fr 1fr; }
-  .ceremony-page--2026 .winner-gallery--performance { grid-template-rows: 1fr .78fr; }
-  .ceremony-page--2026 .winner-gallery--guide { grid-template-rows: repeat(3, minmax(0, 1fr)); }
-  .ceremony-page--2026 .winner-gallery--one-more-turn { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
-  .ceremony-page--2026 .winner-gallery--elder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .ceremony-page--2026 .winner-gallery--most-loss,
-  .ceremony-page--2026 .winner-gallery--goty { grid-template-rows: minmax(0, 1.2fr) minmax(0, .8fr); }
-  .ceremony-page--2026 .winner-gallery--most-loss {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--music { grid-template-rows: 1fr 1fr; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--performance { grid-template-rows: 1fr .78fr; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--guide { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--one-more-turn { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--elder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--most-loss,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--goty { grid-template-rows: minmax(0, 1.2fr) minmax(0, .8fr); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--most-loss {
     grid-template: minmax(0, 1.15fr) minmax(0, .85fr) / minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "receipt receipt" "record-a record-b";
   }
-  .ceremony-page--2026 .winner-gallery--more-than-game { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-  .ceremony-page--2026 .winner-gallery--indie,
-  .ceremony-page--2026 .winner-gallery--one-more-turn {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--more-than-game { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--indie,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--one-more-turn {
     grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr);
   }
-  .ceremony-page--2026 .winner-gallery--indie { grid-template-areas: "play" "detail"; }
-  .ceremony-page--2026 .winner-gallery--one-more-turn { grid-template-areas: "track-a" "track-b"; }
-  .ceremony-page--2026 .winner-gallery--surprise,
-  .ceremony-page--2026 .winner-gallery--touhou-intro,
-  .ceremony-page--2026 .winner-gallery--more-than-game {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--indie { grid-template-areas: "play" "detail"; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--one-more-turn { grid-template-areas: "track-a" "track-b"; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--surprise,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--touhou-intro,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--more-than-game {
     grid-template: minmax(0, 1.15fr) minmax(0, .85fr) / minmax(0, 1fr) minmax(0, 1fr);
   }
-  .ceremony-page--2026 .winner-gallery--surprise { grid-template-areas: "discovery discovery" "note-a note-b"; }
-  .ceremony-page--2026 .winner-gallery--touhou-intro { grid-template-areas: "portrait portrait" "awakening spell"; }
-  .ceremony-page--2026 .winner-gallery--more-than-game { grid-template-areas: "journey journey" "world-a world-b"; }
-  .ceremony-page--2026 .winner-gallery--goty {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--surprise { grid-template-areas: "discovery discovery" "note-a note-b"; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--touhou-intro { grid-template-areas: "portrait portrait" "awakening spell"; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--more-than-game { grid-template-areas: "journey journey" "world-a world-b"; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--goty {
     grid-template: minmax(0, 1.2fr) minmax(0, .8fr) / 1fr 1fr;
     grid-template-areas: "final-vista final-vista" "memory-a memory-b";
   }
-  .ceremony-page--2026 .award-elder .award-content {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-elder .award-content {
     display: flex;
     flex-direction: column-reverse;
     gap: 11px;
   }
-  .ceremony-page--2026 .award-elder .award-visual { order: 3; }
-  .ceremony-page--2026 .award-elder .award-story { order: 2; }
-  .ceremony-page--2026 .award-elder .judge-note { order: 1; }
-  .ceremony-page--2026 .winner-gallery--elder {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-elder .award-visual { order: 3; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-elder .award-story { order: 2; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-elder .judge-note { order: 1; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--elder {
     grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 1fr);
     grid-template-areas: "vista-a" "vista-b" "vista-c";
   }
-  .ceremony-page--2026 .award-guide .award-visual,
-  .ceremony-page--2026 .award-elder .award-visual {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-guide .award-visual,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-elder .award-visual {
     height: clamp(320px, 42svh, 350px);
   }
-  .ceremony-page--2026 .winner-gallery--suika-pick {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--suika-pick {
     grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "toast memory-a" "memory-b memory-c";
   }
-  .ceremony-page--2026 .layout-special .award-visual {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-special .award-visual {
     height: clamp(220px, 32svh, 270px);
     flex-basis: clamp(220px, 32svh, 270px);
   }
 }
 
 /* Give each editorial slot enough specificity to override the legacy first-image span. */
-.ceremony-page--2026 .winner-gallery--gameplay img.gallery-image--1 { grid-area: lead; }
-.ceremony-page--2026 .winner-gallery--gameplay img.gallery-image--2 { grid-area: side-a; }
-.ceremony-page--2026 .winner-gallery--gameplay img.gallery-image--3 { grid-area: side-b; }
-.ceremony-page--2026 .winner-gallery--narrative img.gallery-image--1 { grid-area: lead; }
-.ceremony-page--2026 .winner-gallery--narrative img.gallery-image--2 { grid-area: detail-a; }
-.ceremony-page--2026 .winner-gallery--narrative img.gallery-image--3 { grid-area: detail-b; }
-.ceremony-page--2026 .winner-gallery--art img.gallery-image--1 { grid-area: poster; }
-.ceremony-page--2026 .winner-gallery--art img.gallery-image--2 { grid-area: scene; }
-.ceremony-page--2026 .winner-gallery--music img.gallery-image--1 { grid-area: upper; }
-.ceremony-page--2026 .winner-gallery--music img.gallery-image--2 { grid-area: lower; }
-.ceremony-page--2026 .winner-gallery--indie img.gallery-image--1 { grid-area: play; }
-.ceremony-page--2026 .winner-gallery--indie img.gallery-image--2 { grid-area: detail; }
-.ceremony-page--2026 .winner-gallery--performance img.gallery-image--1 { grid-area: beat-a; }
-.ceremony-page--2026 .winner-gallery--performance img.gallery-image--2 { grid-area: beat-b; }
-.ceremony-page--2026 .winner-gallery--performance img.gallery-image--3 { grid-area: finale; }
-.ceremony-page--2026 .winner-gallery--guide img.gallery-image--1 { grid-area: chapter-a; }
-.ceremony-page--2026 .winner-gallery--guide img.gallery-image--2 { grid-area: chapter-b; }
-.ceremony-page--2026 .winner-gallery--guide img.gallery-image--3 { grid-area: chapter-c; }
-.ceremony-page--2026 .winner-gallery--one-more-turn img.gallery-image--1 { grid-area: track-a; }
-.ceremony-page--2026 .winner-gallery--one-more-turn img.gallery-image--2 { grid-area: track-b; }
-.ceremony-page--2026 .winner-gallery--surprise img.gallery-image--1 { grid-area: discovery; }
-.ceremony-page--2026 .winner-gallery--surprise img.gallery-image--2 { grid-area: note-a; }
-.ceremony-page--2026 .winner-gallery--surprise img.gallery-image--3 { grid-area: note-b; }
-.ceremony-page--2026 .winner-gallery--just-like-it img.gallery-image--1 { grid-area: window-a; }
-.ceremony-page--2026 .winner-gallery--just-like-it img.gallery-image--2 { grid-area: window-b; }
-.ceremony-page--2026 .winner-gallery--just-like-it img.gallery-image--3 { grid-area: window-c; }
-.ceremony-page--2026 .winner-gallery--most-loss img.gallery-image--1 { grid-area: receipt; }
-.ceremony-page--2026 .winner-gallery--most-loss img.gallery-image--2 { grid-area: record-a; }
-.ceremony-page--2026 .winner-gallery--most-loss img.gallery-image--3 { grid-area: record-b; }
-.ceremony-page--2026 .winner-gallery--elder img.gallery-image--1 { grid-area: vista-a; }
-.ceremony-page--2026 .winner-gallery--elder img.gallery-image--2 { grid-area: vista-b; }
-.ceremony-page--2026 .winner-gallery--elder img.gallery-image--3 { grid-area: vista-c; }
-.ceremony-page--2026 .winner-gallery--touhou-intro img.gallery-image--1 { grid-area: portrait; }
-.ceremony-page--2026 .winner-gallery--touhou-intro img.gallery-image--2 { grid-area: awakening; }
-.ceremony-page--2026 .winner-gallery--touhou-intro img.gallery-image--3 { grid-area: spell; }
-.ceremony-page--2026 .winner-gallery--more-than-game img.gallery-image--1 { grid-area: journey; }
-.ceremony-page--2026 .winner-gallery--more-than-game img.gallery-image--2 { grid-area: world-a; }
-.ceremony-page--2026 .winner-gallery--more-than-game img.gallery-image--3 { grid-area: world-b; }
-.ceremony-page--2026 .winner-gallery--goty img.gallery-image--1 { grid-area: final-vista; }
-.ceremony-page--2026 .winner-gallery--goty img.gallery-image--2 { grid-area: memory-a; }
-.ceremony-page--2026 .winner-gallery--goty img.gallery-image--3 { grid-area: memory-b; }
-.ceremony-page--2026 .winner-gallery--suika-pick img.gallery-image--1 { grid-area: toast; }
-.ceremony-page--2026 .winner-gallery--suika-pick img.gallery-image--2 { grid-area: memory-a; }
-.ceremony-page--2026 .winner-gallery--suika-pick img.gallery-image--3 { grid-area: memory-b; }
-.ceremony-page--2026 .winner-gallery--suika-pick img.gallery-image--4 { grid-area: memory-c; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--gameplay img.gallery-image--1 { grid-area: lead; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--gameplay img.gallery-image--2 { grid-area: side-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--gameplay img.gallery-image--3 { grid-area: side-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--narrative img.gallery-image--1 { grid-area: lead; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--narrative img.gallery-image--2 { grid-area: detail-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--narrative img.gallery-image--3 { grid-area: detail-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--art img.gallery-image--1 { grid-area: poster; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--art img.gallery-image--2 { grid-area: scene; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--music img.gallery-image--1 { grid-area: upper; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--music img.gallery-image--2 { grid-area: lower; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--indie img.gallery-image--1 { grid-area: play; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--indie img.gallery-image--2 { grid-area: detail; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--performance img.gallery-image--1 { grid-area: beat-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--performance img.gallery-image--2 { grid-area: beat-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--performance img.gallery-image--3 { grid-area: finale; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--guide img.gallery-image--1 { grid-area: chapter-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--guide img.gallery-image--2 { grid-area: chapter-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--guide img.gallery-image--3 { grid-area: chapter-c; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--one-more-turn img.gallery-image--1 { grid-area: track-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--one-more-turn img.gallery-image--2 { grid-area: track-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--surprise img.gallery-image--1 { grid-area: discovery; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--surprise img.gallery-image--2 { grid-area: note-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--surprise img.gallery-image--3 { grid-area: note-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--just-like-it img.gallery-image--1 { grid-area: window-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--just-like-it img.gallery-image--2 { grid-area: window-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--just-like-it img.gallery-image--3 { grid-area: window-c; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--most-loss img.gallery-image--1 { grid-area: receipt; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--most-loss img.gallery-image--2 { grid-area: record-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--most-loss img.gallery-image--3 { grid-area: record-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--elder img.gallery-image--1 { grid-area: vista-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--elder img.gallery-image--2 { grid-area: vista-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--elder img.gallery-image--3 { grid-area: vista-c; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--touhou-intro img.gallery-image--1 { grid-area: portrait; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--touhou-intro img.gallery-image--2 { grid-area: awakening; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--touhou-intro img.gallery-image--3 { grid-area: spell; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--more-than-game img.gallery-image--1 { grid-area: journey; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--more-than-game img.gallery-image--2 { grid-area: world-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--more-than-game img.gallery-image--3 { grid-area: world-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--goty img.gallery-image--1 { grid-area: final-vista; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--goty img.gallery-image--2 { grid-area: memory-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--goty img.gallery-image--3 { grid-area: memory-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--suika-pick img.gallery-image--1 { grid-area: toast; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--suika-pick img.gallery-image--2 { grid-area: memory-a; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--suika-pick img.gallery-image--3 { grid-area: memory-b; }
+:is(.ceremony-page--2026, .ceremony-page--2027) .winner-gallery--suika-pick img.gallery-image--4 { grid-area: memory-c; }
 
 /* Keep the desktop ceremony and its navigation inside the visible viewport. */
 @media (min-width: 641px) {
-  .ceremony-page--2026 {
+  :is(.ceremony-page--2026, .ceremony-page--2027) {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -402,27 +402,27 @@
     overflow: hidden;
   }
 
-  .ceremony-page--2026 .ceremony-topbar { flex: 0 0 68px; }
-  .ceremony-page--2026 .ceremony-progress { flex: 0 0 47px; }
-  .ceremony-page--2026 .ceremony-stage {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .ceremony-topbar { flex: 0 0 68px; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .ceremony-progress { flex: 0 0 47px; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .ceremony-stage {
     flex: 1 1 0;
     height: auto;
     min-height: 0;
     overflow: hidden;
   }
-  .ceremony-page--2026 .award-nav { flex: 0 0 63px; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-nav { flex: 0 0 63px; }
 
-  .ceremony-page--2026 .layout-hero,
-  .ceremony-page--2026 .layout-split,
-  .ceremony-page--2026 .layout-editorial,
-  .ceremony-page--2026 .layout-image,
-  .ceremony-page--2026 .layout-minimal,
-  .ceremony-page--2026 .layout-gallery,
-  .ceremony-page--2026 .layout-chaos,
-  .ceremony-page--2026 .layout-time,
-  .ceremony-page--2026 .layout-reveal,
-  .ceremony-page--2026 .layout-warm,
-  .ceremony-page--2026 .layout-special {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-hero,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-split,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-editorial,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-image,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-minimal,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-gallery,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-chaos,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-time,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-reveal,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-warm,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-special {
     display: grid;
     height: 100%;
     min-height: 0;
@@ -431,7 +431,7 @@
     overflow: hidden;
   }
 
-  .ceremony-page--2026 .award-stage__main {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-stage__main {
     height: 100%;
     min-height: 0;
     max-height: 100%;
@@ -439,8 +439,8 @@
     justify-content: flex-start;
     padding: clamp(12px, 1.7vw, 24px);
   }
-  .ceremony-page--2026 .award-heading { flex: 0 0 auto; }
-  .ceremony-page--2026 .award-content {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-heading { flex: 0 0 auto; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-content {
     flex: 1 1 0;
     min-height: 0;
     max-height: 100%;
@@ -449,69 +449,70 @@
     gap: clamp(10px, 1.5vw, 22px);
     padding-block: clamp(8px, 1.2svh, 14px);
   }
-  .ceremony-page--2026 .award-stage__foot { flex: 0 0 auto; }
-  .ceremony-page--2026 .award-stage .award-visual { max-height: min(32svh, 380px); }
-  .ceremony-page--2026 .judge-note p { max-height: min(13svh, 140px); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-stage__foot { flex: 0 0 auto; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-stage .award-visual { max-height: min(32svh, 380px); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .judge-note p { max-height: min(13svh, 140px); }
 }
 
 @media (min-width: 641px) and (max-width: 1200px) {
-  .ceremony-page--2026 .layout-hero,
-  .ceremony-page--2026 .layout-split,
-  .ceremony-page--2026 .layout-editorial,
-  .ceremony-page--2026 .layout-image,
-  .ceremony-page--2026 .layout-minimal,
-  .ceremony-page--2026 .layout-gallery,
-  .ceremony-page--2026 .layout-chaos,
-  .ceremony-page--2026 .layout-time,
-  .ceremony-page--2026 .layout-reveal,
-  .ceremony-page--2026 .layout-warm,
-  .ceremony-page--2026 .layout-special {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-hero,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-split,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-editorial,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-image,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-minimal,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-gallery,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-chaos,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-time,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-reveal,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-warm,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-special {
     grid-template-columns: minmax(0, 1fr) minmax(130px, 18vw);
     gap: clamp(14px, 2.4vw, 28px);
     padding: 8px clamp(18px, 4vw, 48px);
   }
 
-  .ceremony-page--2026 .guest-rail { align-self: center; margin: 0; transform: none; }
-  .ceremony-page--2026 .guest-card--compact .guest-art { max-height: min(32svh, 220px); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .guest-rail { align-self: center; margin: 0; transform: none; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .guest-card--compact .guest-art { max-height: min(32svh, 220px); }
 }
 
 @media (min-width: 641px) and (max-height: 700px) {
-  .ceremony-page--2026 .layout-hero,
-  .ceremony-page--2026 .layout-split,
-  .ceremony-page--2026 .layout-editorial,
-  .ceremony-page--2026 .layout-image,
-  .ceremony-page--2026 .layout-minimal,
-  .ceremony-page--2026 .layout-gallery,
-  .ceremony-page--2026 .layout-chaos,
-  .ceremony-page--2026 .layout-time,
-  .ceremony-page--2026 .layout-reveal,
-  .ceremony-page--2026 .layout-warm,
-  .ceremony-page--2026 .layout-special {
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-hero,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-split,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-editorial,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-image,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-minimal,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-gallery,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-chaos,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-time,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-reveal,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-warm,
+  :is(.ceremony-page--2026, .ceremony-page--2027) .layout-special {
     padding-block: 4px;
   }
 
-  .ceremony-page--2026 .award-stage__main { padding: 9px 12px; }
-  .ceremony-page--2026 .award-heading { gap: 12px; padding-bottom: 9px; }
-  .ceremony-page--2026 .award-heading h2 { font-size: clamp(28px, 3.6vw, 42px); }
-  .ceremony-page--2026 .award-content { gap: 10px; padding-block: 6px; }
-  .ceremony-page--2026 .award-stage .award-visual { max-height: min(29svh, 200px); }
-  .ceremony-page--2026 .judge-note p { max-height: min(11svh, 88px); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-stage__main { padding: 9px 12px; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-heading { gap: 12px; padding-bottom: 9px; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-heading h2 { font-size: clamp(28px, 3.6vw, 42px); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-content { gap: 10px; padding-block: 6px; }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .award-stage .award-visual { max-height: min(29svh, 200px); }
+  :is(.ceremony-page--2026, .ceremony-page--2027) .judge-note p { max-height: min(11svh, 88px); }
 }
 
 /* 2026: subtle tilt */
 /* 2025 的随性来自一整套小角度旋转；2026 的 compositions 把 transform 归一成
    none，于是整页显得死板。这里补回一点，角度按 layout 略有差别，不追求
    「随机」，只求看起来不像排得笔直的表格。 */
-.ceremony-page--2026 .award-visual { transform: rotate(.45deg); }
-.ceremony-page--2026 .award-story { transform: rotate(-.2deg); }
-.ceremony-page--2026 .judge-note { transform: rotate(-.4deg); }
-.ceremony-page--2026 .award-heading { transform: rotate(-.15deg); }
-.ceremony-page--2026 .guest-rail { transform: rotate(.35deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-visual { transform: rotate(.45deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-story { transform: rotate(-.2deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .judge-note { transform: rotate(-.4deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .award-heading { transform: rotate(-.15deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .guest-rail { transform: rotate(.35deg); }
 
-.ceremony-page--2026 .layout-gallery .award-visual { transform: rotate(-.6deg); }
-.ceremony-page--2026 .layout-chaos .award-visual { transform: rotate(.8deg); }
-.ceremony-page--2026 .layout-editorial .award-story { transform: rotate(.3deg); }
-.ceremony-page--2026 .layout-minimal .award-visual { transform: rotate(.3deg); }
-.ceremony-page--2026 .layout-time .award-visual { transform: rotate(-.35deg); }
-.ceremony-page--2026 .layout-warm .judge-note { transform: rotate(.35deg); }
-.ceremony-page--2026 .layout-special .award-visual { transform: rotate(-.5deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .layout-gallery .award-visual { transform: rotate(-.6deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .layout-chaos .award-visual { transform: rotate(.8deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .layout-editorial .award-story { transform: rotate(.3deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .layout-minimal .award-visual { transform: rotate(.3deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .layout-time .award-visual { transform: rotate(-.35deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .layout-warm .judge-note { transform: rotate(.35deg); }
+:is(.ceremony-page--2026, .ceremony-page--2027) .layout-special .award-visual { transform: rotate(-.5deg); }
+

@@ -33,6 +33,9 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, open
       <button className="year-card year-card--ready year-card--2026" onClick={() => openCeremony(2026)}>
         <span className="year-card__number">2026</span><span className="year-card__meta"><span className="year-pill"><span className="year-moon"/> SECOND CEREMONY · OPENING</span><strong>第二届 · 在星空下继续同行</strong><small>15 AWARDS + GUEST PICK · 2026</small></span><span className="year-card__open"><MoveRight/></span><span className="year-card__ghost">26</span>
       </button>
+      <button className="year-card year-card--ready year-card--2027" onClick={() => openCeremony(2027)}>
+        <span className="year-card__number">2027</span><span className="year-card__meta"><span className="year-pill"><span className="year-wave"/> THIRD CEREMONY · LOW FREQUENCY</span><strong>第三届 · 低频共振</strong><small>10 AWARDS · 2027</small></span><span className="year-card__open"><MoveRight/></span><span className="year-card__ghost">27</span>
+      </button>
       <button className="mobile-ex-archive-link" onClick={openMobileEx}>
         <span className="mobile-ex-archive-link__mark">EX</span>
         <span className="mobile-ex-archive-link__copy"><span>BAKA AWARD EX / MOBILE · 2026</span><strong>手机里的小日子</strong><small>一份关于今年手机里那些游戏的日常记录</small></span>
@@ -54,7 +57,7 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, open
         </a>)}
       </div>
     </section>
-    <footer className="site-footer"><Brand/><p>A PERSONAL PROJECT. MADE OF GAMES, TIME & OPINION.</p><span>© BAKA AWARD 2025—2026</span></footer>
+    <footer className="site-footer"><Brand/><p>A PERSONAL PROJECT. MADE OF GAMES, TIME & OPINION.</p><span>© BAKA AWARD 2025—2027</span></footer>
   </main>
 }
 

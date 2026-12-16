@@ -136,9 +136,24 @@ export function Ceremony({ data, onHome, openLineup, openYearbook }: { data: Yea
     <div className="ceremony-grain" aria-hidden="true"/>
     {revealGameOfTheYear && (data.year === 2026 ? <Starfall key="goty-starfall"/> : <RibbonBurst key="goty-ribbon-burst"/>)}
     <header className="ceremony-topbar"><Brand onHome={onHome}/><div className="ceremony-edition"><span>BAKA AWARD</span><i>/</i>{data.year} <span className="edition-state">{scene === 'opening' ? 'OPENING' : scene === 'guest' ? 'GUEST' : scene === 'summary' ? 'SUMMARY' : scene === 'nextGuest' ? 'NEXT GUEST' : scene === 'finale' ? 'FINALE' : `AWARD ${String(awardIndex + 1).padStart(2, '0')}`}</span></div><button className="home-button" onClick={() => openLineup?.()}><span>PROGRAM</span></button><button className="home-button" onClick={onHome}><HomeIcon size={15}/><span>ARCHIVE</span></button></header>
-    <div className="ceremony-progress"><span>{data.year === 2025 ? 'THE FIRST CEREMONY' : 'THE SECOND CEREMONY'}</span><div className="progress-track"><i style={{ width: `${progress}%` }}/></div><span>{String(step).padStart(2, '0')}<i> / {String(finaleStep).padStart(2, '0')}</i></span></div>
+    <div className="ceremony-progress"><span>{data.edition}</span><div className="progress-track"><i style={{ width: `${progress}%` }}/></div><span>{String(step).padStart(2, '0')}<i> / {String(finaleStep).padStart(2, '0')}</i></span></div>
     <section className={`ceremony-stage ${scene === 'finale' ? 'ceremony-stage--closing' : ''}`} key={`${scene}-${awardIndex}-${direction}`}>
-      {scene === 'opening' && (data.year === 2026
+      {scene === 'opening' && (data.year === 2027
+        ? <article className="frequency-cover scene-enter" aria-label="2027 BAKA AWARD 低频共振开场">
+            <div className="frequency-cover__glow" aria-hidden="true"/>
+            <div className="frequency-cover__bars" aria-hidden="true">{[42, 66, 30, 78, 52, 88, 36, 60, 74, 44, 92, 56, 70, 34].map((height, index) => <i key={index} style={{ height: `${height}%`, animationDelay: `${(index % 5) * .18}s` }}/>)}</div>
+            <div className="frequency-cover__index">BAKA AWARD <span>·</span> THIRD CEREMONY <span>·</span> 2027</div>
+            <div className="frequency-cover__copy">
+              <p className="frequency-cover__kicker"><i/> PERSONAL GAME ARCHIVE / 03</p>
+              <h1>2027</h1>
+              <p className="frequency-cover__title">低频共振<br/><em>LOW FREQUENCY</em></p>
+              <p className="frequency-cover__note">深夜、蓝色灯光、低音。<br/>这一年，照自己的节奏来。</p>
+              <div className="frequency-cover__signature"><span>RYO YAMADA</span><i/><span>GUEST OF THE YEAR</span></div>
+            </div>
+            <div className="frequency-cover__margin-note">LOW FREQUENCY<br/><span>KEEP THE VOLUME LOW.<br/>KEEP THE TEMPO YOURS.</span></div>
+            <span className="frequency-cover__folio">03 <i>—</i> 10</span>
+          </article>
+        : data.year === 2026
         ? <article className="voyage-cover scene-enter" aria-label="2026 BAKA AWARD 星空宴会开场">
             <div className="voyage-cover__nebula" aria-hidden="true"/><div className="voyage-cover__planet" aria-hidden="true"/><div className="voyage-cover__orbit voyage-cover__orbit--one" aria-hidden="true"/><div className="voyage-cover__orbit voyage-cover__orbit--two" aria-hidden="true"/>
             <div className="voyage-cover__index">BAKA AWARD <span>·</span> SECOND CEREMONY <span>·</span> 2026</div>

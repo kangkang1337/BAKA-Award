@@ -58,7 +58,16 @@ Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时�
 - **评选章程**：首页 `#charter` 区块，列出六个奖项的侧重点，行内链接跳到 2026 对应奖项。
 - **谢幕**：幕布关闭后停留，不自动跳回首页，访客自己点任意位置返回。
 
-内容位于 `src/data/2025.ts`、`2026.ts`；样式在 `theme-2025.css`、`theme-2026.css`、`responsive-ceremony.css`。排版踩坑记录见 [docs/ceremony-layout-notes.md](docs/ceremony-layout-notes.md)。未来计划见 [roadmap.md](roadmap.md)。
+内容位于 `src/data/2025.ts`、`2026.ts`、`2027.ts`；样式在 `theme-2025.css`、`theme-2026.css`、`theme-2027.css`、`responsive-ceremony.css`。排版踩坑记录见 [docs/ceremony-layout-notes.md](docs/ceremony-layout-notes.md)。未来计划见 [roadmap.md](roadmap.md)。
+
+## 2027 · LOW FREQUENCY
+
+2027 的视觉方向：山田凉（Ryo Yamada）担任嘉宾，深夜地下 Live House 的冷蓝配色（深夜黑蓝 `#101522`、靛蓝 `#536BC0`、电子蓝 `#829BFF`、信号青 `#71D6D0`、雾白 `#DCE2F2`）。主题在 `src/themes/2027.ts`，复用现有 `YearTheme`；数据在 `src/data/2027.ts`。
+
+- 奖项先放常驻 01–10 的占位（`winner: null`，典礼显示「待揭晓」封套）；特殊奖、GOTY 与内容待揭晓。
+- 主题样式在 `theme-2027.css`：冷蓝灯光、均衡器 / 波形小装饰、`frequency-cover` 开场；布局骨架复用 2026 的 compositions（选择器已同时匹配 `--2027`）。
+- 典礼入口 `/2027`，节目单 `/2027/lineup`；首页有第三张年份卡；2026 的 `nextGuest` 已指向 2027。
+- 年度印记暂不包含 2027（等之后再补）。
 
 ## 年度印记
 

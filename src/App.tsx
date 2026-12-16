@@ -5,6 +5,7 @@ import { CeremonyLineup } from './pages/CeremonyLineup'
 import { Yearbook } from './pages/Yearbook'
 import { year2025 } from './data/2025'
 import { year2026 } from './data/2026'
+import { year2027 } from './data/2027'
 import { appHref, appPathFromLocation } from './data/app-path'
 
 const MobileEx2026 = lazy(() => import('./pages/MobileEx2026').then(module => ({ default: module.MobileEx2026 })))
@@ -38,8 +39,10 @@ export default function App() {
   if (path === '/yearbook' || path === '/yearbook/') return <Yearbook years={[year2025, year2026]} onHome={() => go('/')} onNavigate={go}/>
   if (path === '/2025/lineup' || path === '/2025/lineup/') return <CeremonyLineup data={year2025} onHome={() => go('/')} onNavigate={go}/>
   if (path === '/2026/lineup' || path === '/2026/lineup/') return <CeremonyLineup data={year2026} onHome={() => go('/')} onNavigate={go}/>
+  if (path === '/2027/lineup' || path === '/2027/lineup/') return <CeremonyLineup data={year2027} onHome={() => go('/')} onNavigate={go}/>
   if (path === '/2025' || path === '/2025/') return <Ceremony data={year2025} onHome={() => go('/')} openLineup={() => go('/2025/lineup')} openYearbook={() => go('/yearbook')}/>
   if (path === '/2026' || path === '/2026/') return <Ceremony data={year2026} onHome={() => go('/')} openLineup={() => go('/2026/lineup')} openYearbook={() => go('/yearbook')}/>
+  if (path === '/2027' || path === '/2027/') return <Ceremony data={year2027} onHome={() => go('/')} openLineup={() => go('/2027/lineup')} openYearbook={() => go('/yearbook')}/>
   return <Home openCeremony={year => go(`/${year}`)} openMobileEx={() => go('/2026/ex/mobile')} openSteamFilm={() => go('/steam-film')} openHall={() => go('/hall')} openPanorama={() => go('/panorama')} openBadges={() => go('/badges')} openYearbook={() => go('/yearbook')}/>
 }
 

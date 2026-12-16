@@ -1,0 +1,244 @@
+/* 2027: LOW FREQUENCY — late-night live house, cold blue light, low volume. */
+
+.ceremony-page--2027 {
+  --paper-line: #dce2f226;
+  --stage-blue: #829bff;
+  --stage-indigo: #536bc0;
+  --stage-cyan: #71d6d0;
+  font-family: var(--type), system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse at 76% 84%, #536bc040, transparent 44%),
+    radial-gradient(ellipse at 16% 12%, #829bff1c, transparent 40%),
+    var(--bg);
+}
+
+.ceremony-page--2027:after {
+  background:
+    radial-gradient(ellipse at 78% 28%, #829bff16, transparent 40%),
+    radial-gradient(ellipse at 18% 90%, #71d6d01c, transparent 32%),
+    linear-gradient(180deg, transparent 56%, #0a0f1bc0 100%);
+}
+.ceremony-page--2027 .ceremony-grain { opacity: .022; }
+
+.ceremony-page--2027 .brand-mark,
+.ceremony-page--2027 .live-dot,
+.ceremony-page--2027 .opening-pretitle,
+.ceremony-page--2027 .award-number { color: var(--accent); }
+.ceremony-page--2027 .brand-mark span { color: var(--fg); }
+.ceremony-page--2027 .live-dot { background: var(--accent); box-shadow: 0 0 10px #829bff66; }
+
+.ceremony-page--2027 .ceremony-topbar,
+.ceremony-page--2027 .award-nav { border-color: var(--paper-line); }
+.ceremony-page--2027 .ceremony-edition { color: var(--fg); }
+.ceremony-page--2027 .ceremony-progress,
+.ceremony-page--2027 .award-stage__foot,
+.ceremony-page--2027 .rail-caption { color: var(--muted); }
+.ceremony-page--2027 .progress-track { background: #dce2f21c; }
+.ceremony-page--2027 .progress-track i { background: var(--accent); }
+
+/* 局部舞台光：两团，不铺满 */
+.ceremony-page--2027 .ceremony-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 34vw 24vh at 18% 0%, #829bff1c, transparent 70%),
+    radial-gradient(ellipse 30vw 22vh at 82% 100%, #71d6d012, transparent 70%);
+}
+
+/* 波形小装饰：进度条右侧一小段均衡器 */
+.ceremony-page--2027 .ceremony-progress::after {
+  content: "";
+  flex: 0 0 44px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #829bff99 0 2px, transparent 2px 5px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%);
+  opacity: .75;
+}
+
+/* 文字层级：把基础样式里偏暖/偏绿的字色收成蓝灰 */
+.ceremony-page--2027 .award-description { color: #aeb7d0; }
+.ceremony-page--2027 .judge-note p { color: #c4cbe0; }
+.ceremony-page--2027 .award-heading { border-color: var(--paper-line); }
+.ceremony-page--2027 .award-heading .eyebrow,
+.ceremony-page--2027 .winner-reveal > .eyebrow { color: var(--muted); }
+.ceremony-page--2027 .winner-reveal h3 { color: var(--fg); }
+.ceremony-page--2027 .guest-scene__text > p:not(.guest-overline) { color: #aeb7d0; }
+.ceremony-page--2027 .guest-scene__text > .eyebrow { color: var(--muted); }
+.ceremony-page--2027 .judge-note__label { color: var(--accent); }
+.ceremony-page--2027 .judge-note { border-left-color: var(--accent); }
+
+/* ── 开场：LOW FREQUENCY ───────────────────────────── */
+.frequency-cover {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4vh 12vw;
+  overflow: hidden;
+}
+.frequency-cover__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 44vw 36vh at 68% 40%, #536bc04d, transparent 68%),
+    radial-gradient(ellipse 26vw 20vh at 86% 80%, #71d6d01a, transparent 70%);
+}
+.frequency-cover__index {
+  position: relative;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .16em;
+  color: #dce2f2aa;
+}
+.frequency-cover__copy { position: relative; margin-top: 5vh; max-width: 60vw; }
+.frequency-cover__kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: var(--accent);
+}
+.frequency-cover__kicker i {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px #829bff99;
+  animation: freq-pulse 2.2s ease-in-out infinite;
+}
+.frequency-cover h1 {
+  margin: 26px 0 18px;
+  font-size: clamp(90px, 16vw, 200px);
+  line-height: .78;
+  letter-spacing: -.1em;
+  font-weight: 800;
+  color: var(--fg);
+}
+.frequency-cover__title {
+  margin: 0;
+  font-family: Georgia, "Noto Serif SC", serif;
+  font-size: clamp(34px, 4.6vw, 58px);
+  line-height: 1.2;
+  letter-spacing: .02em;
+  color: var(--fg);
+}
+.frequency-cover__title em {
+  font-style: normal;
+  color: var(--accent);
+  font-size: .62em;
+  letter-spacing: .18em;
+}
+.frequency-cover__note {
+  margin: 26px 0 0;
+  font-size: 13px;
+  line-height: 2;
+  color: #aeb7d0;
+}
+.frequency-cover__signature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 34px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: var(--accent);
+}
+.frequency-cover__signature i { width: 28px; height: 1px; background: var(--accent); opacity: .6; }
+.frequency-cover__margin-note {
+  position: absolute;
+  right: 5.3%;
+  bottom: 8%;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 8px;
+  line-height: 2;
+  letter-spacing: .1em;
+  color: #7e88aa;
+}
+.frequency-cover__margin-note span { color: #7e88aa99; }
+.frequency-cover__folio {
+  position: absolute;
+  left: 5.3%;
+  bottom: 8%;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+}
+.frequency-cover__folio i { font-style: normal; color: var(--muted); }
+
+.frequency-cover__bars {
+  position: absolute;
+  right: 9%;
+  bottom: 16%;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 120px;
+  opacity: .55;
+  pointer-events: none;
+}
+.frequency-cover__bars i {
+  width: 4px;
+  background: linear-gradient(180deg, var(--accent), var(--stage-indigo));
+  animation: freq-eq 1.8s ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+}
+
+@keyframes freq-pulse {
+  50% { opacity: .35; }
+}
+@keyframes freq-eq {
+  from { transform: scaleY(.55); }
+  to { transform: scaleY(1); }
+}
+
+/* ── 首页 2027 年份卡 ─────────────────────────────── */
+.year-card--2027 { background: #101522; border-color: #2a3558; color: #dce2f2; }
+.year-card--2027:hover { background: #16203a; }
+.year-card--2027 .year-card__number { color: var(--accent, #829bff); }
+.year-card--2027 .year-card__meta strong { color: #dce2f2; }
+.year-card--2027 .year-card__meta small { color: #7e88aa; }
+.year-card--2027 .year-pill { color: #829bff; }
+.year-card--2027 .year-card__open { border-color: #3a4a7a; color: #829bff; }
+.year-card--2027 .year-card__ghost { color: #829bff0a; }
+.year-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 7px;
+}
+.year-wave:before,
+.year-wave:after {
+  content: "";
+  width: 2px;
+  height: 4px;
+  background: #829bff;
+}
+.year-wave:after { height: 7px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .frequency-cover__kicker i,
+  .frequency-cover__bars i { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .frequency-cover { padding: 3vh 25px; }
+  .frequency-cover__copy { max-width: none; }
+  .frequency-cover h1 { font-size: clamp(82px, 22vw, 130px); }
+  .frequency-cover__title { font-size: clamp(26px, 8vw, 36px); }
+  .frequency-cover__note { font-size: 11px; }
+  .frequency-cover__margin-note { display: none; }
+  .frequency-cover__bars { right: 6%; bottom: 10%; height: 70px; opacity: .35; }
+}
+
