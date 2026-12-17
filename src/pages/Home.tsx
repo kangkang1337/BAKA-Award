@@ -1,16 +1,8 @@
 import { ArrowDown, ArrowUpRight, BookOpen, Film, Heart, LayoutGrid, Medal, MoveRight, Trophy } from 'lucide-react'
 import { Brand } from '../components/Brand'
+import { charterPrinciples } from '../data/charter'
 
-const CHARTER_ROWS = [
-  { id: 'gameplay', title: '最佳游戏性', english: 'BEST GAMEPLAY', note: '操作、机制、系统和实际玩起来的体验' },
-  { id: 'narrative', title: '最佳叙事', english: 'BEST NARRATIVE', note: '故事结构、人物塑造、情感表达' },
-  { id: 'art', title: '最佳艺术设计', english: 'BEST ART DIRECTION', note: '视觉风格，以及世界观的视觉呈现' },
-  { id: 'performance', title: '最佳演出', english: 'BEST PERFORMANCE', note: '镜头、动画、配音、场面调度' },
-  { id: 'just-like-it', title: '我就是喜欢', english: 'I JUST LIKE IT', note: '不需要客观理由，纯粹的个人偏爱' },
-  { id: 'goty', title: 'BAKA 年度游戏', english: 'GAME OF THE YEAR', note: '综合整个作品，以及它对这一年留下的影响' },
-]
-
-export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, openPanorama, openBadges, openYearbook, openLikes }: { openCeremony: (year: number) => void; openMobileEx: () => void; openSteamFilm: () => void; openHall: () => void; openPanorama: () => void; openBadges: () => void; openYearbook: () => void; openLikes: () => void }) {
+export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, openPanorama, openBadges, openYearbook, openLikes, openCharter }: { openCeremony: (year: number) => void; openMobileEx: () => void; openSteamFilm: () => void; openHall: () => void; openPanorama: () => void; openBadges: () => void; openYearbook: () => void; openLikes: () => void; openCharter: () => void }) {
   return <main className="home-page">
     <nav className="topbar"><Brand/><span className="topbar-note"><span className="live-dot"/> INDEPENDENT · PERSONAL · ANNUAL</span><a className="topbar-link" href="#archive">ABOUT THE ARCHIVE <ArrowUpRight size={14}/></a></nav>
     <section className="home-hero">
@@ -46,16 +38,15 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, open
       <div className="section-kicker"><span>02 / THE CHARTER</span><span>HOW BAKA AWARD IS JUDGED</span></div>
       <div className="charter-intro">
         <div className="eyebrow">THE RULES, SUCH AS THEY ARE</div>
-        <h2>我想怎么评<br/><em>奖就是谁的</em></h2>
-        <p>没有评委席，没有评分表，没有量化指标。这一页只是把评选的逻辑摊开——为什么这个奖归这款游戏</p>
+        <h2>BAKA AWARD<br/><em>评选章程</em></h2>
+        <p>BAKA AWARD 是个人年度游戏评选，所有奖项均来自个人实际游玩体验和主观判断。评选不采用统一评分、量化权重或评委投票。</p>
       </div>
-      <div className="charter-list">
-        {CHARTER_ROWS.map(row => <a className="charter-row" key={row.id} href={`/2026#${row.id}`}>
-          <b>{row.title}</b>
-          <small>{row.english}</small>
-          <p>{row.note}</p>
-        </a>)}
-      </div>
+      <ol className="charter-principles">
+        {charterPrinciples.map((item, index) => <li key={index}>{item}</li>)}
+      </ol>
+      <a className="charter-more" href="/charter" onClick={event => { event.preventDefault(); openCharter() }}>
+        阅读完整章程 <ArrowUpRight size={15}/>
+      </a>
     </section>
     <footer className="site-footer"><Brand/><p>A PERSONAL PROJECT. MADE OF GAMES, TIME & OPINION.</p><span>© BAKA AWARD 2025—2027</span></footer>
   </main>

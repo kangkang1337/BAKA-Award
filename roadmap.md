@@ -52,6 +52,7 @@
 - 2027 视觉方向定下来：LOW FREQUENCY（山田凉 / 冷蓝地下 Live House），主题色 + 开场 + 10 个常驻占位奖项
 - 2026 的 `nextGuest` 已指向 2027（山田凉）
 - `NO MATTER WHAT, I LIKE IT` 个人收藏页 `/likes`（独立于奖项与 Yearbook，2026 七条）
+- 评选章程：完整版独立成 `/charter` 子页面（`src/data/charter.ts`），首页 `#charter` 换成摘要 + 入口
 
 ## 待写内容
 

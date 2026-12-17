@@ -177,3 +177,34 @@
   .next-guest-scene__name { filter: none; opacity: 1; transform: none; }
   .next-guest-scene__hint { display: none; }
 }
+
+/* 首页章程摘要：5 条原则 + 完整章程入口 */
+.charter-principles {
+  margin: 18px 0 0;
+  padding-left: 1.6em;
+  display: grid;
+  gap: 8px;
+  max-width: min(100%, 980px);
+}
+.charter-principles li {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #c9c6bb;
+}
+.charter-principles li::marker {
+  color: var(--acid);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.charter-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  color: var(--acid);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  transition: opacity .2s;
+}
+.charter-more:hover { opacity: .75; }
