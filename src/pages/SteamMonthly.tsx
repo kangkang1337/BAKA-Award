@@ -151,7 +151,7 @@ function MonthCalendar({ month, calendar }: { month: string; calendar: CalendarD
           </li>)}
         </ul>
       </> : <p className="steam-calendar__detail-note">
-        这天没有前一天的记录可以比较，没法把游玩时间落到具体哪一天。日历不会把它当成「0 游玩」。
+        这天没有前一天的记录可以比较，没法把游玩时间落到具体哪一天。日历不会把它当成「0 游玩」
       </p>}
     </div>}
   </section>

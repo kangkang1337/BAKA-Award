@@ -62,7 +62,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Bound
           textAlign: 'left',
         }}>{error.name}: {error.message}</pre>
         <p style={{ marginTop: '14px', fontSize: '11px', color: '#9a9e95' }}>
-          把上面这行发给 AI，就能定位问题。
+          把上面这行发给 AI，就能定位问题
         </p>
       </div>
     </main>

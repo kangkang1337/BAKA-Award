@@ -111,7 +111,7 @@ export function SteamHall({ onHome }: { onHome: () => void }) {
     <section className="hall-intro">
       <div className="hall-kicker"><span/>01 / COMPLETION ARCHIVE</div>
       <h1>全成就<br/><em>长廊</em></h1>
-      <p>每一座碑都是一款被玩到 100% 的游戏，按达成时间从近到远排列。它们不是奖杯，只是时间留下来的痕迹。</p>
+      <p>每一座碑都是一款被玩到 100% 的游戏，按达成时间从近到远排列。它们不是奖杯，只是时间留下来的痕迹</p>
     </section>
 
     {state === 'ready' && games.length > 0 && <section className="hall-stats">

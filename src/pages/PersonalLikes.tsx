@@ -32,15 +32,15 @@ export function PersonalLikes({ onHome }: { onHome: () => void }) {
     <section className="likes-hero">
       <div className="likes-kicker"><span/><Heart size={11}/> BAKA AWARD · PERSONAL COLLECTION</div>
       <h1>NO MATTER WHAT,<br/><em>I LIKE IT.</em></h1>
-      <p className="likes-hero__sub">无论什么，我喜欢。</p>
-      <p className="likes-hero__desc">有些游戏没能在这一年拿到奖项，但我依然喜欢它们。<br/>这里不排名，不评奖，只记录那些我不想遗漏的作品。</p>
-      <p className="likes-hero__claim">奖项有名额，但喜欢没有名额。</p>
+      <p className="likes-hero__sub">无论什么，我喜欢</p>
+      <p className="likes-hero__desc">有些游戏没能在这一年拿到奖项，但我依然喜欢它们。<br/>这里不排名，不评奖，只记录那些我不想遗漏的作品</p>
+      <p className="likes-hero__claim">奖项有名额，但喜欢没有名额</p>
     </section>
 
     {years.length === 0
       ? <section className="likes-empty">
           <span>NOTHING HERE YET.</span>
-          <p>还没有收录任何游戏。</p>
+          <p>还没有收录任何游戏</p>
         </section>
       : <div className="likes-years">
           {years.map(([year, entries]) => <section className="likes-year" key={year}>

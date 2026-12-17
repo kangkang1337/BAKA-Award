@@ -150,7 +150,7 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
     <section className="panorama-intro">
       <div className="panorama-kicker"><span/>02 / PLAYTIME PANORAMA</div>
       <h1>时长<br/><em>全景</em></h1>
-      <p>每一格都是一款玩过的游戏，格子越宽代表花的时间越多。头图保持原始比例，全成就的用酸绿色描边。</p>
+      <p>每一格都是一款玩过的游戏，格子越宽代表花的时间越多。头图保持原始比例，全成就的用酸绿色描边</p>
       {state === 'ready' && played.length > 0 && <div className="panorama-stats">
         <span><b>{played.length}</b> 款玩过的游戏</span>
         <span><b>{Math.floor(totalMinutes / 60).toLocaleString('zh-CN')}</b> 小时</span>

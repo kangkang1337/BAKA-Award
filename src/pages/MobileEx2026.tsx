@@ -176,7 +176,7 @@ export function MobileEx2026({ onHome }: { onHome: () => void }) {
           <span className="mobile-ex-kicker"><i/> AN EX SIDE STORY / VOL. 01</span>
           <div className="mobile-ex-opening__title"><span>BAKA AWARD</span><strong>EX</strong><i>2026 / MOBILE</i></div>
           <p className="mobile-ex-opening__chinese">手机里的<br/><em>小日子</em></p>
-          <p className="mobile-ex-opening__tagline">Today, just open it for a while.<br/><span>今天也打开一下。</span></p>
+          <p className="mobile-ex-opening__tagline">Today, just open it for a while.<br/><span>今天也打开一下</span></p>
           <div className="mobile-ex-opening__foot"><span>MY PHONE, THIS YEAR</span><span>07 GAMES STAYED<br/>AND A LOT OF THEM DIDN’T</span></div>
         </div>
         <OpeningDesk/>
@@ -184,7 +184,7 @@ export function MobileEx2026({ onHome }: { onHome: () => void }) {
       </article>}
 
       {sceneIndex === 1 && <article className="mobile-ex-guest-scene mobile-ex-enter">
-        <div className="mobile-ex-guest-scene__copy"><span className="mobile-ex-kicker">SCENE 02 / MEET THE EX GUEST</span><p>一起看一下手机的人</p><h1>平泽唯<small>Hirasawa Yui</small></h1><blockquote>“{mobileExGuest.quote}”</blockquote><div className="mobile-ex-guest-note"><span>NOT A HOST</span><i>只是坐在旁边看一眼。</i></div></div>
+        <div className="mobile-ex-guest-scene__copy"><span className="mobile-ex-kicker">SCENE 02 / MEET THE EX GUEST</span><p>一起看一下手机的人</p><h1>平泽唯<small>Hirasawa Yui</small></h1><blockquote>“{mobileExGuest.quote}”</blockquote><div className="mobile-ex-guest-note"><span>NOT A HOST</span><i>只是坐在旁边看一眼</i></div></div>
         <YuiRoom images={yuiPhotoSequence}/>
       </article>}
 
@@ -201,7 +201,7 @@ export function MobileEx2026({ onHome }: { onHome: () => void }) {
 
       {sceneIndex === sceneCount - 1 && <article className="mobile-ex-finale mobile-ex-enter">
         <div className="mobile-ex-finale__paper"><div className="mobile-ex-finale__lock"><span>14:36</span><i/><span>SUNDAY / OCT 2026</span></div><div className="mobile-ex-finale__icons">{mobileExAwards.map((award, index) => <i key={award.id} className={`mobile-ex-finale__app mobile-ex-finale__app--${index + 1}`}>{['♥', '✦', 'Ⅲ', '＋', '↗', '東', '終'][index]}</i>)}</div><p className="mobile-ex-finale__small">GAMES THAT STAYED CLOSE</p><h1>SEE YOU<br/><em>TOMORROW.</em></h1><p>今天也打开一下。</p><div className="mobile-ex-finale__lockbar"><span/><small>BAKA AWARD EX / MOBILE</small></div></div>
-        <div className="mobile-ex-finale__copy"><span className="mobile-ex-kicker">END OF THIS LITTLE SESSION</span><p>聊完了，把手机放到桌上。</p><button onClick={onHome}>回到年度档案馆 <ArrowRight size={16}/></button></div>
+        <div className="mobile-ex-finale__copy"><span className="mobile-ex-kicker">END OF THIS LITTLE SESSION</span><p>聊完了，把手机放到桌上</p><button onClick={onHome}>回到年度档案馆 <ArrowRight size={16}/></button></div>
       </article>}
     </section>
 

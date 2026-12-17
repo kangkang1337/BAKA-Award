@@ -30,7 +30,7 @@ export const year2027: YearData = {
     displayName: '山田凉 / Ryo Yamada',
     image: '/images/2027/guest/00.png',
     theme: '低频共振 · 独行节拍 · 意外的共鸣',
-    introduction: '深夜、蓝色灯光、低音，还有一个人的节奏。这一夜，先把音量调低一点。',
+    introduction: '深夜、蓝色灯光、低音，还有一个人的节奏。这一夜，先把音量调低一点',
   },
   awards: [
     pendingAward('gameplay', '01', '最佳游戏性', 'BEST GAMEPLAY', 'split'),

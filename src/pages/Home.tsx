@@ -2,12 +2,12 @@ import { ArrowDown, ArrowUpRight, BookOpen, Film, Heart, LayoutGrid, Medal, Move
 import { Brand } from '../components/Brand'
 
 const CHARTER_ROWS = [
-  { id: 'gameplay', title: '最佳游戏性', english: 'BEST GAMEPLAY', note: '操作、机制、系统和实际玩起来的体验。' },
-  { id: 'narrative', title: '最佳叙事', english: 'BEST NARRATIVE', note: '故事结构、人物塑造、情感表达。' },
-  { id: 'art', title: '最佳艺术设计', english: 'BEST ART DIRECTION', note: '视觉风格，以及世界观的视觉呈现。' },
-  { id: 'performance', title: '最佳演出', english: 'BEST PERFORMANCE', note: '镜头、动画、配音、场面调度。' },
-  { id: 'just-like-it', title: '我就是喜欢', english: 'I JUST LIKE IT', note: '不需要客观理由，纯粹的个人偏爱。' },
-  { id: 'goty', title: 'BAKA 年度游戏', english: 'GAME OF THE YEAR', note: '综合整个作品，以及它对这一年留下的影响。' },
+  { id: 'gameplay', title: '最佳游戏性', english: 'BEST GAMEPLAY', note: '操作、机制、系统和实际玩起来的体验' },
+  { id: 'narrative', title: '最佳叙事', english: 'BEST NARRATIVE', note: '故事结构、人物塑造、情感表达' },
+  { id: 'art', title: '最佳艺术设计', english: 'BEST ART DIRECTION', note: '视觉风格，以及世界观的视觉呈现' },
+  { id: 'performance', title: '最佳演出', english: 'BEST PERFORMANCE', note: '镜头、动画、配音、场面调度' },
+  { id: 'just-like-it', title: '我就是喜欢', english: 'I JUST LIKE IT', note: '不需要客观理由，纯粹的个人偏爱' },
+  { id: 'goty', title: 'BAKA 年度游戏', english: 'GAME OF THE YEAR', note: '综合整个作品，以及它对这一年留下的影响' },
 ]
 
 export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, openPanorama, openBadges, openYearbook, openLikes }: { openCeremony: (year: number) => void; openMobileEx: () => void; openSteamFilm: () => void; openHall: () => void; openPanorama: () => void; openBadges: () => void; openYearbook: () => void; openLikes: () => void }) {
@@ -47,7 +47,7 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, open
       <div className="charter-intro">
         <div className="eyebrow">THE RULES, SUCH AS THEY ARE</div>
         <h2>我想怎么评<br/><em>奖就是谁的</em></h2>
-        <p>没有评委席，没有评分表，没有量化指标。这一页只是把评选的逻辑摊开——为什么这个奖归这款游戏。</p>
+        <p>没有评委席，没有评分表，没有量化指标。这一页只是把评选的逻辑摊开——为什么这个奖归这款游戏</p>
       </div>
       <div className="charter-list">
         {CHARTER_ROWS.map(row => <a className="charter-row" key={row.id} href={`/2026#${row.id}`}>

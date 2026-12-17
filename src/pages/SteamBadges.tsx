@@ -98,7 +98,7 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
     <section className="badges-intro">
       <div className="badges-kicker"><span/>05 / BADGE CABINET</div>
       <h1>徽章<br/><em>陈列</em></h1>
-      <p>每一枚都是 Steam 上合成出来的收集品。游戏徽章配的是那款游戏的封面，其余是活动与年限徽章。</p>
+      <p>每一枚都是 Steam 上合成出来的收集品。游戏徽章配的是那款游戏的封面，其余是活动与年限徽章</p>
     </section>
 
     {state === 'loading' && <p className="badges-message">正在读取徽章…</p>}

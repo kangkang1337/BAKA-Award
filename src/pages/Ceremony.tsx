@@ -147,7 +147,7 @@ export function Ceremony({ data, onHome, openLineup, openYearbook }: { data: Yea
               <p className="frequency-cover__kicker"><i/> PERSONAL GAME ARCHIVE / 03</p>
               <h1>2027</h1>
               <p className="frequency-cover__title">低频共振<br/><em>LOW FREQUENCY</em></p>
-              <p className="frequency-cover__note">深夜、蓝色灯光、低音。<br/>这一年，照自己的节奏来。</p>
+              <p className="frequency-cover__note">深夜、蓝色灯光、低音。<br/>这一年，照自己的节奏来</p>
               <div className="frequency-cover__signature"><span>RYO YAMADA</span><i/><span>GUEST OF THE YEAR</span></div>
             </div>
             <div className="frequency-cover__margin-note">LOW FREQUENCY<br/><span>KEEP THE VOLUME LOW.<br/>KEEP THE TEMPO YOURS.</span></div>

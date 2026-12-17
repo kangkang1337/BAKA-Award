@@ -65,13 +65,13 @@ export const year2025: YearData = {
     displayName: '泉此方 / Konata Izumi',
     image: '/images/2025/guest/465aa92c08ad3d7b9444b1d24672fd60.webp',
     theme: '宅系 · 日常 · 偶尔吐槽',
-    introduction: '一个宅宅决定，今年也要认真办场典礼。泉此方在旁边偶尔说两句。',
+    introduction: '一个宅宅决定，今年也要认真办场典礼。泉此方在旁边偶尔说两句',
     quote: '游戏嘛，能玩得开心，还能让人惦记着聊上好几天，这就值回票价啦！',
   },
   awards: [
     award(
       'gameplay', '01', '最佳游戏性', 'BEST GAMEPLAY',
-      '跑上屋顶，一路跑过去；光是跑来跑去都能玩半天。', 'split', '《刺客信条：大革命》',
+      '跑上屋顶，一路跑过去；光是跑来跑去都能玩半天', 'split', '《刺客信条：大革命》',
       `这个跑酷还挺好玩的诶。
 
 就是有时候明明想去这边，结果角色“嗖”一下就跑到另一边去了……
@@ -90,7 +90,7 @@ export const year2025: YearData = {
     ),
     award(
       'narrative', '02', '最佳叙事', 'BEST NARRATIVE',
-      '不同的人生故事慢慢拼在一起；知道太多，反而少了点意思。', 'editorial', '《艾迪芬奇的记忆》',
+      '不同的人生故事慢慢拼在一起；知道太多，反而少了点意思', 'editorial', '《艾迪芬奇的记忆》',
       `这个游戏……怎么说呢。
 
 一开始感觉“哦，就是讲故事嘛”，结果玩着玩着就有点……
@@ -115,7 +115,7 @@ export const year2025: YearData = {
     ),
     award(
       'art', '03', '最佳艺术设计', 'BEST ART DIRECTION',
-      '走两步就想停下来看看，再走两步，又想截一张图。', 'image', '《光与影：33号远征队》',
+      '走两步就想停下来看看，再走两步，又想截一张图', 'image', '《光与影：33号远征队》',
       `这个真的好看啊。
 
 我有时候都懒得走了，就想站在那里看看。
@@ -143,7 +143,7 @@ export const year2025: YearData = {
     ),
     award(
       'music', '04', '最佳音乐', 'BEST SOUNDTRACK',
-      '玩完几天以后，旋律还会自己从脑子里冒出来。', 'minimal', '《空洞骑士》',
+      '玩完几天以后，旋律还会自己从脑子里冒出来', 'minimal', '《空洞骑士》',
       `这个我觉得不用多说了吧。
 
 玩的时候可能没特别注意，结果过几天脑子里自己开始放。
@@ -171,7 +171,7 @@ export const year2025: YearData = {
     ),
     award(
       'indie', '05', '最佳独立游戏', 'BEST INDIE GAME',
-      '没有人催着做任务，开着那个东西一路往前就好。', 'gallery', '《孤帆远航》',
+      '没有人催着做任务，开着那个东西一路往前就好', 'gallery', '《孤帆远航》',
       `这个挺舒服的。
 
 就开着那个……车？船？反正就是那个东西，一路往前开。
@@ -203,7 +203,7 @@ export const year2025: YearData = {
     ),
     award(
       'guide', '06', '我们需要攻略奖', 'WE NEED A GUIDE AWARD',
-      '本来以为在种田，回过神来已经查了半天资料。', 'chaos', '《星露谷物语》',
+      '本来以为在种田，回过神来已经查了半天资料', 'chaos', '《星露谷物语》',
       `星露谷啊……
 
 我本来以为不就是种地嘛。
@@ -282,7 +282,7 @@ export const year2025: YearData = {
     ),
     award(
       'surprise', '08', '意外之喜奖', 'UNEXPECTED GEM AWARD',
-      '原本只是随手打开看看，玩完以后倒是记住了它。', 'reveal', '《Sheepy: A Short Adventure》',
+      '原本只是随手打开看看，玩完以后倒是记住了它', 'reveal', '《Sheepy: A Short Adventure》',
       `这个我一开始真的没抱多大希望。
 
 “嗯，一个小短篇嘛，玩玩看。”
@@ -311,7 +311,7 @@ export const year2025: YearData = {
     ),
     award(
       'just-like-it', '09', '我就是喜欢奖', 'I JUST LIKE IT AWARD',
-      '偶尔进去待一会儿，调两瓶药；理由嘛，就是喜欢。', 'warm', '《药剂工艺：炼金模拟器》',
+      '偶尔进去待一会儿，调两瓶药；理由嘛，就是喜欢', 'warm', '《药剂工艺：炼金模拟器》',
       `这个……
 
 我也不知道为什么。
@@ -349,7 +349,7 @@ export const year2025: YearData = {
     ),
     award(
       'goty', '10', 'BAKA年度游戏', 'BAKA GAME OF THE YEAR',
-      '想了一圈，还是觉得今年最适合放在最后的就是它。', 'hero', '《黑神话：悟空》',
+      '想了一圈，还是觉得今年最适合放在最后的就是它', 'hero', '《黑神话：悟空》',
       `这个就……
 
 选它吧。
@@ -384,7 +384,7 @@ export const year2025: YearData = {
   ],
   specialAward: award(
     'konata-certified', '11', '此方认证特别奖', 'SPECIAL AWARD · KONATA CERTIFIED',
-    '正式颁奖结束后临时加开的 After Show 彩蛋。', 'special', '《Helltaker》',
+    '正式颁奖结束后临时加开的 After Show 彩蛋', 'special', '《Helltaker》',
     `这个……
 
 怎么说呢。
@@ -422,6 +422,7 @@ export const year2025: YearData = {
       },
   ),
 }
+
 
 
 

@@ -97,17 +97,17 @@ export function SteamFilmArchive({ onHome, onNavigate }: { onHome: () => void; o
     setError('')
     try {
       const response = await fetch(TIMELINE_URL, { credentials: 'omit', cache: 'no-cache' })
-      if (!response.ok) throw new Error(`时间轴暂时无法读取（HTTP ${response.status}）。`)
+      if (!response.ok) throw new Error(`时间轴暂时无法读取（HTTP ${response.status}）`)
       let value: unknown
-      try { value = await response.json() } catch { throw new Error('时间轴 JSON 无法解析；请在本地管理器重新生成。') }
-      if (!isFirstPlayTimeline(value)) throw new Error('时间轴数据格式或版本不兼容；请重新生成静态文件。')
+      try { value = await response.json() } catch { throw new Error('时间轴 JSON 无法解析；请在本地管理器重新生成') }
+      if (!isFirstPlayTimeline(value)) throw new Error('时间轴数据格式或版本不兼容；请重新生成静态文件')
       setTimeline(value)
       setLoadState('ready')
     } catch (reason) {
       setTimeline(null)
       setLoadState('error')
       const message = reason instanceof Error ? reason.message : ''
-      setError(message.startsWith('时间轴') ? message : '无法读取时间轴文件；请确认 JSON 随网站一起生成。')
+      setError(message.startsWith('时间轴') ? message : '无法读取时间轴文件；请确认 JSON 随网站一起生成')
     }
   }, [])
 
@@ -155,7 +155,7 @@ export function SteamFilmArchive({ onHome, onNavigate }: { onHome: () => void; o
       <div>
         <div className="first-play-kicker"><CalendarDays size={14}/> BAKA AWARD — FIRST PLAY TIMELINE</div>
         <h1>每段旅程<br/><em>都有一个开始</em></h1>
-        <p>记录真正开始体验一款游戏的那一天。未知的日期，就先留在待确认里。</p>
+        <p>记录真正开始体验一款游戏的那一天。未知的日期，就先留在待确认里</p>
       </div>
       <div className="first-play-sync"><span>最近一次 Steam 同步</span><b>{dateTimeLabel(timeline?.lastSuccessfulSyncAt ?? null)}</b><small>游戏资料只作辅助，不用于推断首次游玩日</small></div>
       <div className="first-play-rule"><span>FIRST PLAY / PERSONAL ARCHIVE</span><span>BAKA AWARD · {timeline?.entryCount ?? 0} RECORDS</span></div>
@@ -174,7 +174,7 @@ export function SteamFilmArchive({ onHome, onNavigate }: { onHome: () => void; o
 
     {loadState === 'loading' ? <div className="first-play-empty" role="status"><RotateCw size={22} className="is-spinning"/><p>正在展开个人时间轴…</p></div>
       : loadState === 'error' ? <div className="first-play-error" role="alert"><Film size={24}/><p>时间轴暂时无法读取</p><small>{error}</small><button onClick={() => void loadTimeline()}><RotateCw size={13}/>重新读取</button></div>
-        : !filteredEntries.length ? <div className="first-play-empty"><Gamepad2 size={26}/><p>{timeline?.entryCount ? '没有匹配的记录。' : '这段时间轴还没有记录。'}</p><small>{timeline?.entryCount ? '调整搜索文字或年份筛选。' : '在本地运行 npm run timeline:manage，手动添加游戏或导入已经整理好的历史记录。未知日期可以留空，之后再补充。'}</small></div>
+        : !filteredEntries.length ? <div className="first-play-empty"><Gamepad2 size={26}/><p>{timeline?.entryCount ? '没有匹配的记录' : '这段时间轴还没有记录'}</p><small>{timeline?.entryCount ? '调整搜索文字或年份筛选' : '在本地运行 npm run timeline:manage，手动添加游戏或导入已经整理好的历史记录。未知日期可以留空，之后再补充'}</small></div>
           : <>
             {!unknownOnly && groupedYears.map(group => <section className="timeline-section" key={group.year}>
               <div className="timeline-section__heading"><div><span>YEAR / {group.year}</span><h2>{group.year}</h2></div><small>{group.months.reduce((count, month) => count + month.entries.length, 0)} 款游戏</small></div>
@@ -189,7 +189,7 @@ export function SteamFilmArchive({ onHome, onNavigate }: { onHome: () => void; o
             </section>}
           </>}
 
-    <section className="first-play-date-note"><span>DATE / SOURCE NOTES</span><p>首次游玩日期来自个人确认或导入的个人记录，不从累计时长、最后游玩、成就或网站首次发现日期推断。时间轴只包含手动加入或确认导入的游戏；未进入时间轴的 Steam 游戏不会出现在此页面。</p></section>
+    <section className="first-play-date-note"><span>DATE / SOURCE NOTES</span><p>首次游玩日期来自个人确认或导入的个人记录，不从累计时长、最后游玩、成就或网站首次发现日期推断。时间轴只包含手动加入或确认导入的游戏；未进入时间轴的 Steam 游戏不会出现在此页面</p></section>
     <footer className="first-play-footer"><a href="/" onClick={event => { event.preventDefault(); onHome() }}><ArrowLeft size={13}/>回到 BAKA AWARD 年度档案</a><span>ONE JOURNEY AT A TIME</span></footer>
   </main>
 }

@@ -29,7 +29,7 @@ export function CeremonyLineup({ data, onHome, onNavigate }: {
     <section className="lineup-intro">
       <div className="lineup-kicker"><span/>THE PROGRAMME · {data.year}</div>
       <h1>{data.year} <em>获奖名单</em></h1>
-      <p>一份节目单，也是一份结果。点击任意一行，直接跳进那一幕颁奖。</p>
+      <p>一份节目单，也是一份结果。点击任意一行，直接跳进那一幕颁奖</p>
     </section>
 
     <section className="lineup-table" role="table" aria-label={`${data.year} 年获奖名单`}>
