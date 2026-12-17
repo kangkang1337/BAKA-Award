@@ -1,7 +1,7 @@
-/* 两个入口并排：时间轴 + 全成就长廊 */
+/* 入口链接：桌面 3 列、两行；不挤到右边的人物图上 */
 .home-entry-links {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
   align-items: center;
   gap: 8px 24px;
   margin-top: 22px;
@@ -29,7 +29,7 @@
 .steam-film-home-link:hover>svg:last-child { transform: translateX(4px); }
 
 @media (max-width: 640px) {
-  .home-entry-links { margin-top: 18px; gap: 4px 16px; flex-direction: column; align-items: flex-start; }
+  .home-entry-links { display: flex; flex-direction: column; margin-top: 18px; gap: 4px 16px; align-items: flex-start; }
   .steam-film-home-link { gap: 9px; margin-top: 18px; padding: 7px 10px 7px 0; }
   .steam-film-home-link__icon { width: 27px; height: 24px; }
   .steam-film-home-link b { font-size: 6px; }
