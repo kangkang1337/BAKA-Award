@@ -748,3 +748,18 @@
   overflow-y: visible;
   scrollbar-width: auto;
 }
+
+/* layout-image / layout-reveal: drop the old 3-class caps */
+/* 这两套布局早期给短评写死了限高（image 194px / 手机 24svh，p 里也有 16svh）。
+   它们是 3 个类的选择器，压过了后面 2 类的 max-height:none，于是短评被截在
+   194px，溢出后盖住页脚（PERSONAL PICKS）。这里用同优先级在后面拆掉上限。 */
+.ceremony-page--2025 .layout-image .judge-note,
+.ceremony-page--2025 .layout-reveal .judge-note {
+  max-height: none;
+  overflow-y: visible;
+}
+.ceremony-page--2025 .layout-image .judge-note p,
+.ceremony-page--2025 .layout-reveal .judge-note p {
+  max-height: none;
+  overflow-y: visible;
+}
