@@ -12,6 +12,7 @@
     "build": "tsc -b && tsc -p worker/steam-library/tsconfig.json && vite build",
     "typecheck": "tsc -b && tsc -p worker/steam-library/tsconfig.json",
     "preview": "vite preview",
+    "images:optimize": "node scripts/optimize-images.mjs",
     "ship": "node scripts/publish.mjs",
     "ship:sync": "node scripts/publish.mjs --sync",
     "ship:worker": "node scripts/publish.mjs --worker",

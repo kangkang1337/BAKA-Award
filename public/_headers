@@ -8,3 +8,12 @@
 # 带 hash 的资源内容不变，可以长期缓存。
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# 图片：内容很少更换，给 30 天缓存；过期后先用旧图并在后台验证。
+/images/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+# 静态 JSON（Steam 档案、时间轴）：更新频率低，5 分钟缓存。
+/data/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+

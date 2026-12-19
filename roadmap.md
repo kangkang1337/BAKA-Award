@@ -20,7 +20,7 @@ BAKA AWARD 的功能已经到齐（见 [README](README.md)）。这份文档记�
 ### 2027 待写内容
 
 - 奖项内容（获奖作品、描述、理由、短评）——现在只有 10 个常驻奖项占位（`winner: null`）。
-- 每个奖的嘉宾立绘（`guestImage`）——素材找好后填；不填时典礼统一用嘉宾主立绘 `/images/2027/guest/00.png`。
+- 每个奖的嘉宾立绘（`guestImage`）——素材找好后填；不填时典礼统一用嘉宾主立绘 `/images/2027/guest/00.webp`。
 - `closingSummary` / `guest.quote`（届时再写），以及特别奖、年度游戏。
 - 年度印记加 2027（`App.tsx` 里 Yearbook 的数组目前是 `[year2025, year2026]`）。
 - 2027 的海报：`/2027/poster` 路由已经在了，数据齐全后 `isPosterReady` 自动放行。
@@ -115,4 +115,5 @@ BAKA AWARD 的功能已经到齐（见 [README](README.md)）。这份文档记�
 - cron 从 10 分钟降到 1 小时，避开 D1 每日写入配额
 - 管理登录与安全：`ADMIN_PASSWORD_HASH` / `SESSION_SECRET`、HttpOnly 会话 Cookie（1 小时）、`X-CSRF-Token`、来源校验、登录限流
 - 发布脚本 `scripts/publish.mjs`（`ship` / `ship:sync` / `ship:worker` / `--dry`）
+- 图片体积优化：84 MB → 18.5 MB（`2026/games` 64 MB → 8 MB；伪 WebP 转真 WebP、按展示尺寸限宽；`scripts/optimize-images.mjs` + `npm run images:optimize`；`/images/*` 30 天缓存、`/data/*` 5 分钟）
 - 文档：README、部署指南、Steam 收藏页说明、Steam Film Archive 指南、时间轴指南、典礼排版踩坑记录

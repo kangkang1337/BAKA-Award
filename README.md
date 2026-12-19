@@ -204,6 +204,18 @@ npm run dev:steam-film    # 本地 Steam 同步/登录工具（127.0.0.1）
 
 Steam 同步工具读取 `.env.steam-film.local`（`--env-file-if-exists`），本地界面读取 `.env`；这两个文件不进仓库。Worker 的本地调试命令见 [Steam 收藏页说明](docs/steam-library.md)。
 
+### 图片资源
+
+`public/images/**` 不进 Git，只留本地，`npm run ship` 时随 `dist` 发布。大图放进对应目录后运行：
+
+```bash
+npm run images:optimize
+```
+
+`scripts/optimize-images.mjs`（依赖 sharp，环境里由 wrangler 的开发依赖提供）会把 `2026/games`、`2026/guest` 重新编码成真正的 WebP（截图限最长边 2560、立绘 1000），把 `2026/ex-mobile`、`likes` 按原格式压到最长边 1600 以内；改名转换（`2027/guest/00.webp`、`branding/home-character.webp`）的引用已经同步好。原图备份在 `var/images-originals/`（不进 Git），已备份过的文件会跳过，可重复运行。`2025/games` 本来就是压缩过的 WebP，脚本不动它。
+
+`public/_headers` 另外给 `/images/*` 30 天缓存、`/data/*` 5 分钟缓存。
+
 ### 常用脚本
 
 | 脚本 | 作用 |
@@ -212,6 +224,7 @@ Steam 同步工具读取 `.env.steam-film.local`（`--env-file-if-exists`），�
 | `npm run ship:sync` | 先跑本地 Steam 同步导出，再发布 |
 | `npm run ship:worker` | 先部署 Worker（改了 Worker 代码时） |
 | `npm run ship -- --dry` | 只打印将要执行的命令 |
+| `npm run images:optimize` | 压缩 `public/images` 里的大图（原图备份到 `var/images-originals/`） |
 | `npm run steam:sync / export / update / manifest / network-check` | 本地 Steam Film 工具链（读取 `.env.steam-film.local`） |
 
 ## 项目结构
@@ -241,7 +254,7 @@ docs/                 开发、Steam Film 与部署说明
 
 ## 部署
 
-构建 `dist/` 并发布到 Cloudflare Pages。前端是手写路由的单页应用，`public/_redirects` 已写入 `/* /index.html 200`，直接打开 `/2025`、`/steam-film` 等路径不会 404；`public/_headers` 让 `index.html` 不缓存、`/assets/*` 长期缓存，避免发版后浏览器拿着旧 HTML 去请求已经换名的 chunk。换成 Nginx 等其他静态托管时需要配上同样的回退与缓存规则，见[部署指南](docs/deployment.md)。
+构建 `dist/` 并发布到 Cloudflare Pages。前端是手写路由的单页应用，`public/_redirects` 已写入 `/* /index.html 200`，直接打开 `/2025`、`/steam-film` 等路径不会 404；`public/_headers` 让 `index.html` 不缓存、`/assets/*` 长期缓存、`/images/*` 30 天、`/data/*` 5 分钟，避免发版后浏览器拿着旧 HTML 去请求已经换名的 chunk。换成 Nginx 等其他静态托管时需要配上同样的回退与缓存规则，见[部署指南](docs/deployment.md)。
 
 Steam 档案 API 需单独部署 Worker 并绑定 D1 与 Workflow（`worker/steam-library/wrangler.jsonc`：路由 `bakaaward.com/v1/*`、D1 `baka-award-steam-library`、Workflow `SteamLibrarySyncWorkflow`、cron `0 * * * *`）；配置说明见[Steam 收藏页说明](docs/steam-library.md)。
 

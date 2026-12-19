@@ -359,7 +359,7 @@ export const year2026: YearData = {
   nextGuest: {
     year: 2027,
     displayName: '山田凉 / Ryo Yamada',
-    image: '/images/2027/guest/00.png',
+    image: '/images/2027/guest/00.webp',
   },
   theme: theme2026,
   guest: {

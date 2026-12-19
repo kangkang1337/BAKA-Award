@@ -28,7 +28,7 @@ export const year2027: YearData = {
   guest: {
     name: '山田凉',
     displayName: '山田凉 / Ryo Yamada',
-    image: '/images/2027/guest/00.png',
+    image: '/images/2027/guest/00.webp',
     theme: '低频共振 · 独行节拍 · 意外的共鸣',
     introduction: '深夜、蓝色灯光、低音，还有一个人的节奏。这一夜，先把音量调低一点',
   },

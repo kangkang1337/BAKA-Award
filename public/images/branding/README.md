@@ -7,7 +7,7 @@
 ```text
 public/images/branding/
 ├─ favicon-plush.png       # 整只娃娃的图标版，用作浏览器网站图标
-└─ home-character.png      # 首页主视觉人物插画
+└─ home-character.webp     # 首页主视觉人物插画
 ```
 
 若从 GitHub 克隆项目，请把自己的授权图片放进这个目录，并使用上面两个文件名；若换了文件名，也要同步修改 `index.html` 的 favicon 路径和 `src/pages/Home.tsx` 的插画路径。

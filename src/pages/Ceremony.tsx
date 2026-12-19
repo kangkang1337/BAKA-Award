@@ -106,7 +106,9 @@ export function Ceremony({ data, onHome, openLineup, openYearbook, openPoster }:
     const imageSources = new Set([
       winner?.cover,
       ...(winner?.screenshots ?? []),
-      nextAwardToPreload.guestImage ?? data.guest.image,
+      nextAwardToPreload.guestImage,
+      data.guest.image,
+      data.nextGuest?.image,
     ].filter((src): src is string => Boolean(src)))
     for (const src of imageSources) {
       const image = new Image()
