@@ -76,3 +76,9 @@ export function anticipatedErrorMessage(error: unknown) {
   if (message.includes('invalid_anticipated_response')) return '返回的数据不符合预期'
   return '暂时无法完成请求，请稍后重试'
 }
+
+/** 管理会话过期 / CSRF 失效：需要清掉 token 重新登录（而不是当成普通报错） */
+export function isAdminSessionError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : ''
+  return message.includes('admin_session') || message.includes('csrf_rejected')
+}

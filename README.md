@@ -97,9 +97,9 @@ Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时�
 
 ## MOST ANTICIPATED
 
-`/anticipated` 是「明年期待」：每年年末列出的下一年想玩的游戏清单（不是预测，也不是待办，不排名）。按年份倒序永久保存。数据在 D1 的 `anticipated_games` 表：`GET /v1/anticipated` 公开读，`PUT /v1/anticipated` 整份保存（需要管理密码登录 + CSRF，复用 Worker 的 `/v1/auth/login`）。
+`/anticipated` 是「明年期待」：每年年末列出的下一年想玩的游戏清单（不是预测，也不是待办，不排名）。按年份倒序永久保存。数据在 D1：`anticipated_years`（年份，空年份也能留）和 `anticipated_games`（游戏）。`GET /v1/anticipated` 公开读，`PUT /v1/anticipated` 整份保存（需要管理密码登录 + CSRF，复用 Worker 的 `/v1/auth/login`）。
 
-页面上登录后可以直接改：名字、分类、一句理由、状态（计划游玩 / 游玩中 / 观察中 / 已完成 / 暂未实现——「暂未实现」指这一年还没买下来），并可增删条目、加年份。没有封面图时用编号占位。`src/data/anticipated.ts` 里有一份内置备用数据（API 不通时显示）。
+页面上登录后可以直接改：名字、分类、一句理由、状态（计划游玩 / 游玩中 / 观察中 / 已完成 / 暂未实现——「暂未实现」指这一年原本期待游玩、最终却没能玩到），并可增删条目、加年份。没有封面图时用编号占位。`src/data/anticipated.ts` 里有一份内置备用数据（API 不通时显示，此时禁用编辑并提供「重新读取」——备用数据不会被当作服务器数据提交）。
 
 首页 `#anticipated` 是 03 号档案（在 `#charter` 之后）：年份、前四款名字、`VIEW EXPECTATIONS` 入口。
 

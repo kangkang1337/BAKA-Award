@@ -87,11 +87,15 @@ export function normalizeAnticipated(input: unknown): AnticipatedYearView[] {
 }
 
 export async function anticipatedResponse(db: D1Database): Promise<{ years: AnticipatedYearView[] }> {
-  const result = await db.prepare(
-    'SELECT id, year, position, name, image, note, category, status FROM anticipated_games ORDER BY year DESC, position ASC',
-  ).all<GameRow>()
+  const [yearResult, gameResult] = await Promise.all([
+    db.prepare('SELECT year FROM anticipated_years ORDER BY year DESC').all<{ year: number }>(),
+    db.prepare(
+      'SELECT id, year, position, name, image, note, category, status FROM anticipated_games ORDER BY year DESC, position ASC',
+    ).all<GameRow>(),
+  ])
   const byYear = new Map<number, AnticipatedGameView[]>()
-  for (const row of result.results ?? []) {
+  for (const row of yearResult.results ?? []) byYear.set(row.year, [])
+  for (const row of gameResult.results ?? []) {
     const list = byYear.get(row.year) ?? []
     list.push({
       id: row.id,
@@ -119,8 +123,13 @@ export async function saveAnticipated(request: Request, env: Env): Promise<{ yea
   const years = normalizeAnticipated(body?.years)
   const updatedAt = new Date().toISOString()
 
-  const statements = [env.DB.prepare('DELETE FROM anticipated_games')]
+  const statements = [
+    env.DB.prepare('DELETE FROM anticipated_games'),
+    env.DB.prepare('DELETE FROM anticipated_years'),
+  ]
   for (const year of years) {
+    // 年份单独写一行，空年份（还没填游戏）也能保存下来
+    statements.push(env.DB.prepare('INSERT INTO anticipated_years (year, updated_at) VALUES (?, ?)').bind(year.year, updatedAt))
     year.games.forEach((game, position) => {
       statements.push(env.DB.prepare(
         'INSERT INTO anticipated_games (id, year, position, name, image, note, category, status, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',

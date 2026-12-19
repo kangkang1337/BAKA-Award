@@ -9,7 +9,7 @@ import {
   type AnticipatedStatus,
   type AnticipatedYear,
 } from '../data/anticipated'
-import { anticipatedErrorMessage, loadAnticipated, loginAdmin, saveAnticipated } from '../lib/anticipated-api'
+import { anticipatedErrorMessage, isAdminSessionError, loadAnticipated, loginAdmin, saveAnticipated } from '../lib/anticipated-api'
 import '../styles/anticipated.css'
 
 function cloneYears(years: AnticipatedYear[]): AnticipatedYear[] {
@@ -24,6 +24,7 @@ function newGameId() {
 export function Anticipated({ onHome }: { onHome: () => void }) {
   const [years, setYears] = useState<AnticipatedYear[]>(ANTICIPATED_FALLBACK)
   const [loaded, setLoaded] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState<AnticipatedYear[] | null>(null)
@@ -33,19 +34,29 @@ export function Anticipated({ onHome }: { onHome: () => void }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
-  useEffect(() => {
-    let alive = true
-    loadAnticipated()
-      .then(list => { if (alive) setYears(list) })
-      .catch(() => { if (alive) setLoadFailed(true) })
-      .finally(() => { if (alive) setLoaded(true) })
-    return () => { alive = false }
-  }, [])
+  const reload = async () => {
+    setLoading(true)
+    try {
+      const list = await loadAnticipated()
+      setYears(list)
+      setLoadFailed(false)
+    } catch {
+      setLoadFailed(true)
+    } finally {
+      setLoaded(true)
+      setLoading(false)
+    }
+  }
 
+  useEffect(() => { void reload() }, [])
+
+  // 首次读取成功之前不进入编辑：内置备用数据不是服务器的完整数据，不能整份覆盖
+  const canEdit = loaded && !loadFailed && !loading
   const data = editing && draft ? draft : years
   const sortedYears = [...data].sort((left, right) => right.year - left.year)
 
   const beginEdit = () => {
+    if (!canEdit) return
     setMessage('')
     if (csrfToken) {
       setDraft(cloneYears(years))
@@ -59,6 +70,7 @@ export function Anticipated({ onHome }: { onHome: () => void }) {
     setDraft(null)
     setEditing(false)
     setLoginOpen(false)
+    setCsrfToken('')
     setMessage('')
   }
 
@@ -72,7 +84,8 @@ export function Anticipated({ onHome }: { onHome: () => void }) {
       setCsrfToken(token)
       setPassword('')
       setLoginOpen(false)
-      setDraft(cloneYears(years))
+      // 会话过期时保留的草稿优先；没有草稿才从服务器数据复制一份
+      setDraft(previous => previous ?? cloneYears(years))
       setEditing(true)
     } catch (error) {
       setMessage(anticipatedErrorMessage(error))
@@ -110,7 +123,7 @@ export function Anticipated({ onHome }: { onHome: () => void }) {
   }
 
   const handleSave = async () => {
-    if (!draft) return
+    if (!draft || !csrfToken || !canEdit) return
     const cleaned = draft.map(year => ({
       year: year.year,
       games: year.games
@@ -126,7 +139,15 @@ export function Anticipated({ onHome }: { onHome: () => void }) {
       setEditing(false)
       setMessage('已保存')
     } catch (error) {
-      setMessage(anticipatedErrorMessage(error))
+      if (isAdminSessionError(error)) {
+        // 会话过期 / CSRF 失效：清掉 token，退出编辑但保留草稿，让用户重新登录
+        setCsrfToken('')
+        setEditing(false)
+        setLoginOpen(true)
+        setMessage('会话已过期，请重新登录（草稿已保留）')
+      } else {
+        setMessage(anticipatedErrorMessage(error))
+      }
     } finally {
       setBusy(false)
     }
@@ -147,13 +168,14 @@ export function Anticipated({ onHome }: { onHome: () => void }) {
       <div className="anticipated-tools">
         {editing
           ? <>
-              <button className="anticipated-btn anticipated-btn--primary" onClick={handleSave} disabled={busy}>{busy ? '保存中…' : '保存'}</button>
+              <button className="anticipated-btn anticipated-btn--primary" onClick={handleSave} disabled={busy || !canEdit}>{busy ? '保存中…' : '保存'}</button>
               <button className="anticipated-btn" onClick={cancelEdit} disabled={busy}>取消</button>
             </>
-          : <button className="anticipated-btn" onClick={beginEdit}>编辑名单</button>}
+          : <button className="anticipated-btn" onClick={beginEdit} disabled={!canEdit}>编辑名单</button>}
+        <button className="anticipated-btn" onClick={reload} disabled={loading || busy || editing}>{loading ? '读取中…' : '重新读取'}</button>
         {message && <span className="anticipated-message">{message}</span>}
       </div>
-      {loadFailed && <p className="anticipated-loadnote">暂时连不上清单服务，显示的是内置数据</p>}
+      {loadFailed && <p className="anticipated-loadnote">暂时连不上清单服务，显示的是内置数据。读取成功之前不能编辑。</p>}
     </section>
 
     {loginOpen && <form className="anticipated-login" onSubmit={handleLogin}>
@@ -208,7 +230,7 @@ export function Anticipated({ onHome }: { onHome: () => void }) {
     </div>}
 
     <footer className="anticipated-footer">
-      <p>暂未实现 = 这一年还没买下来。不排名，也不是必须完成的清单。</p>
+      <p>暂未实现 = 这一年原本期待游玩，最终却没能玩到。不排名，也不是必须完成的清单。</p>
       <button onClick={onHome}><ArrowLeft size={13}/> 回到 BAKA AWARD</button>
     </footer>
   </main>
