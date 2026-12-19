@@ -64,6 +64,7 @@
 - `NO MATTER WHAT, I LIKE IT` 个人收藏页 `/likes`（独立于奖项与 Yearbook，2026 七条）
 - 评选章程：完整版独立成 `/charter` 子页面（`src/data/charter.ts`），首页 `#charter` 换成摘要 + 入口
 - MOST ANTICIPATED `/anticipated`：D1 存储（migration 0010）+ 首页 03 区块；登录后可在网页里改状态 / 名称 / 理由、增删条目、加年份（状态含 watching 观察中）
+- POSTER GENERATOR：典礼结束页入口 + `/2025/poster` `/2026/poster` 分段 JPG（canvas，2400 宽，封面/奖项/年度游戏）
 
 ## 待写内容
 

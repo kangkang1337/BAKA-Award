@@ -7,10 +7,11 @@ import { RibbonBurst } from '../components/RibbonBurst'
 import { AwardStage } from '../layouts/AwardStage'
 import { Starfall } from '../components/Starfall'
 import { CeremonyCurtain } from '../components/CeremonyCurtain'
+import { isPosterReady } from '../poster/ready'
 
 type Scene = 'opening' | 'guest' | 'award' | 'summary' | 'nextGuest' | 'finale'
 
-export function Ceremony({ data, onHome, openLineup, openYearbook }: { data: YearData; onHome: () => void; openLineup?: () => void; openYearbook?: () => void }) {
+export function Ceremony({ data, onHome, openLineup, openYearbook, openPoster }: { data: YearData; onHome: () => void; openLineup?: () => void; openYearbook?: () => void; openPoster?: () => void }) {
   const [scene, setScene] = useState<Scene>('opening')
   const [curtainClosed, setCurtainClosed] = useState(false)
   const [awardIndex, setAwardIndex] = useState(0)
@@ -191,6 +192,9 @@ export function Ceremony({ data, onHome, openLineup, openYearbook }: { data: Yea
       <CeremonyCurtain mode="closing" onComplete={() => setCurtainClosed(true)}/>
       {curtainClosed && <button className="finale-return-hitarea" onClick={onHome} aria-label="返回年度档案馆">
         <span>点击任意位置返回年度档案馆</span>
+      </button>}
+      {curtainClosed && isPosterReady(data) && <button className="finale-poster" onClick={() => openPoster?.()}>
+        <span>GENERATE YEAR POSTER</span> <ArrowUpRight size={13}/>
       </button>}
     </>}
   </main>

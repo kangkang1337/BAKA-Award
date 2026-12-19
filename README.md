@@ -103,6 +103,15 @@ Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时�
 
 首页 `#anticipated` 是 03 号档案（在 `#charter` 之后）：年份、前四款名字、`VIEW EXPECTATIONS` 入口。
 
+## POSTER GENERATOR
+
+典礼结束页（幕布落下后）出现 `GENERATE YEAR POSTER`，进入 `/2025/poster` 或 `/2026/poster` 自动生成该届的年度海报（2027 等奖项和理由补齐后才有按钮）。
+
+- 渲染器 `src/poster/render.ts`（纯前端 canvas，2400 px 宽）：封面（年度主题、嘉宾立绘、嘉宾短评）→ 奖项（常设 + 特别奖，主图、完整获奖理由、完整嘉宾短评）→ 年度游戏单独收尾。只取 `winner.screenshots[0]`（没有就用 `cover`），按原比例绘制不裁切。
+- 段落按奖项之间自然切开（每段 ≤ 6800 px），文件名 `BAKA-AWARD-2026-01-cover.jpg`、`02-awards-1.jpg`…；页面上每段单独预览和下载，用 Photoshop 按序号拼接。
+- `src/poster/ready.ts` 的 `isPosterReady` 判断能否生成（GOTY 存在、所有奖项都有 winner + reason）。
+- 不依赖 Ceremony 的 DOM，改典礼页面不影响海报。
+
 ## 时长全景
 
 `/panorama` 把每款玩过的游戏铺成一整面镶嵌墙。每个网格单元本身就是一张头图的比例（460:215），卡片占 `n×n` 格时比例仍然精确，所以大小差异和不变形可以同时成立。

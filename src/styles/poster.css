@@ -1,0 +1,147 @@
+/* 年度海报页：用那一届自己的年度主题色（--bg/--fg/--accent 由页面注入）。 */
+
+.poster-page {
+  min-height: 100svh;
+  padding-bottom: 60px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--type);
+}
+
+.poster-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+
+.poster-page > header,
+.poster-page > section,
+.poster-page > footer {
+  position: relative;
+  z-index: 1;
+  max-width: min(1180px, 94vw);
+  margin: 0 auto;
+  padding-inline: 40px;
+}
+
+.poster-topbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 76px;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+}
+.poster-topbar__note { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; color: var(--muted); }
+.poster-back {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 7px;
+  padding: 0; border: 0; background: none; color: var(--muted);
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; cursor: pointer; transition: color .2s;
+}
+.poster-back:hover { color: var(--accent); }
+
+.poster-hero { padding-top: 56px; padding-bottom: 28px; }
+.poster-kicker {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--accent);
+}
+.poster-kicker span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.poster-hero h1 {
+  margin: 18px 0 0;
+  font-size: clamp(40px, 6vw, 88px);
+  line-height: 1.02;
+  letter-spacing: -.03em;
+  font-weight: 800;
+}
+.poster-hero h1 em { font-style: normal; color: var(--accent); }
+.poster-hero__sub { margin: 16px 0 0; font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--muted); }
+
+.poster-status {
+  margin: 22px 0 0;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.poster-status--error { color: #d76b6b; }
+
+.poster-hint { margin: 0 0 18px; font-size: 12px; line-height: 1.8; color: var(--muted); }
+
+.poster-segments { display: grid; gap: 26px; }
+.poster-segment {
+  border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+}
+.poster-segment__head {
+  display: flex; justify-content: space-between; gap: 14px;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--muted);
+}
+.poster-segment__thumb { display: block; max-width: 720px; margin: 0 auto; padding: 14px; }
+.poster-segment__thumb img { display: block; width: 100%; height: auto; }
+.poster-segment__download {
+  display: block;
+  margin: 0 14px 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+  font-family: var(--mono); font-size: 10px; letter-spacing: .06em;
+  text-align: center;
+  transition: background .2s, color .2s;
+}
+.poster-segment__download:hover { background: var(--accent); color: var(--bg); }
+
+.poster-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  margin-top: 40px; padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+  font-family: var(--mono); font-size: 9px; letter-spacing: .08em; color: var(--muted);
+}
+.poster-footer p { margin: 0; }
+.poster-footer button {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 0; border: 0; background: none; color: color-mix(in srgb, var(--fg) 70%, var(--bg));
+  font-family: var(--mono); font-size: 9px; letter-spacing: .08em; cursor: pointer;
+}
+.poster-footer button:hover { color: var(--accent); }
+
+@media (max-width: 700px) {
+  .poster-page > header,
+  .poster-page > section,
+  .poster-page > footer { padding-inline: 22px; }
+  .poster-topbar__note { display: none; }
+  .poster-hero { padding-top: 38px; padding-bottom: 20px; }
+  .poster-footer { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+
+/* 典礼结束页（幕布落下后）的海报入口：固定定位，压在 finale-return-hitarea 上面（z-index 10） */
+.finale-poster {
+  position: fixed;
+  z-index: 11;
+  left: 50%;
+  bottom: clamp(28px, 10vh, 96px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 20px;
+  border: 1px solid #e5c58c66;
+  background: #100e0ae6;
+  color: #f0d296;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.finale-poster:hover { background: #e5c58c; color: #16120c; border-color: #e5c58c; }
+.finale-poster:focus-visible { outline: 1px solid #f0d296; outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .finale-poster { bottom: 15vh; padding: 11px 16px; font-size: 9px; }
+}
