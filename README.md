@@ -97,9 +97,10 @@ BAKA AWARD 是一个人给自己办的游戏年度颁奖与回顾网站：每届
 每届典礼结束（幕布落下）后出现 `GENERATE YEAR POSTER`，进入 `/2025/poster` 或 `/2026/poster` 自动生成该届的完整年度海报。2027 等奖项与理由补齐后才有按钮（`isPosterReady` 判定：GOTY 存在，且所有奖项含特别奖都有 `winner` + `reason`）。
 
 - **渲染器**：`src/poster/render.ts`，独立的纯前端 canvas 排版（**不截取典礼页面**，不依赖 `Ceremony.tsx` 的 DOM）。固定 2400 px 宽、左右 140 px 边距；配色、字体全部取自该届的 `YearTheme`，因此 2025 浅色与 2026 深色共用同一套模板。
-- **结构**：封面（年度主题句、嘉宾立绘、名字、`GUEST OF THE YEAR`、「嘉宾短评」）→ 奖项（常设奖 + 特别奖：英文名、中文名、游戏名、**主图**、完整获奖理由 `WHY IT WON`、完整嘉宾短评 `GUEST NOTE`）→ 年度游戏（`GAME OF THE YEAR` + 独立终章，字号更大）。主图取 `winner.screenshots[0]`，没有则用 `winner.cover`；按原比例绘制、不裁切。特别奖排在奖项章节最后、GOTY 之前。
+- **结构**：封面（年度主题句、嘉宾立绘、名字、`GUEST OF THE YEAR`、「嘉宾短评」）→ 奖项（常设奖 + 特别奖：英文名、中文名、游戏名、**主图**、完整获奖理由 `WHY IT WON`、完整嘉宾短评 `GUEST NOTE`）→ 年度游戏（`GAME OF THE YEAR` + 独立终章，字号更大）。主图取 `winner.screenshots[0]`，没有则用 `winner.cover`；按原比例绘制、不裁切。特别奖排在奖项章节最后、GOTY 之前。每个奖项块的右上方放该奖的 `guestImage`（略微倾斜），文字列自动让出宽度；封面用 `guest.image`。
+- **装饰**：每段从 16 种矢量小装饰（菱形、圆环、波浪、四角星、引号、点阵、轨道等）里取 2–3 个，放在左右边距和上下留白里，颜色取自该届主题的 accent / accentSecondary / secondary；固定种子随机，每一轮里形状不重复。
 - **分段**：按奖项边界自动分页（每段 ≤ 6800 px），不会从文字或截图中间切开；每段页脚有 `BAKA AWARD <year> · YEAR POSTER` 与 `01 / 11` 这样的页码。封面、各奖项页、年度游戏各成一段。
-- **导出**：`toBlob('image/jpeg', 0.93)`；文件名 `BAKA-AWARD-2026-01-cover.jpg`、`02-awards-1.jpg` … `11-goty.jpg`。`src/pages/PosterPage.tsx` 显示生成进度，每段一张缩略预览和**单独的下载按钮**，用 Photoshop 按序号拼成一张长图。（2026 生成 11 段：1 封面 + 9 奖项页 + 1 GOTY；2025 生成 10 段。）
+- **导出**：`toBlob('image/jpeg', 0.93)`；文件名 `BAKA-AWARD-2026-01-cover.jpg`、`02-awards-1.jpg` … `13-goty.jpg`。`src/pages/PosterPage.tsx` 显示生成进度，每段一张缩略预览和**单独的下载按钮**，用 Photoshop 按序号拼成一张长图。（2026 生成 13 段：1 封面 + 11 奖项页 + 1 GOTY；2025 生成 10 段：1 封面 + 8 奖项页 + 1 GOTY。）
 - **说明**：只出 JPG 分段，不生成 TGA；手机也能触发生成，但 2400 宽的画布在移动端更吃内存。
 
 ## Steam 档案

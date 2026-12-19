@@ -93,7 +93,7 @@ BAKA AWARD 的功能已经到齐（见 [README](README.md)）。这份文档记�
 - 评选章程：完整版独立成 `/charter`（`src/data/charter.ts`），首页 `#charter` 换成摘要 + 入口
 - `NO MATTER WHAT, I LIKE IT` `/likes`（独立于奖项与 Yearbook，2026 七条）
 - MOST ANTICIPATED `/anticipated`：D1 存储（`anticipated_games` + `anticipated_years`，migration 0010 / 0011）+ 首页 03 区块；网页内可改状态 / 名称 / 理由、增删条目、加年份（状态含 `watching` 观察中）；读取失败禁用编辑，会话过期可重新登录且保留草稿
-- POSTER GENERATOR：典礼结束页入口 + `/2025/poster` `/2026/poster` 分段 JPG（canvas，2400 宽，封面 / 奖项 / 年度游戏，主图 + 完整理由与短评，5 个奖项之间自动分页）
+- POSTER GENERATOR：典礼结束页入口 + `/2025/poster` `/2026/poster` 分段 JPG（canvas，2400 宽，封面 / 奖项 / 年度游戏，主图 + 完整理由与短评、每奖右侧倾斜嘉宾立绘、每段 2–3 个不重复小装饰、奖项之间自动分页）
 
 ### Steam 档案
 
