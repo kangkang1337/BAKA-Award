@@ -95,6 +95,14 @@ Steam Film Archive 分为三个页面：`/steam-film` 是个人首次游玩时�
 
 数据在 `src/data/charter.ts`，奖项带锚点 id（`/charter#gameplay`、`/charter#goty` 等）。首页 `#charter` 区块只放摘要：标题、短引言、五条原则和一个「阅读完整章程」的链接。
 
+## MOST ANTICIPATED
+
+`/anticipated` 是「明年期待」：每年年末列出的下一年想玩的游戏清单（不是预测，也不是待办，不排名）。按年份倒序永久保存。数据在 D1 的 `anticipated_games` 表：`GET /v1/anticipated` 公开读，`PUT /v1/anticipated` 整份保存（需要管理密码登录 + CSRF，复用 Worker 的 `/v1/auth/login`）。
+
+页面上登录后可以直接改：名字、分类、一句理由、状态（计划游玩 / 游玩中 / 观察中 / 已完成 / 暂未实现——「暂未实现」指这一年还没买下来），并可增删条目、加年份。没有封面图时用编号占位。`src/data/anticipated.ts` 里有一份内置备用数据（API 不通时显示）。
+
+首页 `#anticipated` 是 03 号档案（在 `#charter` 之后）：年份、前四款名字、`VIEW EXPECTATIONS` 入口。
+
 ## 时长全景
 
 `/panorama` 把每款玩过的游戏铺成一整面镶嵌墙。每个网格单元本身就是一张头图的比例（460:215），卡片占 `n×n` 格时比例仍然精确，所以大小差异和不变形可以同时成立。

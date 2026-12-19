@@ -1,8 +1,18 @@
+import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowUpRight, BookOpen, Film, Heart, LayoutGrid, Medal, MoveRight, Trophy } from 'lucide-react'
 import { Brand } from '../components/Brand'
 import { charterPrinciples } from '../data/charter'
+import { ANTICIPATED_FALLBACK, type AnticipatedYear } from '../data/anticipated'
+import { loadAnticipated } from '../lib/anticipated-api'
 
-export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, openPanorama, openBadges, openYearbook, openLikes, openCharter }: { openCeremony: (year: number) => void; openMobileEx: () => void; openSteamFilm: () => void; openHall: () => void; openPanorama: () => void; openBadges: () => void; openYearbook: () => void; openLikes: () => void; openCharter: () => void }) {
+export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, openPanorama, openBadges, openYearbook, openLikes, openCharter, openAnticipated }: { openCeremony: (year: number) => void; openMobileEx: () => void; openSteamFilm: () => void; openHall: () => void; openPanorama: () => void; openBadges: () => void; openYearbook: () => void; openLikes: () => void; openCharter: () => void; openAnticipated: () => void }) {
+  const [anticipatedYears, setAnticipatedYears] = useState<AnticipatedYear[]>(ANTICIPATED_FALLBACK)
+  useEffect(() => {
+    let alive = true
+    loadAnticipated().then(list => { if (alive) setAnticipatedYears(list) }).catch(() => undefined)
+    return () => { alive = false }
+  }, [])
+  const anticipatedYear = [...anticipatedYears].sort((left, right) => right.year - left.year)[0]
   return <main className="home-page">
     <nav className="topbar"><Brand/><span className="topbar-note"><span className="live-dot"/> INDEPENDENT · PERSONAL · ANNUAL</span><a className="topbar-link" href="#archive">ABOUT THE ARCHIVE <ArrowUpRight size={14}/></a></nav>
     <section className="home-hero">
@@ -47,6 +57,23 @@ export function Home({ openCeremony, openMobileEx, openSteamFilm, openHall, open
       <a className="charter-more" href="/charter" onClick={event => { event.preventDefault(); openCharter() }}>
         阅读完整章程 <ArrowUpRight size={15}/>
       </a>
+    </section>
+    <section className="anticipated-section" id="anticipated">
+      <div className="section-kicker"><span>03 / LOOKING AHEAD</span><span>THE NEXT ADVENTURE IS WAITING</span></div>
+      <div className="anticipated-intro">
+        <div className="eyebrow">GAMES I CAN'T WAIT TO PLAY</div>
+        <h2>MOST ANTICIPATED<br/><em>明年期待</em></h2>
+        <p>The next adventure is waiting — 下一年想玩的游戏，不按发售日，也不是必须完成的清单。</p>
+      </div>
+      <div className="anticipated-preview">
+        <span className="anticipated-preview__year">{anticipatedYear?.year ?? 2027}</span>
+        <ul className="anticipated-preview__list">
+          {(anticipatedYear?.games ?? []).slice(0, 4).map(game => <li key={game.id}>{game.name}</li>)}
+        </ul>
+        <a className="anticipated-more" href="/anticipated" onClick={event => { event.preventDefault(); openAnticipated() }}>
+          VIEW EXPECTATIONS <ArrowUpRight size={15}/>
+        </a>
+      </div>
     </section>
     <footer className="site-footer"><Brand/><p>A PERSONAL PROJECT. MADE OF GAMES, TIME & OPINION.</p><span>© BAKA AWARD 2025—2027</span></footer>
   </main>

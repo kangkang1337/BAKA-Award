@@ -3,6 +3,7 @@ import { getAchievementProgress, getExchangeRate, getStoreEstimate, probeAchieve
 import { STEAM_COVER_OVERRIDES } from './steam-cover-overrides'
 import { HttpError, login, logout, requireAdmin, requireAllowedOrigin } from './security'
 import { buildMonthlyReport, type DailyTotal, type GameSample } from './monthly'
+import { anticipatedResponse, saveAnticipated } from './anticipated'
 export { SteamLibrarySyncWorkflow } from './workflow'
 
 interface SyncRunRow {
@@ -578,6 +579,8 @@ async function route(request: Request, env: Env) {
     return json({ ok: true }, 200, { 'Set-Cookie': result.setCookie })
   }
   if (request.method === 'POST' && path === '/v1/sync') return startSync(request, env)
+  if (request.method === 'GET' && path === '/v1/anticipated') return json(await anticipatedResponse(env.DB))
+  if (request.method === 'PUT' && path === '/v1/anticipated') return json(await saveAnticipated(request, env))
   throw new HttpError(404, 'not_found')
 }
 
