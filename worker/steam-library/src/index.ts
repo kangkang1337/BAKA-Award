@@ -324,7 +324,7 @@ function currentMonth() {
 async function loadCalendar(db: D1Database, month: string, firstGameIds: Set<number>, sampleDates: string[]) {
   const [year, monthNumber] = month.split('-').map(Number)
   const previousMonthEnd = new Date(Date.UTC(year!, monthNumber! - 1, 0)).toISOString().slice(0, 10)
-  const [plays, unlocked, firstAppearances] = await Promise.all([
+  const [plays, unlocked, firstAppearances, firstReadyAchievements] = await Promise.all([
     db.prepare(`SELECT prev_date AS snapshot_date, steam_app_id, name, delta FROM (
         SELECT steam_app_id, name,
           playtime_minutes - LAG(playtime_minutes) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS delta,
@@ -344,15 +344,25 @@ async function loadCalendar(db: D1Database, month: string, firstGameIds: Set<num
       .bind(`${month}-%`, previousMonthEnd, `${month}-%`)
       .all<{ snapshot_date: string; total: number }>(),
     // 每款游戏在窗口里第一次出现的那一行：月内新买的游戏没有前一行可做差，
-    // 首次记录的时长 / 成就就是「从 0 到首次记录」的全部变化。
-    db.prepare(`SELECT snapshot_date, steam_app_id, name, playtime_minutes, achievement_unlocked, achievement_status FROM (
-        SELECT steam_app_id, name, snapshot_date, playtime_minutes, achievement_unlocked, achievement_status,
+    // 首次记录的时长就是「从 0 到首次记录」的全部变化。
+    db.prepare(`SELECT snapshot_date, steam_app_id, name, playtime_minutes FROM (
+        SELECT steam_app_id, name, snapshot_date, playtime_minutes,
           ROW_NUMBER() OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS position
         FROM game_daily_snapshots
         WHERE snapshot_date LIKE ? OR snapshot_date = ?
       ) WHERE position = 1 AND snapshot_date LIKE ?`)
       .bind(`${month}-%`, previousMonthEnd, `${month}-%`)
-      .all<{ snapshot_date: string; steam_app_id: number; name: string; playtime_minutes: number; achievement_unlocked: number | null; achievement_status: string }>(),
+      .all<{ snapshot_date: string; steam_app_id: number; name: string; playtime_minutes: number }>(),
+    // 成就的「首次记录」单独取：第一次出现那一行可能还不是 ready（新游戏还在排队抓成就），
+    // 所以取该游戏在窗口里第一条 ready 的记录，避免 0 → 首次值那一段被 LAG 吃掉。
+    db.prepare(`SELECT snapshot_date, steam_app_id, achievement_unlocked FROM (
+        SELECT steam_app_id, snapshot_date, achievement_unlocked,
+          ROW_NUMBER() OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS position
+        FROM game_daily_snapshots
+        WHERE (snapshot_date LIKE ? OR snapshot_date = ?) AND achievement_status='ready' AND achievement_unlocked IS NOT NULL
+      ) WHERE position = 1 AND snapshot_date LIKE ?`)
+      .bind(`${month}-%`, previousMonthEnd, `${month}-%`)
+      .all<{ snapshot_date: string; steam_app_id: number; achievement_unlocked: number }>(),
   ])
 
   const byDate = new Map<string, { appId: number; name: string; minutes: number }[]>()
@@ -364,7 +374,7 @@ async function loadCalendar(db: D1Database, month: string, firstGameIds: Set<num
   const achievements = new Map((unlocked.results ?? []).map(row => [row.snapshot_date, Number(row.total)]))
 
   // 月内新入库的游戏：第一次出现时的时长与成就从 0 起算，归到上一个采样日
-  // （和普通增量同一条归属规则；找不到上一个采样日就归到首次出现的那天）。
+  // （和普通增量同一条归属规则；找不到上一个采样日就归到出现的那天）。
   // 月初第一个采样日里已有的游戏不在此列——它们第一行之前只是没在窗口里，
   // 不能把累计值当成当天增量。
   const previousSample = new Map<string, string | null>()
@@ -372,18 +382,22 @@ async function loadCalendar(db: D1Database, month: string, firstGameIds: Set<num
   for (const row of firstAppearances.results ?? []) {
     const appId = Number(row.steam_app_id)
     if (firstGameIds.has(appId)) continue
+    const minutes = Number(row.playtime_minutes)
+    if (minutes <= 0) continue
     const appearedOn = String(row.snapshot_date)
     const date = previousSample.get(appearedOn) ?? appearedOn
-    const minutes = Number(row.playtime_minutes)
-    if (minutes > 0) {
-      const list = byDate.get(date) ?? []
-      list.push({ appId, name: String(row.name), minutes })
-      byDate.set(date, list)
-    }
-    if (row.achievement_status === 'ready' && row.achievement_unlocked !== null) {
-      const count = Number(row.achievement_unlocked)
-      if (count > 0) achievements.set(date, (achievements.get(date) ?? 0) + count)
-    }
+    const list = byDate.get(date) ?? []
+    list.push({ appId, name: String(row.name), minutes })
+    byDate.set(date, list)
+  }
+  for (const row of firstReadyAchievements.results ?? []) {
+    const appId = Number(row.steam_app_id)
+    if (firstGameIds.has(appId)) continue
+    const count = Number(row.achievement_unlocked)
+    if (count <= 0) continue
+    const firstReadyOn = String(row.snapshot_date)
+    const date = previousSample.get(firstReadyOn) ?? firstReadyOn
+    achievements.set(date, (achievements.get(date) ?? 0) + count)
   }
   for (const list of byDate.values()) list.sort((left, right) => right.minutes - left.minutes)
 

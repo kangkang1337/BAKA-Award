@@ -65,13 +65,21 @@ test('a delta spanning the month boundary stays in the previous month', async ()
 })
 
 /**
- * 与 loadCalendar 的新游戏首行查询保持一致：取窗口内每款游戏第一次出现的行。
+ * 与 loadCalendar 的新游戏首行查询保持一致：
+ * 时长取第一次出现的行；成就取第一条 ready 的记录。
  */
-const FIRST_APPEARANCE_SQL = `SELECT snapshot_date, steam_app_id, name, playtime_minutes, achievement_unlocked, achievement_status FROM (
-    SELECT steam_app_id, name, snapshot_date, playtime_minutes, achievement_unlocked, achievement_status,
+const FIRST_APPEARANCE_SQL = `SELECT snapshot_date, steam_app_id, name, playtime_minutes FROM (
+    SELECT steam_app_id, name, snapshot_date, playtime_minutes,
       ROW_NUMBER() OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS position
     FROM game_daily_snapshots
     WHERE snapshot_date LIKE ? OR snapshot_date = ?
+  ) WHERE position = 1 AND snapshot_date LIKE ?`
+
+const FIRST_READY_ACHIEVEMENT_SQL = `SELECT snapshot_date, steam_app_id, achievement_unlocked FROM (
+    SELECT steam_app_id, snapshot_date, achievement_unlocked,
+      ROW_NUMBER() OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS position
+    FROM game_daily_snapshots
+    WHERE (snapshot_date LIKE ? OR snapshot_date = ?) AND achievement_status='ready' AND achievement_unlocked IS NOT NULL
   ) WHERE position = 1 AND snapshot_date LIKE ?`
 
 test('a game first seen mid-month starts from zero and credits the previous sample day', async () => {
@@ -79,6 +87,10 @@ test('a game first seen mid-month starts from zero and credits the previous samp
   sample(db, '2026-12-18', 1, 'Old', 100)
   sample(db, '2026-12-19', 1, 'Old', 100)
   sample(db, '2026-12-20', 1, 'Old', 100)
+  // 新游戏 12-19 第一次出现：当时成就还没抓到（pending），12-20 才是 ready
+  db.prepare(`INSERT INTO game_daily_snapshots
+    (snapshot_date, steam_app_id, name, playtime_minutes, playtime_recent_minutes, achievement_status)
+    VALUES (?, ?, ?, ?, ?, 'pending')`).run('2026-12-19', 9, '这是谐音梗', 30, 0)
   db.prepare(`INSERT INTO game_daily_snapshots
     (snapshot_date, steam_app_id, name, playtime_minutes, playtime_recent_minutes, achievement_status, achievement_unlocked)
     VALUES (?, ?, ?, ?, ?, 'ready', ?)`).run('2026-12-20', 9, '这是谐音梗', 96, 0, 45)
@@ -86,22 +98,27 @@ test('a game first seen mid-month starts from zero and credits the previous samp
   const firstDate = '2026-12-18'
   const firstGameIds = new Set(db.prepare('SELECT steam_app_id FROM game_daily_snapshots WHERE snapshot_date = ?')
     .all<{ steam_app_id: number }>(firstDate).map(row => Number(row.steam_app_id)))
-  const rows = db.prepare(FIRST_APPEARANCE_SQL).all<{
-    snapshot_date: string
-    steam_app_id: number
-    playtime_minutes: number
-    achievement_unlocked: number | null
-  }>('2026-12-%', '2026-11-30', '2026-12-%')
-  const newcomers = rows.filter(row => !firstGameIds.has(Number(row.steam_app_id)))
-  assert.deepEqual(
-    newcomers.map(row => `${row.steam_app_id}@${row.snapshot_date}:${row.playtime_minutes}:${row.achievement_unlocked}`),
-    ['9@2026-12-20:96:45'],
-    '月初已有的不算新游戏；新游戏首行的时长与成就从 0 起算',
-  )
-
-  // 与 loadCalendar 一致：归到上一个采样日（19 号），而不是首次出现的 20 号
   const sampleDates = ['2026-12-18', '2026-12-19', '2026-12-20']
   const previous = new Map(sampleDates.map((date, index) => [date, index > 0 ? sampleDates[index - 1] : null]))
-  assert.equal(previous.get(String(newcomers[0]!.snapshot_date)), '2026-12-19')
+
+  const playRows = db.prepare(FIRST_APPEARANCE_SQL).all<{ snapshot_date: string; steam_app_id: number; playtime_minutes: number }>(
+    '2026-12-%', '2026-11-30', '2026-12-%',
+  ).filter(row => !firstGameIds.has(Number(row.steam_app_id)))
+  assert.deepEqual(
+    playRows.map(row => `${row.steam_app_id}@${row.snapshot_date}:${row.playtime_minutes}`),
+    ['9@2026-12-19:30'],
+    '月初已有的不算新游戏；首次出现的时长从 0 起算',
+  )
+  assert.equal(previous.get('2026-12-19'), '2026-12-18', '首次出现的时长归到上一个采样日')
+
+  const achRows = db.prepare(FIRST_READY_ACHIEVEMENT_SQL).all<{ snapshot_date: string; steam_app_id: number; achievement_unlocked: number }>(
+    '2026-12-%', '2026-11-30', '2026-12-%',
+  ).filter(row => !firstGameIds.has(Number(row.steam_app_id)))
+  assert.deepEqual(
+    achRows.map(row => `${row.steam_app_id}@${row.snapshot_date}:${row.achievement_unlocked}`),
+    ['9@2026-12-20:45'],
+    '第一次出现那行不是 ready 时，取第一条 ready 的成就记录从 0 起算',
+  )
+  assert.equal(previous.get('2026-12-20'), '2026-12-19')
   db.close()
 })
