@@ -3,9 +3,10 @@
  *
  * 原则：
  * - 时长只认累计时长的差值，不拿 playtime_2weeks 推断月度总时长
- * - 只有月初、月末两端都有采样的游戏才参与排名；中途加入/移出的单独列出
+ * - 月初、月末两端都有采样的游戏照常比较；中途加入的按月内从 0 起算，移出的单独列出
  * - 累计时长倒退（Steam 侧异常）的游戏跳过，不当成 0 或负数
- * - 成就只统计两端都是 ready 的游戏，unavailable / unsupported 不计入分母
+ * - 成就只统计 ready 的游戏，unavailable / unsupported 不计入分母；
+ *   月内新入库的游戏从 0 起算（买来就玩的成就不会被漏掉）
  */
 
 export interface DailyTotal {
@@ -162,11 +163,16 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
     if (delta < 0) { regressions += 1; continue }
     if (start) compared += 1
     if (delta > 0) gaps.push({ appId, name: end.name, minutes: delta })
-    // 成就只在两端都拿到 ready 时才算
-    if (start && start.achievementStatus === 'ready' && end.achievementStatus === 'ready'
-      && start.achievementUnlocked !== null && end.achievementUnlocked !== null) {
+    // 成就只在两端都拿到 ready 时才算；月内新入库的游戏月初视为 0
+    if (start) {
+      if (start.achievementStatus === 'ready' && end.achievementStatus === 'ready'
+        && start.achievementUnlocked !== null && end.achievementUnlocked !== null) {
+        achievementCompared += 1
+        unlockedDelta += Math.max(0, end.achievementUnlocked - start.achievementUnlocked)
+      }
+    } else if (end.achievementStatus === 'ready' && end.achievementUnlocked !== null) {
       achievementCompared += 1
-      unlockedDelta += Math.max(0, end.achievementUnlocked - start.achievementUnlocked)
+      unlockedDelta += Math.max(0, end.achievementUnlocked)
     }
   }
 
@@ -184,6 +190,11 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
     const start = input.first.games.get(appId)
     if (!start) {
       newcomers.push({ appId, name: end.name })
+      // 月内新买且已经玩出成就的，也要能参与「本月新解锁最多」
+      if (end.achievementStatus === 'ready' && end.achievementUnlocked !== null && end.achievementUnlocked > 0
+        && (!hunter || end.achievementUnlocked > hunter.gained)) {
+        hunter = { appId, name: end.name, gained: end.achievementUnlocked }
+      }
       continue
     }
     // 本月达成全成就：月末解锁数等于总数，而月初还不是
@@ -220,7 +231,7 @@ export function buildMonthlyReport(input: MonthlyInput): MonthlyReport {
   const acquired = newcomers
 
   const playtimeMinutes = sumMinutes(input.last.games) - sumMinutes(input.first.games)
-  if (addedGames || removedGames) notes.push('月初到月末有游戏新增或移出，新增的按本月实际游玩计入排名')
+  if (addedGames || removedGames) notes.push('月初到月末有游戏新增或移出；新增的按本月实际游玩计入排名，成就从 0 起算')
   if (regressions) notes.push(`${regressions} 款游戏的累计时长出现倒退，已跳过`)
   if (daily.length < 2) notes.push('记录天数太少，趋势仅供参考')
 

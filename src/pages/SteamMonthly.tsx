@@ -290,7 +290,7 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
         <article>
           <div><Trophy size={15}/><span>新增成就</span></div>
           <strong>{report.achievements?.unlocked === null || !report.achievements ? '—' : `+${report.achievements.unlocked}`}</strong>
-          <small>{report.achievements ? `${report.achievements.comparedGames} 款游戏的成就数据完整` : '两款游戏的成就数据都完整才有结果'}</small>
+          <small>{report.achievements ? `${report.achievements.comparedGames} 款游戏计入了成就变化（月内新买的从 0 起算）` : '月初月末都能对上成就数据的才算'}</small>
         </article>
         <article>
           <div><span className="steam-monthly-dot"/><span>库变化</span></div>
@@ -365,7 +365,7 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
 
     <section className="steam-monthly-source">
       <span>DATA / METHOD</span>
-      <p>每天自动记录一次累计游玩时长。这里的数字是月初和月末两次记录之间的差值，不用 Steam 的两周滚动数据来推算；月初月末之间有游戏加入或移出的，不计入时长排名；记录缺失的日子不会补零</p>
+      <p>每天自动记录一次累计游玩时长。这里的数字是月初和月末两次记录之间的差值，不用 Steam 的两周滚动数据来推算；月内新入库的游戏从 0 起算，移出的不计入时长排名；记录缺失的日子不会补零</p>
     </section>
 
     <footer className="first-play-footer"><a href="/" onClick={event => { event.preventDefault(); onHome() }}><ArrowLeft size={13}/>回到 BAKA AWARD 年度档案</a><span>ONE MONTH AT A TIME</span></footer>

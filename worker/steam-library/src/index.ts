@@ -321,10 +321,10 @@ function currentMonth() {
  * 时间范围要往前多带一天，否则月初第一天的增量（需要上月末那一行）算不出来；
  * 算出来的区间开始日如果落在上个月，就归上个月，不进本月日历。
  */
-async function loadCalendar(db: D1Database, month: string) {
+async function loadCalendar(db: D1Database, month: string, firstGameIds: Set<number>, sampleDates: string[]) {
   const [year, monthNumber] = month.split('-').map(Number)
   const previousMonthEnd = new Date(Date.UTC(year!, monthNumber! - 1, 0)).toISOString().slice(0, 10)
-  const [plays, unlocked] = await Promise.all([
+  const [plays, unlocked, firstAppearances] = await Promise.all([
     db.prepare(`SELECT prev_date AS snapshot_date, steam_app_id, name, delta FROM (
         SELECT steam_app_id, name,
           playtime_minutes - LAG(playtime_minutes) OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS delta,
@@ -343,6 +343,16 @@ async function loadCalendar(db: D1Database, month: string) {
       ) WHERE delta > 0 AND prev_date LIKE ? GROUP BY prev_date`)
       .bind(`${month}-%`, previousMonthEnd, `${month}-%`)
       .all<{ snapshot_date: string; total: number }>(),
+    // 每款游戏在窗口里第一次出现的那一行：月内新买的游戏没有前一行可做差，
+    // 首次记录的时长 / 成就就是「从 0 到首次记录」的全部变化。
+    db.prepare(`SELECT snapshot_date, steam_app_id, name, playtime_minutes, achievement_unlocked, achievement_status FROM (
+        SELECT steam_app_id, name, snapshot_date, playtime_minutes, achievement_unlocked, achievement_status,
+          ROW_NUMBER() OVER (PARTITION BY steam_app_id ORDER BY snapshot_date) AS position
+        FROM game_daily_snapshots
+        WHERE snapshot_date LIKE ? OR snapshot_date = ?
+      ) WHERE position = 1 AND snapshot_date LIKE ?`)
+      .bind(`${month}-%`, previousMonthEnd, `${month}-%`)
+      .all<{ snapshot_date: string; steam_app_id: number; name: string; playtime_minutes: number; achievement_unlocked: number | null; achievement_status: string }>(),
   ])
 
   const byDate = new Map<string, { appId: number; name: string; minutes: number }[]>()
@@ -352,6 +362,31 @@ async function loadCalendar(db: D1Database, month: string) {
     byDate.set(row.snapshot_date, list)
   }
   const achievements = new Map((unlocked.results ?? []).map(row => [row.snapshot_date, Number(row.total)]))
+
+  // 月内新入库的游戏：第一次出现时的时长与成就从 0 起算，归到上一个采样日
+  // （和普通增量同一条归属规则；找不到上一个采样日就归到首次出现的那天）。
+  // 月初第一个采样日里已有的游戏不在此列——它们第一行之前只是没在窗口里，
+  // 不能把累计值当成当天增量。
+  const previousSample = new Map<string, string | null>()
+  sampleDates.forEach((date, index) => previousSample.set(date, index > 0 ? sampleDates[index - 1]! : null))
+  for (const row of firstAppearances.results ?? []) {
+    const appId = Number(row.steam_app_id)
+    if (firstGameIds.has(appId)) continue
+    const appearedOn = String(row.snapshot_date)
+    const date = previousSample.get(appearedOn) ?? appearedOn
+    const minutes = Number(row.playtime_minutes)
+    if (minutes > 0) {
+      const list = byDate.get(date) ?? []
+      list.push({ appId, name: String(row.name), minutes })
+      byDate.set(date, list)
+    }
+    if (row.achievement_status === 'ready' && row.achievement_unlocked !== null) {
+      const count = Number(row.achievement_unlocked)
+      if (count > 0) achievements.set(date, (achievements.get(date) ?? 0) + count)
+    }
+  }
+  for (const list of byDate.values()) list.sort((left, right) => right.minutes - left.minutes)
+
   return { byDate, achievements }
 }
 
@@ -408,8 +443,10 @@ async function monthlyResponse(db: D1Database, month: string) {
   // 区间末端用「当前发布的库」而不是最后一次采样：
   // 每日采样在当天第一次同步时就定住了，今天才入库的游戏进不去，
   // 月报的「入手」就会漏掉今天买的东西。用当前库对比月初，新游戏立刻可见。
-  const [first, current, calendarData] = await Promise.all([
-    loadGames(firstDate), loadCurrentGames(db), loadCalendar(db, month),
+  const first = await loadGames(firstDate)
+  const [current, calendarData] = await Promise.all([
+    loadCurrentGames(db),
+    loadCalendar(db, month, new Set(first.keys()), daily.map(entry => entry.date)),
   ])
   const last = { date: lastDate, games: current }
   // 每个采样日一格：有增量就带上当天冠军，没有就留空让前端画「这天在休息」

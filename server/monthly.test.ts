@@ -219,3 +219,25 @@ test('calendar entries survive every report state', () => {
   assert.equal(empty.status, 'empty')
   assert.deepEqual(empty.calendar, calendar)
 })
+
+test('a game bought mid-month contributes its achievements from zero', () => {
+  const first = new Map([
+    [1, game(1, 'Old Favorite', 100, 10, 'ready', 50)],
+  ])
+  const last = new Map([
+    [1, game(1, 'Old Favorite', 120, 12, 'ready', 50)],
+    [9, game(9, '这是谐音梗', 96, 45, 'ready', 1000)],
+    [10, game(10, 'No Data', 5, null, 'unavailable')],
+  ])
+  const report = buildMonthlyReport({
+    month: '2026-12',
+    daily: [day('2026-12-06', 100, 1), day('2026-12-20', 221, 3)],
+    first: { date: '2026-12-06', games: first },
+    last: { date: '2026-12-20', games: last },
+  })
+  assert.equal(report.achievements?.unlocked, 2 + 45)
+  assert.equal(report.achievements?.comparedGames, 2, '月内新买的 ready 游戏计入；unavailable 不计')
+  const hunter = report.milestones.find((item) => item.kind === 'achievement')
+  assert.equal(hunter?.appId, 9, '月内新买的 45 个成就应该成为本月新解锁最多')
+  assert.match(hunter?.detail ?? '', /45/)
+})
