@@ -29,7 +29,7 @@ export function Yearbook({ years, onHome, onNavigate }: {
     </section>
 
     <section className="yearbook-list">
-      {sorted.map(year => {
+      {sorted.map((year, index) => {
         const goty = year.awards.find(award => award.id === 'goty')
         const gotyImage = goty?.winner?.cover ?? goty?.winner?.screenshots?.[0]
         const style = {
@@ -48,7 +48,7 @@ export function Yearbook({ years, onHome, onNavigate }: {
             <figure className="yearbook-slot yearbook-slot--guest">
               <div className="yearbook-slot__art">
                 {year.guest.image
-                  ? <img src={year.guest.image} alt="" loading="lazy" decoding="async"
+                  ? <img src={year.guest.image} alt="" loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : undefined} decoding="async"
                       onError={event => { event.currentTarget.hidden = true }}/>
                   : null}
               </div>
@@ -61,7 +61,7 @@ export function Yearbook({ years, onHome, onNavigate }: {
             <figure className="yearbook-slot yearbook-slot--goty">
               <div className="yearbook-slot__art">
                 {gotyImage
-                  ? <img src={gotyImage} alt="" loading="lazy" decoding="async"
+                  ? <img src={gotyImage} alt="" loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : undefined} decoding="async"
                       onError={event => { event.currentTarget.hidden = true }}/>
                   : null}
               </div>

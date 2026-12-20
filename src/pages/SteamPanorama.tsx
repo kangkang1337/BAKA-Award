@@ -130,12 +130,12 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
     return planGrid(played, wallWidth, wallHeight)
   }, [desktop, played, viewport])
 
-  const renderTile = (game: LibraryGame, style: CSSProperties) => {
+  const renderTile = (game: LibraryGame, style: CSSProperties, index = 0) => {
     const perfect = isPerfect(game)
     return <figure key={game.steamAppId} className={`panorama-tile${perfect ? ' is-perfect' : ''}`}
       style={style}
       title={`${game.name} · ${hoursLabel(game.playtimeMinutes)}${perfect ? ' · 全成就' : ''}`}>
-      <img src={coverUrl(game.steamAppId)} alt="" loading="lazy" decoding="async"
+      <img src={coverUrl(game.steamAppId)} alt="" loading={index < 6 ? 'eager' : 'lazy'} fetchPriority={index < 6 ? 'high' : undefined} decoding="async"
         onError={event => { event.currentTarget.style.visibility = 'hidden' }}/>
       <figcaption>
         <b>{game.name}</b>
@@ -167,12 +167,12 @@ export function SteamPanorama({ onHome, onNavigate }: { onHome: () => void; onNa
             gridTemplateColumns: `repeat(${grid.cols}, ${grid.cellWidth}px)`,
             gridAutoRows: `${grid.cellHeight}px`,
           }}>
-            {played.map(game => {
+            {played.map((game, index) => {
               const size = sizeOf(game.playtimeMinutes)
-              return renderTile(game, { gridColumn: `span ${size}`, gridRow: `span ${size}` })
+              return renderTile(game, { gridColumn: `span ${size}`, gridRow: `span ${size}` }, index)
             })}
           </div>
-        : played.map(game => renderTile(game, { width: `${tileWidth(game.playtimeMinutes)}px` }))}
+        : played.map((game, index) => renderTile(game, { width: `${tileWidth(game.playtimeMinutes)}px` }, index))}
     </section>}
 
     <footer className="panorama-footer">

@@ -43,16 +43,16 @@ export function PersonalLikes({ onHome }: { onHome: () => void }) {
           <p>还没有收录任何游戏</p>
         </section>
       : <div className="likes-years">
-          {years.map(([year, entries]) => <section className="likes-year" key={year}>
+          {years.map(([year, entries], yearIndex) => <section className="likes-year" key={year}>
             <div className="likes-year__head">
               <span className="likes-year__number">{year}</span>
               <span className="likes-year__label">PERSONAL PICKS</span>
             </div>
             <div className="likes-grid">
-              {entries.map(entry => <article className="likes-card" key={entry.id}>
+              {entries.map((entry, entryIndex) => <article className="likes-card" key={entry.id}>
                 <div className="likes-card__art">
                   {entry.image
-                    ? <img src={entry.image} alt={`${entry.name} 的游戏画面`} loading="lazy" decoding="async"/>
+                    ? <img src={entry.image} alt={`${entry.name} 的游戏画面`} loading={yearIndex === 0 && entryIndex === 0 ? 'eager' : 'lazy'} fetchPriority={yearIndex === 0 && entryIndex === 0 ? 'high' : undefined} decoding="async"/>
                     : <span className="likes-card__placeholder">NO IMAGE</span>}
                 </div>
                 <div className="likes-card__body">

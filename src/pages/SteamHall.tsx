@@ -131,7 +131,7 @@ export function SteamHall({ onHome }: { onHome: () => void }) {
       {games.map((game, index) => <article className="hall-tomb" key={game.steamAppId} style={{ '--delay': `${Math.min(index, 12) * 45}ms` } as CSSProperties}>
         <div className="hall-tomb__index"><span>{String(index + 1).padStart(3, '0')}</span><i/></div>
         <figure className="hall-tomb__art">
-          <img src={coverUrl(game.steamAppId)} alt="" loading="lazy" decoding="async"/>
+          <img src={coverUrl(game.steamAppId)} alt="" loading={index < 4 ? 'eager' : 'lazy'} fetchPriority={index < 4 ? 'high' : undefined} decoding="async"/>
         </figure>
         <div className="hall-tomb__body">
           <h2 title={game.name}>{game.name}</h2>
