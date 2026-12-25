@@ -2,7 +2,7 @@
   "format": "baka-steam-film-monthly-reel",
   "schemaVersion": 1,
   "timezone": "Asia/Shanghai",
-  "generatedAt": "2026-12-20T11:17:30.362Z",
+  "generatedAt": "2026-12-25T04:53:03.955Z",
   "algorithmVersion": "snapshot-delta-v1",
   "status": "partial",
   "note": "月报只计算同一上海自然月内相邻成功批次都含该游戏、且累计时长未倒退的快照差值。跨月区间不分摊；中间批次缺失游戏、异常倒退和缺少基线均不补零。所有结果都是部分统计，不代表完整自然月总时长。",
@@ -825,7 +825,7 @@
     {
       "month": "2026-12",
       "status": "partial",
-      "totalPlaytimeMinutes": 2718,
+      "totalPlaytimeMinutes": 5444,
       "games": [
         {
           "steamAppId": 730,
@@ -1030,7 +1030,7 @@
         {
           "steamAppId": 579180,
           "name": "Ys VIII: Lacrimosa of Dana",
-          "minutes": 1355
+          "minutes": 2112
         },
         {
           "steamAppId": 581320,
@@ -1250,7 +1250,7 @@
         {
           "steamAppId": 1329410,
           "name": "雀魂麻将(MahjongSoul)",
-          "minutes": 37
+          "minutes": 132
         },
         {
           "steamAppId": 1366540,
@@ -1510,12 +1510,12 @@
         {
           "steamAppId": 2508780,
           "name": "STORY OF SEASONS: Grand Bazaar",
-          "minutes": 27
+          "minutes": 30
         },
         {
           "steamAppId": 2622380,
           "name": "ELDEN RING NIGHTREIGN",
-          "minutes": 126
+          "minutes": 803
         },
         {
           "steamAppId": 2644590,
@@ -1555,7 +1555,7 @@
         {
           "steamAppId": 3123410,
           "name": "Atelier Yumia: The Alchemist of Memories & the Envisioned Land",
-          "minutes": 187
+          "minutes": 1381
         },
         {
           "steamAppId": 3124540,
@@ -1633,9 +1633,9 @@
           "minutes": 0
         }
       ],
-      "sampledSyncCount": 3,
+      "sampledSyncCount": 4,
       "coverageStart": "2026-12-05T04:47:03.219Z",
-      "coverageEnd": "2026-12-13T13:31:39.222Z",
+      "coverageEnd": "2026-12-24T07:06:41.091Z",
       "unallocatedBoundaryIntervals": 160,
       "unobservedSampleIntervals": 0,
       "excludedRegressionIntervals": 0

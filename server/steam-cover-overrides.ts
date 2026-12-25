@@ -34,6 +34,8 @@ export const STEAM_COVER_OVERRIDES: Readonly<Record<number, string>> = {
   3194360: 'https://shared.steamstatic.com/store_item_assets/steam/apps/3194360/28d6f3aa14926a8d40df0fe4c432cbe8343f77e2/header.jpg',
   // PEAK
   3527290: 'https://shared.steamstatic.com/store_item_assets/steam/apps/3527290/31bac6b2eccf09b368f5e95ce510bae2baf3cfcd/header.jpg',
+  // 这是谐音梗
+  4164310: 'https://shared.steamstatic.com/store_item_assets/steam/apps/4164310/94fea888633f0239c5fa8c1644c54253c03cb1d7/header.jpg',
 }
 
 /** 首选主机：Fastly，本机网络可正常解析。 */

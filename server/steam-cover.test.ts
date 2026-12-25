@@ -27,11 +27,11 @@ function seedGame(db: DatabaseSync, appId: number, name: string, headerImage: st
 
 test('every timeline cover resolves to a verified shared.steamstatic.com address', () => {
   const ids = Object.keys(STEAM_COVER_OVERRIDES).map(Number)
-  assert.equal(ids.length, 9)
+  assert.equal(ids.length, 10)
   assert.equal(SHARED_PRIMARY_APP_IDS.size, 140)
-  // 两组不重叠：9 款哈希封面 + 140 款普通封面 = 149
+  // 两组不重叠：10 款哈希封面 + 140 款普通封面 = 150
   for (const appId of ids) assert.equal(SHARED_PRIMARY_APP_IDS.has(appId), false)
-  assert.equal(ids.length + SHARED_PRIMARY_APP_IDS.size, 149)
+  assert.equal(ids.length + SHARED_PRIMARY_APP_IDS.size, 150)
 
   // Steam 的 shared 主机有 fastly / cloudflare / akamai 等别名；
   // 2508780 实测只在 shared.fastly.steamstatic.com 上取得到，不能用 hostname 精确相等来判定

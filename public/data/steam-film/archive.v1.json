@@ -1,11 +1,37 @@
 {
   "format": "baka-steam-film-archive",
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T11:17:30.362Z",
-  "lastSuccessfulSyncAt": "2026-12-13T13:31:39.222Z",
-  "gameCount": 161,
+  "generatedAt": "2026-12-25T04:53:03.955Z",
+  "lastSuccessfulSyncAt": "2026-12-24T07:06:41.091Z",
+  "gameCount": 163,
   "dataStatus": "ready",
   "games": [
+    {
+      "steamAppId": 1059990,
+      "name": "Trombone Champ",
+      "headerImage": "https://cdn.akamai.steamstatic.com/steam/apps/1059990/header.jpg",
+      "firstPlayedAt": "2026-12-20",
+      "firstSeenAt": null,
+      "firstAchievementAt": null,
+      "lastPlayedAt": null,
+      "playtimeMinutes": 55,
+      "playtimeRecentMinutes": null,
+      "achievementCount": null,
+      "achievementTotal": null
+    },
+    {
+      "steamAppId": 4164310,
+      "name": "这是谐音梗",
+      "headerImage": "https://shared.steamstatic.com/store_item_assets/steam/apps/4164310/94fea888633f0239c5fa8c1644c54253c03cb1d7/header.jpg",
+      "firstPlayedAt": "2026-12-19",
+      "firstSeenAt": null,
+      "firstAchievementAt": null,
+      "lastPlayedAt": null,
+      "playtimeMinutes": 96,
+      "playtimeRecentMinutes": null,
+      "achievementCount": null,
+      "achievementTotal": null
+    },
     {
       "steamAppId": 3123410,
       "name": "Atelier Yumia: The Alchemist of Memories & the Envisioned Land",
@@ -14,7 +40,7 @@
       "firstSeenAt": null,
       "firstAchievementAt": null,
       "lastPlayedAt": null,
-      "playtimeMinutes": 187,
+      "playtimeMinutes": 1381,
       "playtimeRecentMinutes": null,
       "achievementCount": null,
       "achievementTotal": null
@@ -27,7 +53,7 @@
       "firstSeenAt": null,
       "firstAchievementAt": null,
       "lastPlayedAt": null,
-      "playtimeMinutes": 126,
+      "playtimeMinutes": 803,
       "playtimeRecentMinutes": null,
       "achievementCount": null,
       "achievementTotal": null
@@ -66,7 +92,7 @@
       "firstSeenAt": null,
       "firstAchievementAt": null,
       "lastPlayedAt": null,
-      "playtimeMinutes": 150,
+      "playtimeMinutes": 153,
       "playtimeRecentMinutes": null,
       "achievementCount": null,
       "achievementTotal": null
@@ -79,7 +105,7 @@
       "firstSeenAt": null,
       "firstAchievementAt": null,
       "lastPlayedAt": null,
-      "playtimeMinutes": 1978,
+      "playtimeMinutes": 2735,
       "playtimeRecentMinutes": null,
       "achievementCount": null,
       "achievementTotal": null
@@ -2081,7 +2107,7 @@
       "firstSeenAt": null,
       "firstAchievementAt": null,
       "lastPlayedAt": null,
-      "playtimeMinutes": 4285,
+      "playtimeMinutes": 4380,
       "playtimeRecentMinutes": null,
       "achievementCount": null,
       "achievementTotal": null

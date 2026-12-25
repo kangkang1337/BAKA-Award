@@ -7,6 +7,8 @@ import { SteamFilmNav } from '../components/SteamFilmNav'
 import '../styles/first-play-timeline.css'
 
 const TIMELINE_URL = resolveFirstPlayTimelineUrl(import.meta.env.BASE_URL, window.location.href)
+const BASE_URL = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`
+const COVER_PROXY_ROOT = new URL(`${BASE_URL}v1/cover/`, window.location.origin)
 
 function localDateLabel(entry: FirstPlayTimelineEntry) {
   const value = entry.firstPlayedOn
@@ -43,7 +45,14 @@ function durationLabel(minutes: number | null) {
 }
 
 function TimelineCover({ entry }: { entry: FirstPlayTimelineEntry }) {
-  const sources = useMemo(() => coverCandidates(entry.steamAppId, entry.headerImage), [entry.steamAppId, entry.headerImage])
+  const sources = useMemo(() => {
+    const fallback = coverCandidates(entry.steamAppId, entry.headerImage)
+    // 先走 Worker 的封面代理（和全成就长廊一致）：静态数据里可能是旧路径/无哈希地址，
+    // 新应用会对不上，代理会用当前库里带哈希的 header_image。
+    return entry.steamAppId === null
+      ? fallback
+      : [new URL(String(entry.steamAppId), COVER_PROXY_ROOT).toString(), ...fallback]
+  }, [entry.steamAppId, entry.headerImage])
   const [attempt, setAttempt] = useState(0)
   const source = sources[attempt]
 
