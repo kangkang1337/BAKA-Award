@@ -286,6 +286,7 @@ Worker 的 Steam 数据由定时任务每小时自行更新，**不需要**每�
 ## 文档
 
 - [部署指南](docs/deployment.md)（自建 Ubuntu + Nginx 备选）
+- [日常维护手册](docs/maintenance.md)
 - [Steam 收藏页说明](docs/steam-library.md)
 - [Steam Film Archive 指南](docs/steam-film-archive.md)
 - [时间轴指南](docs/first-play-timeline.md)
