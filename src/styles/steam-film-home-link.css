@@ -39,4 +39,14 @@
   .steam-film-home-link small { font-size: 8px; }
 }
 
+/* 641–760：9 张卡按 3 列会横向出框，hero 固定高度也会被 3 行卡片撑破 */
+@media (min-width: 641px) and (max-width: 760px) {
+  .home-hero { height: auto; min-height: 640px; padding-bottom: 84px; }
+  .home-entry-links { grid-template-columns: repeat(2, max-content); gap: 8px 16px; }
+  .steam-film-home-link { gap: 9px; }
+  .steam-film-home-link__icon { width: 27px; height: 24px; }
+  .steam-film-home-link b { font-size: 6px; }
+  .steam-film-home-link small { font-size: 8px; }
+}
+
 @media (prefers-reduced-motion: reduce) { .steam-film-home-link { transition: none; } }
