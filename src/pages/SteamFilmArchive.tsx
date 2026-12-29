@@ -101,18 +101,20 @@ export function SteamFilmArchive({ onHome, onNavigate }: { onHome: () => void; o
   const [search, setSearch] = useState('')
   const [yearFilter, setYearFilter] = useState('all')
 
-  const loadTimeline = useCallback(async () => {
+  const loadTimeline = useCallback(async (signal?: AbortSignal) => {
     setLoadState('loading')
     setError('')
     try {
-      const response = await fetch(TIMELINE_URL, { credentials: 'omit', cache: 'no-cache' })
+      const response = await fetch(TIMELINE_URL, { credentials: 'omit', cache: 'no-cache', signal })
       if (!response.ok) throw new Error(`时间轴暂时无法读取（HTTP ${response.status}）`)
       let value: unknown
       try { value = await response.json() } catch { throw new Error('时间轴 JSON 无法解析；请在本地管理器重新生成') }
       if (!isFirstPlayTimeline(value)) throw new Error('时间轴数据格式或版本不兼容；请重新生成静态文件')
+      if (signal?.aborted) return
       setTimeline(value)
       setLoadState('ready')
     } catch (reason) {
+      if (signal?.aborted) return
       setTimeline(null)
       setLoadState('error')
       const message = reason instanceof Error ? reason.message : ''
@@ -120,7 +122,11 @@ export function SteamFilmArchive({ onHome, onNavigate }: { onHome: () => void; o
     }
   }, [])
 
-  useEffect(() => { void loadTimeline() }, [loadTimeline])
+  useEffect(() => {
+    const controller = new AbortController()
+    void loadTimeline(controller.signal)
+    return () => controller.abort()
+  }, [loadTimeline])
 
   const years = useMemo(() => [...new Set((timeline?.entries ?? []).filter(entry => entry.firstPlayedOn).map(yearFor).filter((year): year is string => Boolean(year)))].sort((a, b) => b.localeCompare(a)), [timeline?.entries])
   const filteredEntries = useMemo(() => {

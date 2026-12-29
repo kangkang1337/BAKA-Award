@@ -520,14 +520,15 @@ export async function renderYearPoster(data: YearData, onProgress?: ProgressCall
   const portrait = await loadImage(data.guest.image, cache)
   const shots = new Map<string, HTMLImageElement | null>()
   const guests = new Map<string, HTMLImageElement | null>()
-  for (const award of [...mainAwards, goty]) {
+  const awardsToLoad = [...mainAwards, goty]
+  // 素材并行加载（原来是逐张串行），全部到位后再排版
+  await Promise.all(awardsToLoad.map(async award => {
     const src = shotOf(award)
     if (src) shots.set(award.id, await loadImage(src, cache))
     if (award.guestImage) guests.set(award.id, await loadImage(award.guestImage, cache))
     loaded += 1
-    onProgress?.(`载入素材 ${loaded}/${mainAwards.length + 1}`, loaded, totalSteps)
-    await tick()
-  }
+    onProgress?.(`载入素材 ${loaded}/${awardsToLoad.length}`, loaded, totalSteps)
+  }))
 
   const measureCanvas = document.createElement('canvas')
   measureCanvas.width = 8

@@ -192,7 +192,7 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
   const [previous, setPrevious] = useState<MonthlyReport | null>(null)
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
 
-  const load = useCallback(async (target: string) => {
+  const load = useCallback(async (target: string, signal?: AbortSignal) => {
     setLoadState('loading')
     try {
       // 同时拉上月：对比块只在两边都有可比数据时才出现，拉不到就当没有
@@ -200,25 +200,35 @@ export function SteamMonthly({ onHome, onNavigate }: { onHome: () => void; onNav
         fetch(new URL(`monthly?month=${target}`, API_ROOT), {
           headers: { Accept: 'application/json' },
           cache: 'no-store',
+          signal,
         }),
         fetch(new URL(`monthly?month=${shiftMonth(target, -1)}`, API_ROOT), {
           headers: { Accept: 'application/json' },
           cache: 'no-store',
+          signal,
         }).catch(() => null),
       ])
       if (!response.ok) throw new Error(`status:${response.status}`)
       const payload = await response.json() as MonthlyReport
+      const previousPayload = previousResponse?.ok ? await previousResponse.json() as MonthlyReport : null
+      // 快速切月时，上一次的慢响应不能覆盖这一次的结果
+      if (signal?.aborted) return
       setReport(payload)
-      setPrevious(previousResponse?.ok ? await previousResponse.json() as MonthlyReport : null)
+      setPrevious(previousPayload)
       setLoadState('ready')
     } catch {
+      if (signal?.aborted) return
       setReport(null)
       setPrevious(null)
       setLoadState('error')
     }
   }, [])
 
-  useEffect(() => { void load(month) }, [month, load])
+  useEffect(() => {
+    const controller = new AbortController()
+    void load(month, controller.signal)
+    return () => controller.abort()
+  }, [month, load])
 
   // 月度主角：这段时间时长增长最多的那款，以及它占总量比例
   const star = report?.status === 'ready' ? report.active[0] : undefined

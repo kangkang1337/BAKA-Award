@@ -48,7 +48,7 @@ function completedLabel(value: string | null) {
   return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`
 }
 
-export function SteamHall({ onHome }: { onHome: () => void }) {
+export function SteamHall({ onHome, onNavigate }: { onHome: () => void; onNavigate?: (path: string) => void }) {
   const [games, setGames] = useState<LibraryGame[]>([])
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
   const listRef = useRef<HTMLElement | null>(null)
@@ -148,7 +148,7 @@ export function SteamHall({ onHome }: { onHome: () => void }) {
     <footer className="hall-footer">
       <a href={BASE_URL} onClick={event => { event.preventDefault(); onHome() }}><ArrowLeft size={13}/> 回到 BAKA AWARD</a>
       <span>DATA FROM STEAM · ONE TOMB PER COMPLETION</span>
-      <a href={`${BASE_URL}steam-film`} onClick={event => { event.preventDefault(); onHome() }}>STEAM FILM ARCHIVE <MoveRight size={13}/></a>
+      <a href={`${BASE_URL}steam-film`} onClick={event => { event.preventDefault(); onNavigate?.('/steam-film') }}>STEAM FILM ARCHIVE <MoveRight size={13}/></a>
     </footer>
   </main>
 }

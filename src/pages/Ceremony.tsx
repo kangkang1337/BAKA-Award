@@ -38,8 +38,17 @@ export function Ceremony({ data, onHome, openLineup, openYearbook, openPoster }:
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, '')
     if (!hash) return
-    if (hash === 'opening' || hash === 'guest' || hash === 'summary' || hash === 'nextGuest' || hash === 'finale') {
+    if (hash === 'opening' || hash === 'guest' || hash === 'finale') {
       setScene(hash)
+      return
+    }
+    // 这一届没有写总结 / 还没定下一届嘉宾时，直链不能切到空白幕
+    if (hash === 'summary' && hasSummary) {
+      setScene('summary')
+      return
+    }
+    if (hash === 'nextGuest' && hasNextGuest) {
+      setScene('nextGuest')
       return
     }
     const index = allAwards.findIndex(award => award.id === hash)
@@ -116,11 +125,13 @@ export function Ceremony({ data, onHome, openLineup, openYearbook, openPoster }:
       image.fetchPriority = 'low'
       image.src = src
     }
-  }, [nextAwardToPreload, data.guest.image])
+  }, [nextAwardToPreload, data.guest.image, data.nextGuest?.image])
   const handleTouchStart = (e: TouchEvent) => { touchStart.current = e.touches[0]?.clientX ?? null }
   const handleTouchEnd = (e: TouchEvent) => {
     if (touchStart.current === null) return
-    const delta = e.changedTouches[0]!.clientX - touchStart.current
+    const touch = e.changedTouches[0]
+    if (!touch) { touchStart.current = null; return }
+    const delta = touch.clientX - touchStart.current
     if (Math.abs(delta) > 55) delta < 0 ? next() : previous()
     touchStart.current = null
   }
@@ -175,7 +186,7 @@ export function Ceremony({ data, onHome, openLineup, openYearbook, openPoster }:
         </div>
         <span className="summary-scene__sign">{data.guest.displayName}</span>
       </article>}
-      {scene === 'nextGuest' && data.nextGuest && <article className={`next-guest-scene scene-enter${nextGuestRevealed ? ' is-revealed' : ''}`} onClick={() => setNextGuestRevealed(true)}>
+      {scene === 'nextGuest' && data.nextGuest && <article className={`next-guest-scene scene-enter${nextGuestRevealed ? ' is-revealed' : ''}`} role="button" tabIndex={0} aria-label="揭晓下一届嘉宾" onClick={() => setNextGuestRevealed(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setNextGuestRevealed(true) } }}>
         <div className="eyebrow">NEXT YEAR'S GUEST</div>
         <div className="next-guest-scene__year">{data.nextGuest.year}</div>
         <div className="next-guest-scene__label">THE NEXT ARRIVAL</div>

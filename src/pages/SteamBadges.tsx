@@ -122,14 +122,13 @@ export function SteamBadges({ onHome }: { onHome: () => void }) {
         {entries.map(entry => {
           const appId = entry.appId
           const name = appId ? names.get(appId) : undefined
-          const coverId = appId ?? entry.badgeId
           const icon = appId ? iconMap['app:' + appId] : iconMap['badge:' + entry.badgeId]
           const image = proxied(icon ?? entry.imageUrl ?? null) ?? (appId ? coverUrl(appId) : null)
-          return <figure className="badge-case" key={entry.badgeId}>
+          return <figure className="badge-case" key={`${entry.badgeId}-${entry.appId ?? 'x'}`}>
             <div className="badge-case__shot">
-              <img className="badge-case__icon" src={image ?? coverUrl(coverId)} alt=""
+              {image && <img className="badge-case__icon" src={image} alt=""
                 loading="lazy" decoding="async"
-                onError={event => { event.currentTarget.dataset.missing = '1'; event.currentTarget.style.visibility = 'hidden' }}/>
+                onError={event => { event.currentTarget.dataset.missing = '1'; event.currentTarget.style.visibility = 'hidden' }}/>}
               <span className="badge-case__fallback">{entry.level}</span>
               <div className="badge-case__glass"/>
             </div>

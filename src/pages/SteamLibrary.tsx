@@ -179,9 +179,11 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
   const [formState, setFormState] = useState<'idle' | 'submitting'>('idle')
   const [formError, setFormError] = useState('')
 
-  const loadLibrary = useCallback(async () => {
-    setLoadState('loading')
-    setLoadError('')
+  const loadLibrary = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoadState('loading')
+      setLoadError('')
+    }
     try {
       const payload = await apiRequest('library')
       if (!isSteamLibraryData(payload)) throw new Error('invalid_library_data')
@@ -190,6 +192,8 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
       if (payload.latestSync && ['queued', 'running'].includes(payload.latestSync.status)) setSyncId(payload.latestSync.id)
       else setSyncId(null)
     } catch (error) {
+      // 同步结束后的静默刷新失败时不要把它变成整页错误、也不要闪回 loading
+      if (silent) return
       setLoadState('error')
       setLoadError(error instanceof Error && error.message === 'invalid_library_data' ? '服务端返回的数据格式暂不兼容' : '无法连接 Steam 收藏服务，请稍后重试')
     }
@@ -201,19 +205,29 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
     if (!syncId) return
     let cancelled = false
     let timer = 0
+    let failures = 0
     const poll = async () => {
       try {
         const payload = await apiRequest(`sync/${syncId}`) as { sync?: SteamLibrarySync }
         if (cancelled || !payload.sync) return
+        failures = 0
         const run = payload.sync
         setData(current => current ? { ...current, latestSync: run } : current)
         if (run.status === 'queued' || run.status === 'running') timer = window.setTimeout(poll, 2200)
         else {
           setSyncId(null)
-          await loadLibrary()
+          await loadLibrary(true)
         }
       } catch {
-        if (!cancelled) timer = window.setTimeout(poll, 5000)
+        if (cancelled) return
+        failures += 1
+        // 指数退避并设上限，避免服务不可用时每 5 秒无限重试
+        if (failures > 8) {
+          setSyncId(null)
+          void loadLibrary(true)
+          return
+        }
+        timer = window.setTimeout(poll, Math.min(5000 * 2 ** (failures - 1), 30_000))
       }
     }
     void poll()
@@ -265,8 +279,15 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
         method: 'POST', headers: { 'X-CSRF-Token': auth.csrfToken }, body: '{}',
       }) as { id?: string }
       if (!started.id) throw new Error('invalid_sync_response')
-      void apiRequest('auth/logout', { method: 'POST', headers: { 'X-CSRF-Token': auth.csrfToken } }).catch(() => undefined)
+      // 等退出登录真的完成再收尾，失败时至少把会话没清掉的事说清楚
+      let logoutWarning = ''
+      try {
+        await apiRequest('auth/logout', { method: 'POST', headers: { 'X-CSRF-Token': auth.csrfToken } })
+      } catch {
+        logoutWarning = '同步已启动，但退出管理会话失败，可稍后刷新页面'
+      }
       setDialogOpen(false)
+      if (logoutWarning) setLoadError(logoutWarning)
       setSyncId(started.id)
       setData(current => current ? { ...current, latestSync: { id: started.id!, status: 'queued', stage: 'queued', progressCurrent: 0, progressTotal: 0, gameCount: 0, partialCount: 0, startedAt: new Date().toISOString(), completedAt: null, errorCode: null } } : current)
     } catch (error) {
