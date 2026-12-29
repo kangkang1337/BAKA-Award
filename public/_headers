@@ -12,9 +12,12 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-# 带 hash 的资源内容不变，可以长期缓存。
+# 带 hash 的资源内容不变，本来可以长期缓存；但 Pages 的 SPA 回退在部署瞬间
+# 可能把 index.html（200、text/html）返回给还没同步到新部署的边缘节点，这条缓存头
+# 会让错误响应被钉死一年，浏览器随后以 MIME 错误拒收（全站无样式 / 白屏）。
+# 所以这里不做长期缓存，只让浏览器用 ETag 重新验证。
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
 
 # 图片：内容很少更换，给 30 天缓存；过期后先用旧图并在后台验证。
 /images/*
