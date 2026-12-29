@@ -74,9 +74,12 @@ export function normalizeAnticipated(input: unknown): AnticipatedYearView[] {
       const category = typeof rawGame?.category === 'string' && rawGame.category.trim()
         ? rawGame.category.trim().slice(0, 80)
         : null
-      const image = typeof rawGame?.image === 'string' && rawGame.image.trim()
-        ? rawGame.image.trim().slice(0, 500)
-        : null
+      const rawImage = typeof rawGame?.image === 'string' ? rawGame.image.trim() : ''
+      // 只接受 https 或站内相对路径（单个 /，不能是 // 协议相对地址）
+      const imageAllowed = !rawImage || rawImage.length <= 500
+        && ((rawImage.startsWith('/') && !rawImage.startsWith('//')) || /^https:\/\//i.test(rawImage))
+      if (!imageAllowed) throw new HttpError(400, 'invalid_anticipated')
+      const image = rawImage || null
 
       games.push({ id, name, image, note: trimmed(rawGame?.note, 600), category, status })
     }
@@ -119,7 +122,16 @@ export async function saveAnticipated(request: Request, env: Env): Promise<{ yea
   await requireAllowedOrigin(request, env)
   await requireAdmin(request, env, true)
   if (Number(request.headers.get('Content-Length') ?? 0) > 200_000) throw new HttpError(413, 'request_too_large')
-  const body = await request.json().catch(() => null) as { years?: unknown } | null
+  // 以实际读取到的字节数为准：chunked 或伪造的 Content-Length 不能绕过上限
+  const rawBody = await request.text().catch(() => '')
+  if (new TextEncoder().encode(rawBody).length > 200_000) throw new HttpError(413, 'request_too_large')
+  let body: { years?: unknown } | null = null
+  try {
+    const parsed = JSON.parse(rawBody) as unknown
+    body = parsed && typeof parsed === 'object' ? parsed as { years?: unknown } : null
+  } catch {
+    body = null
+  }
   const years = normalizeAnticipated(body?.years)
   const updatedAt = new Date().toISOString()
 

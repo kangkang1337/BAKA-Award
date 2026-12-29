@@ -106,17 +106,17 @@ async function checkLoginLock(db: D1Database, ipHash: string, now: string) {
 }
 
 async function recordLoginFailure(db: D1Database, ipHash: string, now: Date) {
-  const current = await db.prepare('SELECT failure_count, window_started_at FROM login_attempts WHERE ip_hash = ?').bind(ipHash).first<{ failure_count: number; window_started_at: string }>()
-  const windowStart = current ? new Date(current.window_started_at) : null
-  const inWindow = windowStart && now.getTime() - windowStart.getTime() < 15 * 60_000
-  const failures = inWindow ? current!.failure_count + 1 : 1
-  const startedAt = inWindow ? current!.window_started_at : now.toISOString()
-  const lockedUntil = failures >= 5 ? new Date(now.getTime() + 15 * 60_000).toISOString() : null
+  const nowIso = now.toISOString()
+  const windowCutoff = new Date(now.getTime() - 15 * 60_000).toISOString()
+  const lockedUntil = new Date(now.getTime() + 15 * 60_000).toISOString()
+  // 单条 UPSERT 完成「窗口内 +1 / 窗口外重置」和锁定判断，避免并发请求的读-改-写互相覆盖
   await db.prepare(`INSERT INTO login_attempts (ip_hash, failure_count, window_started_at, locked_until)
-    VALUES (?, ?, ?, ?)
-    ON CONFLICT(ip_hash) DO UPDATE SET failure_count=excluded.failure_count,
-      window_started_at=excluded.window_started_at, locked_until=excluded.locked_until`)
-    .bind(ipHash, failures, startedAt, lockedUntil).run()
+    VALUES (?, 1, ?, NULL)
+    ON CONFLICT(ip_hash) DO UPDATE SET
+      failure_count = CASE WHEN login_attempts.window_started_at > ? THEN login_attempts.failure_count + 1 ELSE 1 END,
+      window_started_at = CASE WHEN login_attempts.window_started_at > ? THEN login_attempts.window_started_at ELSE ? END,
+      locked_until = CASE WHEN (CASE WHEN login_attempts.window_started_at > ? THEN login_attempts.failure_count + 1 ELSE 1 END) >= 5 THEN ? ELSE NULL END`)
+    .bind(ipHash, nowIso, windowCutoff, windowCutoff, nowIso, windowCutoff, lockedUntil).run()
 }
 
 export async function login(request: Request, env: Env) {
@@ -126,7 +126,16 @@ export async function login(request: Request, env: Env) {
   const ipHash = await authStage('login_rate_limit_crypto_failed', () => rateLimitKey(request, env.SESSION_SECRET!))
   const isLocked = await authStage('login_rate_limit_read_failed', () => checkLoginLock(env.DB, ipHash, now.toISOString()))
   if (isLocked) throw new HttpError(429, 'login_temporarily_locked')
-  const body = await request.json().catch(() => null) as { password?: unknown } | null
+  const rawBody = await request.text().catch(() => '')
+  // 以实际读取到的字节数为准，Content-Length 可以被 chunked 或伪造绕过
+  if (new TextEncoder().encode(rawBody).length > 2048) throw new HttpError(413, 'request_too_large')
+  let body: { password?: unknown } | null = null
+  try {
+    const parsed = JSON.parse(rawBody) as unknown
+    body = parsed && typeof parsed === 'object' ? parsed as { password?: unknown } : null
+  } catch {
+    body = null
+  }
   const password = typeof body?.password === 'string' && body.password.length <= 1024 ? body.password : ''
   const valid = password.length > 0 && await authStage('login_password_verify_failed', () => verifyPassword(password, env.ADMIN_PASSWORD_HASH!))
   if (!valid) {

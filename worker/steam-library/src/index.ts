@@ -40,6 +40,13 @@ async function getLatestRun(db: D1Database) {
     .first<SyncRunRow>()
 }
 
+/** 公开接口只返回错误分类，不把写进数据库的内部错误消息（sync-internal-error: ...）带出去 */
+function publicErrorCode(code: string | null) {
+  if (!code) return code
+  if (code.startsWith('sync-internal-error') || code.length > 120) return 'internal_error'
+  return code
+}
+
 function presentRun(row: SyncRunRow | null) {
   if (!row) return null
   return {
@@ -52,7 +59,7 @@ function presentRun(row: SyncRunRow | null) {
     partialCount: Number(row.enrichment_failures),
     startedAt: row.started_at,
     completedAt: row.completed_at,
-    errorCode: row.error_code,
+    errorCode: publicErrorCode(row.error_code),
   }
 }
 
@@ -172,19 +179,23 @@ async function coverResponse(db: D1Database, appId: number) {
       const finalUrl = upstream.url || source
       const contentType = upstream.headers.get('Content-Type') ?? ''
       const length = upstream.headers.get('Content-Length')
-      if (!upstream.ok || !contentType.toLowerCase().startsWith('image/') || !isSteamCoverUrl(finalUrl, appId)
-        || length && Number(length) > 5_000_000) {
+      const type = contentType.toLowerCase()
+      if (!upstream.ok || !type.startsWith('image/') || type.includes('svg') || !isSteamCoverUrl(finalUrl, appId)
+        || (length !== null && Number(length) > 5_000_000)) {
         await upstream.body?.cancel()
         continue
       }
+      // 不依赖 Content-Length（chunked 响应没有它）：读完实际字节再判断大小上限
+      const bytes = await upstream.arrayBuffer()
+      if (bytes.byteLength > 5_000_000) continue
       const headers = new Headers({
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=3600, s-maxage=86400',
         'X-Content-Type-Options': 'nosniff',
         'Cross-Origin-Resource-Policy': 'same-site',
       })
-      if (length && Number(length) <= 5_000_000) headers.set('Content-Length', length)
-      return new Response(upstream.body, { status: 200, headers })
+      headers.set('Content-Length', String(bytes.byteLength))
+      return new Response(bytes, { status: 200, headers })
     } catch {
       // Try the next Steam CDN host without exposing upstream details to the page.
     }
@@ -221,15 +232,19 @@ async function beginSyncRun(env: Env, manual = false) {
   }
 
   const runId = crypto.randomUUID()
-  await env.DB.prepare(`INSERT INTO sync_runs (id, status, current_stage, started_at) VALUES (?, 'queued', 'queued', ?)`)
-    .bind(runId, now.toISOString()).run()
+  // 先抢锁再建 run：抢锁失败不能留下一条新的 sync_runs 记录，否则会把下一次同步的冷却时间重置
   try {
     await env.DB.prepare('INSERT INTO sync_lock (singleton_id, run_id, locked_at) VALUES (1, ?, ?)')
       .bind(runId, now.toISOString()).run()
   } catch {
-    await env.DB.prepare(`UPDATE sync_runs SET status='failed', current_stage='failed', error_code='sync_already_running', completed_at=? WHERE id=?`)
-      .bind(new Date().toISOString(), runId).run()
     throw new HttpError(409, 'sync_already_running')
+  }
+  try {
+    await env.DB.prepare(`INSERT INTO sync_runs (id, status, current_stage, started_at) VALUES (?, 'queued', 'queued', ?)`)
+      .bind(runId, now.toISOString()).run()
+  } catch (error) {
+    await env.DB.prepare('DELETE FROM sync_lock WHERE singleton_id=1 AND run_id=?').bind(runId).run()
+    throw error
   }
 
   try {
@@ -260,7 +275,7 @@ async function readSyncStatus(db: D1Database, id?: string) {
 
 let lastDiagnoseAt = 0
 
-/** 两次同步之间的最小间隔：Steam 的短时冷却通常要几分钟才恢复，配合每 10 分钟的定时任务逐个推进批次。 */
+/** 两次同步之间的最小间隔：Steam 的短时冷却通常要几分钟才恢复，配合每小时的定时任务逐个推进批次。 */
 const SYNC_COOLDOWN_MS = 9 * 60_000
 /** 手动更新只做防抖，不和 cron 抢同一个窗口 */
 const MANUAL_COOLDOWN_MS = 90_000
@@ -506,6 +521,8 @@ async function monthlyCached(db: D1Database, month: string) {
     headers: {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'public, max-age=300',
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'no-referrer',
     },
   })
   await cache.put(key, response.clone())
@@ -527,7 +544,7 @@ async function badgesResponse(db: D1Database) {
     xpNeeded: Number(state?.xp_needed ?? 0),
     badgeCount: Number(state?.badge_count ?? 0),
     syncedAt: state?.synced_at ?? null,
-    lastError: state?.last_error ?? null,
+    lastError: state?.last_error ? 'sync_error' : null,
     badges: (result.results ?? []).map(row => ({
       badgeId: Number(row.badgeid),
       appId: row.appid === null ? null : Number(row.appid),
@@ -577,11 +594,16 @@ async function badgeIconResponse(src: string | null) {
     const finalUrl = upstream.url || src
     const contentType = upstream.headers.get('Content-Type') ?? ''
     const length = upstream.headers.get('Content-Length')
-    // 重定向之后的地址也要复检，避免跳出白名单
-    if (!upstream.ok || !contentType.toLowerCase().startsWith('image/')
+    const type = contentType.toLowerCase()
+    // 重定向之后的地址也要复检，避免跳出白名单；SVG 不允许（可以带脚本）
+    if (!upstream.ok || !type.startsWith('image/') || type.includes('svg')
       || !isBadgeIconUrl(finalUrl)
       || (length !== null && Number(length) > BADGE_ICON_MAX_BYTES)) {
       await upstream.body?.cancel()
+      return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
+    }
+    const bytes = await upstream.arrayBuffer()
+    if (bytes.byteLength > BADGE_ICON_MAX_BYTES) {
       return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
     }
     const headers = new Headers({
@@ -590,8 +612,8 @@ async function badgeIconResponse(src: string | null) {
       'X-Content-Type-Options': 'nosniff',
       'Cross-Origin-Resource-Policy': 'same-site',
     })
-    if (length !== null) headers.set('Content-Length', length)
-    return new Response(upstream.body, { status: 200, headers })
+    headers.set('Content-Length', String(bytes.byteLength))
+    return new Response(bytes, { status: 200, headers })
   } catch {
     return new Response(null, { status: 502, headers: { 'Cache-Control': 'no-store' } })
   }

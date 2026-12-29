@@ -18,7 +18,7 @@
  * 依赖 sharp（目前随 wrangler -> miniflare 的 dev 依赖装好）。
  */
 import sharp from 'sharp'
-import { chmod, copyFile, mkdir, open, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises'
+import { chmod, copyFile, mkdir, open, readdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -27,7 +27,12 @@ const IMAGES = join(ROOT, 'public', 'images')
 const BACKUP = join(ROOT, 'var', 'images-originals')
 const dry = process.argv.includes('--dry')
 const onlyArg = process.argv.indexOf('--only')
-const only = onlyArg >= 0 ? process.argv[onlyArg + 1] : null
+const onlyValue = onlyArg >= 0 ? process.argv[onlyArg + 1] : null
+if (onlyArg >= 0 && (!onlyValue || onlyValue.startsWith('--'))) {
+  console.error('--only 需要一个目录前缀，例如：--only 2026/games')
+  process.exit(1)
+}
+const only = onlyValue
 
 const RENAME_NOTES = [
   '2027/guest/00.png -> .webp（引用：src/data/2027.ts、src/data/2026.ts）',
@@ -151,8 +156,12 @@ for (const file of await walk(IMAGES)) {
 
     if (dry) continue
     await backup(rel, file)
-    await makeWritable(join(IMAGES, ...newRel.split('/')))
-    await writeFile(join(IMAGES, ...newRel.split('/')), out)
+    const target = join(IMAGES, ...newRel.split('/'))
+    await makeWritable(target)
+    // 先写临时文件再改名，避免中途失败留下写了一半的图片
+    const temp = `${target}.opt-${process.pid}.tmp`
+    await writeFile(temp, out)
+    await rename(temp, target)
     if (renamedToWebp) {
       await makeWritable(file)
       await unlink(file)

@@ -232,7 +232,7 @@ function normalizeEntryInput(input: FirstPlayEntryInput, defaultSource: FirstPla
   const gameName = normalizeGameName(input.gameName)
   const steamAppId = normalizeAppId(input.steamAppId)
   const customGameId = steamAppId ? null : (input.customGameId?.trim() || stableCustomGameId(gameName))
-  if (!steamAppId && customGameId.length > 128) throw new FirstPlayInputError('自定义游戏标识过长。')
+  if (!steamAppId && customGameId && customGameId.length > 128) throw new FirstPlayInputError('自定义游戏标识过长。')
   const date = normalizeFirstPlayDate(input.firstPlayedOn, input.datePrecision)
   const source = normalizeSource(input.source, defaultSource)
   return {

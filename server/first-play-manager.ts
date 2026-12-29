@@ -3,7 +3,7 @@ import { existsSync, realpathSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { openStore } from './index.ts'
 import { exportSteamFilmStaticData } from './steam-film-static.ts'
 import { bindLoopback, LOCAL_LOOPBACK_HOST } from './loopback.ts'
@@ -71,7 +71,8 @@ function allowedHost(request: IncomingMessage) {
 }
 
 function originAllowed(request: IncomingMessage) {
-  return request.headers.origin === `http://${host}:${port}`
+  const origin = request.headers.origin
+  return origin === `http://${host}:${port}` || origin === `http://localhost:${port}`
 }
 
 function mutationAllowed(request: IncomingMessage, response: ServerResponse) {
@@ -79,7 +80,11 @@ function mutationAllowed(request: IncomingMessage, response: ServerResponse) {
     sendJson(response, 403, { error: '请求来源校验失败。请只从本机管理页面操作。' })
     return false
   }
-  if (request.headers['x-csrf-token'] !== csrfToken) {
+  const provided = request.headers['x-csrf-token']
+  const providedBuffer = Buffer.from(typeof provided === 'string' ? provided : '')
+  const expectedBuffer = Buffer.from(csrfToken)
+  const matches = providedBuffer.length === expectedBuffer.length && timingSafeEqual(providedBuffer, expectedBuffer)
+  if (!matches) {
     sendJson(response, 403, { error: '页面校验已过期，请刷新后重试。' })
     return false
   }
@@ -92,7 +97,7 @@ async function readJsonBody(request: IncomingMessage) {
   for await (const chunk of request) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
     length += buffer.length
-    if (length > MAX_BODY_BYTES) throw new FirstPlayInputError('请求内容超过 2 MB。')
+    if (length > MAX_BODY_BYTES) throw new FirstPlayInputError('请求内容超过 8.5 MB。')
     chunks.push(buffer)
   }
   try {
@@ -128,7 +133,12 @@ async function refreshPublicFiles() {
 async function serve(request: IncomingMessage, response: ServerResponse) {
   if (!allowedHost(request)) return sendJson(response, 403, { error: '只允许通过本机回环地址访问。' })
   const requestUrl = new URL(request.url || '/', `http://${host}:${port}`)
-  const pathname = decodeURIComponent(requestUrl.pathname)
+  let pathname: string
+  try {
+    pathname = decodeURIComponent(requestUrl.pathname)
+  } catch {
+    return sendJson(response, 400, { error: '请求地址无法解析。' })
+  }
 
   if (request.method === 'GET' && pathname === '/') {
     const html = await readFile(new URL('./first-play-manager.html', import.meta.url), 'utf8')
@@ -138,7 +148,7 @@ async function serve(request: IncomingMessage, response: ServerResponse) {
     response.setHeader('Cache-Control', 'no-store')
     response.setHeader('X-Content-Type-Options', 'nosniff')
     response.setHeader('Referrer-Policy', 'no-referrer')
-    response.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.akamai.steamstatic.com https://shared.akamai.steamstatic.com https://steamcdn-a.akamaihd.net data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+    response.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' https://cdn.akamai.steamstatic.com https://shared.akamai.steamstatic.com https://shared.steamstatic.com https://shared.fastly.steamstatic.com https://steamcdn-a.akamaihd.net data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
     response.end(page)
     return
   }

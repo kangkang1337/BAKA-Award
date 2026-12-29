@@ -539,6 +539,8 @@ export async function syncOwnedGames(
     const databaseOwner = getMeta(db, 'owner_steam_id')
     if (databaseOwner && databaseOwner !== session.steamId) throw new SafeHttpError('此档案数据库已绑定另一 Steam 账号。', 409, 'database-owner-mismatch')
     setMeta(db, 'owner_steam_id', session.steamId)
+    // node:sqlite 的 StatementSync 类型定义不接受位置参数（运行时支持）；这里放宽这几个语句的类型
+    type PositionalStatement = { get: (...args: unknown[]) => unknown; run: (...args: unknown[]) => unknown }
     const upsert = db.prepare(`
       INSERT INTO steam_games (
         steam_app_id, name, header_image, first_played_at, first_seen_at,
@@ -554,21 +556,21 @@ export async function syncOwnedGames(
         playtime_recent_minutes = COALESCE(excluded.playtime_recent_minutes, steam_games.playtime_recent_minutes),
         data_source = excluded.data_source,
         updated_at = excluded.updated_at
-    `)
-    const priorGame = db.prepare('SELECT playtime_minutes AS playtimeMinutes FROM steam_games WHERE steam_app_id = ?')
+    `) as unknown as PositionalStatement
+    const priorGame = db.prepare('SELECT playtime_minutes AS playtimeMinutes FROM steam_games WHERE steam_app_id = ?') as unknown as PositionalStatement
     const latestSnapshot = db.prepare(`
       SELECT s.playtime_minutes AS playtimeMinutes
       FROM game_playtime_snapshots s
       JOIN sync_batches b ON b.batch_id = s.batch_id
       WHERE s.owner_steam_id = ? AND s.steam_app_id = ? AND b.status = 'succeeded'
       ORDER BY s.captured_at DESC LIMIT 1
-    `)
+    `) as unknown as PositionalStatement
     const saveSnapshot = db.prepare(`
       INSERT INTO game_playtime_snapshots(
         batch_id, owner_steam_id, steam_app_id, captured_at, playtime_minutes,
         regressed, previous_playtime_minutes
       ) VALUES (?, ?, ?, ?, ?, ?, ?)
-    `)
+    `) as unknown as PositionalStatement
     for (const game of payload.response.games) {
       const appId = game.appid
       const name = typeof game.name === 'string' ? game.name.trim().slice(0, 300) : ''

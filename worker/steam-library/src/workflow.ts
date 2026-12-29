@@ -99,6 +99,7 @@ async function loadPreviousGames(env: Env, appIds: number[]) {
   if (!pointer?.last_successful_run_id) return [] as PreviousGameRow[]
   const marks = appIds.map(() => '?').join(',')
   const result = await env.DB.prepare(`SELECT steam_app_id, header_image, achievement_unlocked, achievement_total, achievement_status, achievement_updated_at,
+      achievement_completed_at,
       price_status, price_region, price_currency, price_initial, price_final, price_exchange_rate,
       price_exchange_rate_at, price_checked_at
     FROM steam_games WHERE sync_id=? AND steam_app_id IN (${marks})`)
@@ -138,7 +139,7 @@ function hasStableStoreHeader(value: string | null, appId: number) {
   if (!value) return false
   try {
     const url = new URL(value)
-    const hostAllowed = ['shared.steamstatic.com', 'shared.cloudflare.steamstatic.com', 'shared.akamai.steamstatic.com', 'cdn.cloudflare.steamstatic.com', 'cdn.akamai.steamstatic.com'].includes(url.hostname)
+    const hostAllowed = ['shared.steamstatic.com', 'shared.fastly.steamstatic.com', 'shared.cloudflare.steamstatic.com', 'shared.akamai.steamstatic.com', 'cdn.cloudflare.steamstatic.com', 'cdn.akamai.steamstatic.com'].includes(url.hostname)
     const itemPath = new RegExp(`^/store_item_assets/steam/apps/${appId}/[a-f0-9]{40}/header(?:_[^/]+)?\\.jpg$`, 'i').test(url.pathname)
     const legacyPath = url.pathname === `/steam/apps/${appId}/header.jpg`
     return url.protocol === 'https:' && !url.username && !url.password && !url.port && hostAllowed && (itemPath || legacyPath)
@@ -336,7 +337,8 @@ async function updatePriceGroup(env: Env, runId: string, syncId: string, group: 
       && hasStableStoreHeader(old.header_image, game.appId)) return priceFromPrevious(old)
     try {
       const fresh = await getStoreEstimate(game.appId, exchange)
-      if (fresh.status === 'unknown' && hasOldPrice(old)) return priceFromPrevious(old, 'stale', fresh.headerImage)
+      // unknown（没有标价）和 failed（请求抖动/限流）都不能把已有的价格清空
+      if ((fresh.status === 'unknown' || fresh.status === 'failed') && hasOldPrice(old)) return priceFromPrevious(old, 'stale', fresh.headerImage)
       return fresh
     } catch {
       return hasOldPrice(old) ? priceFromPrevious(old, 'stale') : failedPrice()
@@ -456,6 +458,7 @@ async function backfillCompletionDates(env: Env, limit = 8) {
 
   let filled = 0
   for (const row of rows.results ?? []) {
+    if (steamRequestsBlocked()) break
     const appId = Number(row.steam_app_id)
     try {
       const result = await getAchievementProgress(env, appId, null, true)
@@ -483,7 +486,9 @@ async function syncBadges(env: Env, capturedAt: string) {
       .first<{ synced_at: string }>()
     const last = Date.parse(state?.synced_at ?? '')
     // 旧版本写进来的行没有 appId；把它当成数据不完整，忽略 24 小时窗口强制重拉一次
-    const appidCount = await env.DB.prepare('SELECT COUNT(*) AS c FROM steam_badges WHERE appid IS NOT NULL')
+    // 只统计当前版本；旧版本行如果没清理掉，不能算「数据完整」
+    const appidCount = await env.DB.prepare(`SELECT COUNT(*) AS c FROM steam_badges
+      WHERE appid IS NOT NULL AND version = (SELECT current_version FROM steam_badge_state WHERE singleton_id=1)`)
       .first<{ c: number }>()
     const complete = Number(appidCount?.c ?? 0) > 0
     if (complete && Number.isFinite(last) && Date.now() - last < 24 * 3_600_000) {
@@ -500,7 +505,8 @@ async function syncBadges(env: Env, capturedAt: string) {
 
     // 版本化发布：先把新版本整批写入，全部成功后才切换 current_version。
     // 中途失败时旧的 current_version 仍然指向完整数据，访客不会看到残缺列表。
-    const version = Date.now()
+    // Date.now() 在同一毫秒重试时会撞版本号；乘 1000 后加随机尾数避免重试写到同一版本
+    const version = Date.now() * 1000 + Math.floor(Math.random() * 1000)
     const statements: D1PreparedStatement[] = []
     for (const badge of summary.badges) {
       statements.push(env.DB.prepare(`INSERT INTO steam_badges
@@ -533,7 +539,9 @@ async function failRun(env: Env, runId: string, error: unknown) {
   const code = error instanceof SteamFailure
     ? error.category
     : `sync-internal-error: ${error instanceof Error ? error.message : String(error)}`.slice(0, 300)
-  await env.DB.prepare(`UPDATE sync_runs SET status='failed', error_code=?, completed_at=?, current_stage='failed' WHERE id=?`)
+  // 只允许把还没结束的 run 标记为失败：发布成功后重放/收尾出错，不能把 succeeded 覆盖成 failed
+  await env.DB.prepare(`UPDATE sync_runs SET status='failed', error_code=?, completed_at=?, current_stage='failed'
+    WHERE id=? AND status IN ('queued','running')`)
     .bind(code, new Date().toISOString(), runId).run()
   await env.DB.prepare('DELETE FROM sync_lock WHERE singleton_id=1 AND run_id=?').bind(runId).run()
 }
@@ -552,7 +560,8 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
     }
     try {
       const lock = await this.env.DB.prepare('SELECT run_id FROM sync_lock WHERE singleton_id=1').first<{ run_id: string }>()
-      if (lock?.run_id !== runId) throw new SteamFailure('sync-lock-lost')
+      // 发布成功后 sync_lock 会被删除；Workflow 重放从头执行时没有锁是正常的，不能误判为丢锁
+      if (lock && lock.run_id !== runId) throw new SteamFailure('sync-lock-lost')
       await this.env.DB.prepare(`UPDATE sync_runs SET status='running', current_stage='library' WHERE id=?`).bind(runId).run()
       const owned = await step.do('fetch-owned-games', () => getOwnedGames(this.env))
       const games = normalizeOwned(owned)
@@ -647,12 +656,13 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
 
       const failures = achievementFailures + priceFailures
       const backlog = (pricePending.length - priceQueue.length) + (achievementPending.length - achievementQueue.length)
-      const completedAt = new Date().toISOString()
       const status = failures > 0 || backlog > 0 ? 'partial' : 'succeeded'
       const errorCode = throttled
         ? 'enrichment_throttled'
         : (failures > 0 ? 'enrichment_partial' : (backlog > 0 ? 'batch_pending' : null))
-      await step.do('publish-complete-snapshot', async () => {
+      // completedAt 放进 step 里生成：step 的输出会被缓存，重放时不会变
+      const completedAt = await step.do('publish-complete-snapshot', async () => {
+        const completedAt = new Date().toISOString()
         const statements: D1PreparedStatement[] = [
           this.env.DB.prepare(`UPDATE sync_runs SET status=?, current_stage='complete', progress_current=?, progress_total=?,
             game_count=?, enrichment_failures=?, error_code=?, completed_at=? WHERE id=?
@@ -666,8 +676,9 @@ export class SteamLibrarySyncWorkflow extends WorkflowEntrypoint<Env, { runId: s
         }
         statements.push(this.env.DB.prepare('DELETE FROM sync_lock WHERE singleton_id=1 AND run_id=?').bind(runId))
         await this.env.DB.batch(statements)
-        const published = await this.env.DB.prepare('SELECT status FROM sync_runs WHERE id=?').bind(runId).first<{ status: string }>()
-        if (!published || !['partial', 'succeeded'].includes(published.status)) throw new SteamFailure('sync-lock-lost')
+        const publishedRow = await this.env.DB.prepare('SELECT status FROM sync_runs WHERE id=?').bind(runId).first<{ status: string }>()
+        if (!publishedRow || !['partial', 'succeeded'].includes(publishedRow.status)) throw new SteamFailure('sync-lock-lost')
+        return completedAt
       })
       // 走到这里数据已经发布（或确认无需切换指针），后面只做维护
       published = { status, gameCount: games.length, enrichmentFailures: failures, syncId, completedAt, libraryUnchanged }
