@@ -114,3 +114,21 @@ npm run deploy
 - `public/images/**` 不进 git，随 `npm run ship` 一起发布；新加的大图先跑 `npm run images:optimize`。
 - 工作区出现 `public/data/steam-film/badge-icons/` 新文件或 `badges.v1.json` 修改，是徽章图标脚本的产物，按需一起提交/发布。
 - 首玩日期只认人工确认或导入的历史，不从 Steam 时长/成就推断。
+
+## 部署后全站没样式（CSS 被回成 HTML）
+
+症状：页面变成裸 HTML（全站黑白纯文字）；DevTools 里能看到
+`Refused to apply style ... because its MIME type ('text/html') is not a supported stylesheet MIME type`。
+
+原因：Cloudflare Pages 的边缘缓存里，某个带 hash 的 CSS 地址被 SPA fallback 的 `index.html`
+（200）占住了，而 `/assets/*` 又是 `immutable` 缓存，于是那个节点一直把 HTML 当 CSS 回。
+源站（回源）拿到的仍是 `text/css`，所以直接 curl 可能是好的。
+
+处理（任选其一，马上生效）：
+
+- Cloudflare 控制台 → Caching → Purge Cache，按 URL 清掉那个 CSS（或 Purge Everything）；
+- 改一行 CSS 内容重新 `npm run ship`，CSS 文件名 hash 会变，浏览器和边缘都会取新的。
+
+排查：Chrome 打开线上，控制台里 `document.styleSheets[0].cssRules.length` 正常应是几千（不是报错），
+`fetch(location.origin + document.querySelector('link[rel=stylesheet]').getAttribute('href'), { cache: 'reload' })`
+的 `content-type` 应是 `text/css`。
