@@ -11,10 +11,29 @@ import { isPosterReady } from '../poster/ready'
 
 type Scene = 'opening' | 'guest' | 'award' | 'summary' | 'nextGuest' | 'finale'
 
+/**
+ * 首次挂载时直接从地址栏 hash 决定场景与奖项索引，
+ * 避免先渲染一帧 opening 再切到目标幕（移动端会看到闪烁，地址 hash 还会被写成 #opening 再改回来）。
+ */
+function initialSceneFromLocation(data: YearData): { scene: Scene; awardIndex: number } {
+  const hash = window.location.hash.replace(/^#/, '')
+  const hasSummary = Boolean(data.closingSummary)
+  const hasNextGuest = Boolean(data.nextGuest)
+  if (hash === 'opening' || hash === 'guest' || hash === 'finale') return { scene: hash, awardIndex: 0 }
+  // 这一届没有写总结 / 还没定下一届嘉宾时，直链不能切到空白幕
+  if (hash === 'summary' && hasSummary) return { scene: 'summary', awardIndex: 0 }
+  if (hash === 'nextGuest' && hasNextGuest) return { scene: 'nextGuest', awardIndex: 0 }
+  const ids = [...data.awards, ...(data.specialAward ? [data.specialAward] : [])].map(award => award.id)
+  const index = hash ? ids.indexOf(hash) : -1
+  if (index >= 0) return { scene: 'award', awardIndex: index }
+  return { scene: 'opening', awardIndex: 0 }
+}
+
 export function Ceremony({ data, onHome, openLineup, openYearbook, openPoster }: { data: YearData; onHome: () => void; openLineup?: () => void; openYearbook?: () => void; openPoster?: () => void }) {
-  const [scene, setScene] = useState<Scene>('opening')
+  const [initial] = useState(() => initialSceneFromLocation(data))
+  const [scene, setScene] = useState<Scene>(initial.scene)
   const [curtainClosed, setCurtainClosed] = useState(false)
-  const [awardIndex, setAwardIndex] = useState(0)
+  const [awardIndex, setAwardIndex] = useState(initial.awardIndex)
   const [direction, setDirection] = useState(1)
   const touchStart = useRef<number | null>(null)
   const [nextGuestRevealed, setNextGuestRevealed] = useState(false)
@@ -33,32 +52,6 @@ export function Ceremony({ data, onHome, openLineup, openYearbook, openPoster }:
   const nextGuestStep = summaryStep + (hasSummary ? 1 : 0)
   const finaleStep = nextGuestStep + (hasNextGuest ? 1 : 0)
   const totalSteps = finaleStep + 1
-
-  // 进入时若 URL 带 hash，直接定位到对应阶段/奖项；#goty、#narrative 等地址可分享
-  useEffect(() => {
-    const hash = window.location.hash.replace(/^#/, '')
-    if (!hash) return
-    if (hash === 'opening' || hash === 'guest' || hash === 'finale') {
-      setScene(hash)
-      return
-    }
-    // 这一届没有写总结 / 还没定下一届嘉宾时，直链不能切到空白幕
-    if (hash === 'summary' && hasSummary) {
-      setScene('summary')
-      return
-    }
-    if (hash === 'nextGuest' && hasNextGuest) {
-      setScene('nextGuest')
-      return
-    }
-    const index = allAwards.findIndex(award => award.id === hash)
-    if (index >= 0) {
-      setAwardIndex(index)
-      setScene('award')
-    }
-    // 只在挂载时读一次地址，后续翻页由 hash 同步负责
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   // 翻页时把当前阶段写进地址，刷新或分享都能回到这里；用 replaceState 不堆历史
   useEffect(() => {
