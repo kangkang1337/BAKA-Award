@@ -306,11 +306,11 @@ export function SteamLibrary({ onHome, onNavigate }: { onHome: () => void; onNav
 
     <section className="steam-library-intro">
       <div className="steam-library-intro__copy">
-        <div className="steam-library-kicker"><Gamepad2 size={14}/> BAKA AWARD — STEAM LIBRARY</div>
-        <h1>我的 Steam 收藏</h1>
+        <div className="steam-library-kicker"><Gamepad2 size={14}/> BAKA AWARD — CUTEKK'S PROFILE</div>
+        <h1>CUTEKK'S PROFILE</h1>
         <p>一路玩过与仍留在库里的游戏，都在这里</p>
       </div>
-      <div className="steam-library-intro__stamp"><span>MY LIBRARY</span><b>STEAM</b><small>PERSONAL COLLECTION</small></div>
+      <div className="steam-library-intro__stamp"><span>CUTEKK'S</span><b>PROFILE</b><small>PERSONAL COLLECTION</small></div>
     </section>
 
     <section className="steam-library-syncbar" aria-label="同步状态">

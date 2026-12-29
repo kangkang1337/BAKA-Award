@@ -38,7 +38,7 @@ BAKA AWARD 是一个人给自己办的游戏年度颁奖与回顾网站：每届
 
 `/` 分三块编号档案，`id` 分别是 `archive`、`charter`、`anticipated`。
 
-- **hero**：BAKA AWARD 大标题 + 六张入口卡（3 列网格）：FIRST PLAY TIMELINE、HALL OF COMPLETION、PLAYTIME PANORAMA、BADGE CABINET、YEARBOOK、NO MATTER WHAT, I LIKE IT。
+- **hero**：BAKA AWARD 大标题 + 九张入口卡（3 列网格）：FIRST PLAY TIMELINE、HALL OF COMPLETION、PLAYTIME PANORAMA、BADGE CABINET、YEARBOOK、NO MATTER WHAT, I LIKE IT、CUTEKK'S PROFILE、MONTHLY REPORT、YEARLY REPORT（占位，COMING SOON，不可点）。Steam Film Archive 各页顶栏不再放跨页 tab，入口统一走首页。
 - **01 / THE ARCHIVE**：2025、2026、2027 三张年份卡（2026 下方另有「手机里的小日子」入口），点击进入对应典礼。
 - **02 / THE CHARTER**：章程摘要——短引言、五条原则（`charterPrinciples`）、「阅读完整章程」。
 - **03 / LOOKING AHEAD**：最新一期的年份、前四款名字、`VIEW EXPECTATIONS`，跳到 `/anticipated`。数据来自 `GET /v1/anticipated`，接口不通时用内置备用数据。
